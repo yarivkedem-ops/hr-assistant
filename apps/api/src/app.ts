@@ -10,7 +10,7 @@ import type { KnowledgeService } from '@hr/knowledge';
 import type { LeaveService } from '@hr/leave';
 import type { OnboardingService } from '@hr/onboarding';
 import { CORRELATION_HEADER, createLoggerOptions, resolveCorrelationId } from '@hr/observability';
-import { registerAccessControl } from './plugins/access-control';
+import { registerAccessControl, type RouteCatalogEntry } from './plugins/access-control';
 import { registerCorrelation } from './plugins/correlation';
 import { registerErrorHandling } from './plugins/errors';
 import { registerSecurity } from './plugins/security';
@@ -47,6 +47,13 @@ export interface AppDependencies {
 
 export const API_PREFIX = '/api/v1';
 
+declare module 'fastify' {
+  interface FastifyInstance {
+    /** Every /api/v1 route with its declared access policy (filled during startup). */
+    routeCatalog: readonly RouteCatalogEntry[];
+  }
+}
+
 /** Composition root for the HTTP API. All dependencies are injected (no globals). */
 export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> {
   const { config } = deps;
@@ -68,6 +75,8 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   await registerSecurity(app, config);
 
   registerHealthRoutes(app, deps.readiness);
+  const catalog: RouteCatalogEntry[] = [];
+  app.decorate('routeCatalog', catalog);
   await app.register(
     (v1, _opts, done) => {
       try {
@@ -78,6 +87,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
           audit: deps.audit,
           relationships: deps.relationships,
           hrScopes: deps.hrScopes ?? noHrScopes,
+          catalog,
           userRateLimit: { max: config.rateLimit.userMax, windowMs: config.rateLimit.windowMs },
         });
         registerSystemRoutes(v1, config);

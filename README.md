@@ -6,17 +6,17 @@ An internal operational HR assistant for Microsoft Teams. It handles leave reque
 
 ## Status
 
-| Milestone                      | State                                |
-| ------------------------------ | ------------------------------------ |
-| M0 Discovery & ADRs            | Approved (ADR-001, ADR-002 accepted) |
-| M1 Project foundation          | Approved (go-ahead for M2)           |
-| M2 Entra identity & RBAC       | Approved (decisions M2-1…9 accepted) |
-| M3 Mock HRIS & canonical model | Approved (decisions M3-1…5 accepted) |
-| M4 Leave MVP (API)             | Approved (decisions M4-1…9 accepted) |
-| M5 Teams UX                    | Approved (decisions M5-1…7 accepted) |
-| M6 Approved HR knowledge       | Approved (decisions M6-1…7 accepted) |
-| M7 Onboarding                  | **Delivered, awaiting approval**     |
-| M8 Hardening                   | Not started                          |
+| Milestone                      | State                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| M0 Discovery & ADRs            | Approved (ADR-001, ADR-002 accepted)                                                       |
+| M1 Project foundation          | Approved (go-ahead for M2)                                                                 |
+| M2 Entra identity & RBAC       | Approved (decisions M2-1…9 accepted)                                                       |
+| M3 Mock HRIS & canonical model | Approved (decisions M3-1…5 accepted)                                                       |
+| M4 Leave MVP (API)             | Approved (decisions M4-1…9 accepted)                                                       |
+| M5 Teams UX                    | Approved (decisions M5-1…7 accepted)                                                       |
+| M6 Approved HR knowledge       | Approved (decisions M6-1…7 accepted)                                                       |
+| M7 Onboarding                  | Approved (decisions M7-1…7 accepted)                                                       |
+| M8 Hardening                   | **Delivered, awaiting approval** — see the [readiness report](docs/m8/readiness-report.md) |
 
 ## Quick start
 
@@ -34,7 +34,7 @@ docker compose --env-file .env -f infra/dev/docker-compose.yml up -d --wait
 npm ci && npm run db:migrate && npm run dev
 ```
 
-## Repository layout (M7)
+## Repository layout (M8)
 
 ```
 apps/api/src/            Fastify composition root, plugins (correlation, security, errors, access, idempotency), routes
@@ -86,9 +86,10 @@ Every write requires an `Idempotency-Key` header. All `/api/v1` routes except `s
 ## Key documents
 
 - [Architecture overview](docs/architecture/overview.md) · [Threat model](docs/architecture/threat-model.md) · [ADRs](docs/adr/README.md)
+- **[Readiness report (M8)](docs/m8/readiness-report.md)** · [Operations runbook](docs/runbooks/operations.md) · [Security incident runbook](docs/runbooks/security-incident.md)
 - [Implementation plan](docs/m0/implementation-plan.md) · [Decisions & blockers](docs/m0/decisions-and-blockers.md)
 - [Permission matrix](docs/architecture/permission-matrix.md) · [Knowledge (M6)](docs/architecture/knowledge.md) · [Onboarding (M7)](docs/architecture/onboarding.md) · [HRIS canonical model & mock dataset](docs/architecture/hris-canonical-model.md)
-- [Traceability matrix](docs/qa/traceability.md) · [M7 QA report](docs/qa/m7-qa-report.md) · [M6 QA report](docs/qa/m6-qa-report.md) · [M5 QA report](docs/qa/m5-qa-report.md) · [M4 QA report](docs/qa/m4-qa-report.md) · [M3 QA report](docs/qa/m3-qa-report.md) · [M2 QA report](docs/qa/m2-qa-report.md) · [M1 QA report](docs/qa/m1-qa-report.md) · [M0 QA report](docs/qa/m0-qa-report.md)
+- [Traceability matrix](docs/qa/traceability.md) · [M8 QA report](docs/qa/m8-qa-report.md) · [M7 QA report](docs/qa/m7-qa-report.md) · [M6 QA report](docs/qa/m6-qa-report.md) · [M5 QA report](docs/qa/m5-qa-report.md) · [M4 QA report](docs/qa/m4-qa-report.md) · [M3 QA report](docs/qa/m3-qa-report.md) · [M2 QA report](docs/qa/m2-qa-report.md) · [M1 QA report](docs/qa/m1-qa-report.md) · [M0 QA report](docs/qa/m0-qa-report.md)
 
 ## Non-negotiables
 

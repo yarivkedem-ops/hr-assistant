@@ -60,6 +60,15 @@ export function gateOf(request: FastifyRequest): RecordGate {
   return request.gate;
 }
 
+/** One registered /api/v1 route and its declared access (for sweeps and documentation). */
+export interface RouteCatalogEntry {
+  readonly method: string;
+  readonly url: string;
+  readonly access: 'public' | 'route' | 'perRecord';
+  readonly action: Action | null;
+  readonly requiresEmployee: boolean;
+}
+
 export interface AccessControlDeps {
   readonly verifier: TokenVerifier;
   /** oid → HRIS employee (ADR-006). */
@@ -69,6 +78,8 @@ export interface AccessControlDeps {
   /** HR record scopes (M2-4: none by default). */
   readonly hrScopes: HrScopeResolver;
   readonly userRateLimit: { readonly max: number; readonly windowMs: number };
+  /** Filled with every route as it is registered (optional). */
+  readonly catalog?: RouteCatalogEntry[];
 }
 
 const REALM = 'hr-assistant';
@@ -191,6 +202,17 @@ export function registerAccessControl(scope: FastifyInstance, deps: AccessContro
       throw new Error(
         `Route ${String(route.method)} ${route.url} declares no access policy (default deny)`,
       );
+    }
+    for (const method of [route.method].flat()) {
+      if (method === 'HEAD') continue;
+      deps.catalog?.push({
+        method,
+        url: route.url,
+        access: 'public' in access ? 'public' : 'perRecord' in access ? 'perRecord' : 'route',
+        action:
+          'public' in access ? null : 'perRecord' in access ? access.perRecord : access.action,
+        requiresEmployee: !('public' in access) && access.requiresEmployee === true,
+      });
     }
     // Appended as a route-level hook so it runs AFTER the per-IP rate limiter, which the
     // rate-limit plugin also attaches at route level: floods of bad tokens are limited

@@ -1,6 +1,6 @@
 # Onboarding (M7)
 
-Code: [`src/onboarding`](../../src/onboarding). Decisions: M7-1 to M7-7 in [decisions-and-blockers.md](../m0/decisions-and-blockers.md#h-m7-decisions-awaiting-approval).
+Code: [`src/onboarding`](../../src/onboarding). Decisions: M7-1 to M7-7 in [decisions-and-blockers.md](../m0/decisions-and-blockers.md#h-m7-decisions--resolved-2026-12-16).
 
 > **SAMPLE TEMPLATES ONLY** (blocker B7). This is the application's own workflow; the HRIS reports onboarding as not supported. Tasks are checklist items: nothing creates accounts, assigns licences or sends anything outside the organization (ON-05).
 

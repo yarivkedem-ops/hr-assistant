@@ -130,6 +130,7 @@ The Mock HRIS lives in memory and resets when the API restarts. Drafts and outbo
 | `npm run dev:token`        | Local synthetic tokens (`init`, `mint`)                                     |
 | `npm run teams:emulate`    | Teams chat emulator in the terminal (synthetic data)                        |
 | `npm run teams:manifest`   | Render the Teams manifest to `dist/teams-app/` from real IDs                |
+| `npm run load:smoke`       | Load smoke test against a running API (see the operations runbook)          |
 
 ## Adding a migration
 

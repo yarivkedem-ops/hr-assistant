@@ -1,23 +1,23 @@
-# Threat Model — Revised (M7)
+# Threat Model — Final MVP Revision (M8)
 
-Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-boundaries). Revised in M2 (identity, authorization, audit), M3 (HRIS seam), M4 (leave workflow), M5 (Teams surface, orchestrator), M6 (knowledge) and M7 (onboarding). Next revisions: M6 and M8.
+Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-boundaries). Revised in M2 (identity, authorization, audit), M3 (HRIS seam), M4 (leave workflow), M5 (Teams surface, orchestrator), M6 (knowledge), M7 (onboarding) and M8 (hardening review). Revise again before production and whenever a real HRIS, AI vendor or knowledge source is connected.
 
-| #   | Threat                                                             | STRIDE | Boundary | Mitigation (ADR)                                               | Verified in                                                                  |
-| --- | ------------------------------------------------------------------ | ------ | -------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| T1  | Token from another tenant or a guest accepted                      | S      | TB1      | tid/iss allow-list, guest claim check (007)                    | M2 ✔ verified (synthetic tenant; real tenant pending B1)                     |
-| T2  | Forged or expired token                                            | S      | TB1      | JWKS signature, exp/nbf, aud (007)                             | M2 ✔ verified                                                                |
-| T3  | Employee reads a peer's request by ID (IDOR)                       | I      | API      | per-record authorize() (008)                                   | M4 ✔ per-record gate on every leave endpoint; IDOR tests                     |
-| T4  | Manager approves a non-report or their own request                 | E      | API      | relation check from HRIS, self-approval block (008, 012)       | M4 ✔ HTTP tests: non-report 404, skip-level 404, self 403                    |
-| T5  | Prompt injection via a document or user message triggers an action | E/T    | TB2, TB4 | tool allow-list, confirmation, channel separation (005, 011)   | M6 ✔ documents too: quarantine, data channels, output check, injection suite |
-| T6  | PII sent to an AI vendor                                           | I      | TB2      | redaction, mock-only config (005, 010)                         | M5 ✔ redaction before every provider call; mock-only config                  |
-| T7  | Duplicate submissions on retry                                     | T      | API→HRIS | idempotency keys (009)                                         | M4 ✔ Idempotency-Key + derived HRIS keys; replay/conflict/concurrency tests  |
-| T8  | Audit tampering                                                    | R/T    | TB5      | append-only grants (009)                                       | M2 ✔ verified (grants + triggers; external store M8)                         |
-| T9  | Secrets leaked in repo or logs                                     | I      | —        | gitleaks, log redaction (010)                                  | M1 ✔ verified                                                                |
-| T10 | Sensitive data shown in group or channel context                   | I      | Teams    | personal scope only (004)                                      | M5 ✔ personal scope only (manifest + bot refuses group/channel)              |
-| T11 | ITAdmin reads HR content                                           | E      | API      | no implicit role grant (008)                                   | M2 ✔ verified                                                                |
-| T12 | Mock data mistaken for real data                                   | —      | UI       | is_mock, banner, header (006); DB marker + readiness gate (M1) | M5 ✔ banner on every card, DEMO in app name, `isMock`, "(demo)" names        |
-| T13 | Request flooding or abuse                                          | D      | TB1      | rate limiting (FND-03)                                         | M2 ✔ verified (per IP before auth, per user after)                           |
-| T14 | Hallucinated policy answer                                         | —      | TB2      | mandatory citation or refusal (011)                            | M6 ✔ citations validated against provided passages, or refusal + contact HR  |
+| #   | Threat                                                             | STRIDE | Boundary | Mitigation (ADR)                                               | Verified in                                                                          |
+| --- | ------------------------------------------------------------------ | ------ | -------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| T1  | Token from another tenant or a guest accepted                      | S      | TB1      | tid/iss allow-list, guest claim check (007)                    | M2 ✔ verified (synthetic tenant; real tenant pending B1)                             |
+| T2  | Forged or expired token                                            | S      | TB1      | JWKS signature, exp/nbf, aud (007)                             | M2 ✔ verified                                                                        |
+| T3  | Employee reads a peer's request by ID (IDOR)                       | I      | API      | per-record authorize() (008)                                   | M8 ✔ route-catalog sweep (every route × employee/ITAdmin/Auditor)                    |
+| T4  | Manager approves a non-report or their own request                 | E      | API      | relation check from HRIS, self-approval block (008, 012)       | M4 ✔ HTTP tests: non-report 404, skip-level 404, self 403                            |
+| T5  | Prompt injection via a document or user message triggers an action | E/T    | TB2, TB4 | tool allow-list, confirmation, channel separation (005, 011)   | M6 ✔ documents too: quarantine, data channels, output check, injection suite         |
+| T6  | PII sent to an AI vendor                                           | I      | TB2      | redaction, mock-only config (005, 010)                         | M5 ✔ redaction before every provider call; mock-only config                          |
+| T7  | Duplicate submissions on retry                                     | T      | API→HRIS | idempotency keys (009)                                         | M4 ✔ Idempotency-Key + derived HRIS keys; replay/conflict/concurrency tests          |
+| T8  | Audit tampering                                                    | R/T    | TB5      | append-only grants (009)                                       | M2 ✔ grants + triggers; external immutable copy = residual R3                        |
+| T9  | Secrets leaked in repo or logs                                     | I      | —        | gitleaks, log redaction (010)                                  | M1 ✔ verified                                                                        |
+| T10 | Sensitive data shown in group or channel context                   | I      | Teams    | personal scope only (004)                                      | M5 ✔ personal scope only (manifest + bot refuses group/channel)                      |
+| T11 | ITAdmin reads HR content                                           | E      | API      | no implicit role grant (008)                                   | M2 ✔ verified                                                                        |
+| T12 | Mock data mistaken for real data                                   | —      | UI       | is_mock, banner, header (006); DB marker + readiness gate (M1) | M5 ✔ banner on every card, DEMO in app name, `isMock`, "(demo)" names                |
+| T13 | Request flooding or abuse                                          | D      | TB1      | rate limiting (FND-03)                                         | M8 ✔ load smoke: default limits return 429, no 5xx; per-instance store (residual R4) |
+| T14 | Hallucinated policy answer                                         | —      | TB2      | mandatory citation or refusal (011)                            | M6 ✔ citations validated against provided passages, or refusal + contact HR          |
 
 ## M2 additions
 
@@ -78,3 +78,22 @@ Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-bo
 | T42 | Someone completes a task they do not own                          | T/E    | API      | A separate action per owner kind (own / as manager / HR); denials audited               | M7 ✔        |
 | T43 | Duplicate onboarding cases or duplicate reminder spam             | T/D    | DB       | Partial unique index (one open case); reminder and overdue timestamps; SKIP LOCKED scan | M7 ✔        |
 | T44 | Onboarding triggers real-world actions (accounts, licences, mail) | E      | —        | Checklist only; static review test (ON-05)                                              | M7 ✔        |
+
+## M8 review
+
+- **Systematic authorization sweep** (`tests/unit/security-sweep.test.ts`). It is driven by the catalog of routes actually registered. Every route is called with no token (401), a forged token (401), a guest (403) and a terminated employee (403). Every route is also called by an employee, ITAdmin and Auditor against other people's records: no other person's name, comment or record appears, and nothing changes. All errors are checked to be problem+json with no internals, all responses to carry the security headers and the MOCK marker, and the logs and audit to contain no names, comments, questions, emails or tokens. Removing one per-record check made the sweep fail for all three roles (mutation check).
+- **Dependencies:** 0 known vulnerabilities (production and development); production licenses are all permissive (MIT, ISC, BSD-3-Clause, BlueOak-1.0.0); CI audits production at _high_ and everything at _critical_.
+- **CI:** checkout without persisted credentials, `contents: read` permissions, and gitleaks over history and tree.
+
+## Residual risks (accepted for the MVP, open before production)
+
+| #   | Risk                                                                                                       | Why it remains                                 | Needed before production                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| R1  | Real Entra tokens, guest claims and Conditional Access never tested                                        | No tenant (B1, B2)                             | Real-tenant tests of T1, T2 and T15–T16                                         |
+| R2  | Teams adapter (Bot Framework request validation, SSO token exchange) not built                             | No bot registration (B4)                       | Adapter with the Teams SDK, plus a real Teams test of T32–T35                   |
+| R3  | The audit log can be altered by a DB owner using DDL                                                       | No external immutable store                    | Ship audit events to WORM or SIEM storage; separate DBA duties                  |
+| R4  | Rate limiting is per instance                                                                              | In-memory store                                | Shared store, or a gateway-level limit (ADR-003)                                |
+| R5  | No retention or deletion of workflow data, keys and audit                                                  | Periods undecided (B9)                         | DPIA, retention jobs, deletion runbook                                          |
+| R6  | A real HRIS adapter brings new failure modes (latency while a row lock is held, pagination, vendor errors) | Mock only (B5)                                 | Contract suite green on the adapter; timeouts on HRIS calls inside transactions |
+| R7  | A real AI provider may behave differently from the mock (paraphrase, injection resistance)                 | No vendor (B8)                                 | Run the same injection and grounding suites; prompt regression tests            |
+| R8  | GitHub Actions are pinned by major tag, not by commit SHA                                                  | The session could not read action repositories | Pin each action to a reviewed commit SHA                                        |

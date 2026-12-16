@@ -10,3 +10,6 @@ coverage/
 
 # Local dev signing keys (scripts/dev-token.ts)
 .local/
+
+# Load smoke output (scripts/load-smoke.ts)
+load-smoke-result.json

@@ -53,4 +53,4 @@ Environment: Node 22.23, PostgreSQL 16 (local server), Mock HRIS. **SAMPLE templ
 
 ## 5. Decisions needed
 
-M7-1 to M7-7 in [decisions-and-blockers.md §H](../m0/decisions-and-blockers.md#h-m7-decisions-awaiting-approval). None blocks M8.
+M7-1 to M7-7 in [decisions-and-blockers.md §H](../m0/decisions-and-blockers.md#h-m7-decisions--resolved-2026-12-16). None blocks M8.
