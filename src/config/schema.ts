@@ -76,6 +76,13 @@ export const envSchema = z.object({
   LEAVE_DRAFT_TTL_MINUTES: z.coerce.number().int().min(1).max(1_440).default(30),
   /** Outbox dispatcher poll interval. */
   OUTBOX_POLL_MS: z.coerce.number().int().min(200).max(60_000).default(5_000),
+  /** How often the onboarding reminder / overdue scan runs (M7). */
+  ONBOARDING_REMINDER_INTERVAL_MS: z.coerce
+    .number()
+    .int()
+    .min(10_000)
+    .max(86_400_000)
+    .default(3_600_000),
   /**
    * DEMO ONLY (dev/test): department IDs granted to every HR-role holder, so the HR
    * exception queue can be exercised with synthetic data. Approved default (M2-4) is none.

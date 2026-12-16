@@ -1,7 +1,36 @@
 import type pg from 'pg';
 import type { EmployeeId } from '@hr/hris';
 import { backoffSeconds, MAX_ATTEMPTS } from './dispatcher';
-import type { OutboxStore, PendingNotification } from './types';
+import type { OutboxEventInput, OutboxStore, PendingNotification } from './types';
+
+interface Client {
+  query(text: string, values?: unknown[]): Promise<unknown>;
+}
+
+/** Inserts outbox events inside the caller's transaction (same commit as the change). */
+export async function enqueueOutboxEvents(
+  client: Client,
+  events: readonly OutboxEventInput[],
+): Promise<void> {
+  for (const e of events) {
+    await client.query(
+      `INSERT INTO hr.outbox_event
+         (event_type, recipient_kind, recipient_ref, leave_request_id, draft_id, case_id,
+          task_id, correlation_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [
+        e.eventType,
+        e.recipient.kind,
+        e.recipient.kind === 'employee' ? e.recipient.employeeId : e.recipient.scope,
+        e.leaveRequestId ?? null,
+        e.draftId ?? null,
+        e.caseId ?? null,
+        e.taskId ?? null,
+        e.correlationId,
+      ],
+    );
+  }
+}
 
 interface Row {
   seq: string;
@@ -11,6 +40,8 @@ interface Row {
   recipient_ref: string;
   leave_request_id: string | null;
   draft_id: string | null;
+  case_id: string | null;
+  task_id: string | null;
   correlation_id: string;
   attempts: number;
 }
@@ -31,7 +62,7 @@ export class PostgresOutboxStore implements OutboxStore {
       await client.query('BEGIN');
       const { rows } = await client.query<Row>(
         `SELECT seq, event_id, event_type, recipient_kind, recipient_ref, leave_request_id,
-                draft_id, correlation_id, attempts
+                draft_id, case_id, task_id, correlation_id, attempts
            FROM hr.outbox_event
           WHERE dispatched_at IS NULL AND available_at <= now() AND attempts < $2
           ORDER BY available_at, seq
@@ -49,6 +80,8 @@ export class PostgresOutboxStore implements OutboxStore {
               : { kind: 'hr_queue', scope: r.recipient_ref },
           ...(r.leave_request_id === null ? {} : { leaveRequestId: r.leave_request_id }),
           ...(r.draft_id === null ? {} : { draftId: r.draft_id }),
+          ...(r.case_id === null ? {} : { caseId: r.case_id }),
+          ...(r.task_id === null ? {} : { taskId: r.task_id }),
           correlationId: r.correlation_id,
           attempts: r.attempts,
         });

@@ -316,6 +316,7 @@ describe('capabilitiesOf', () => {
       'leave.request.cancel:self',
       'knowledge.read:any',
       'onboarding.task.read:self',
+      'onboarding.task.complete_own:self',
     ]);
   });
 

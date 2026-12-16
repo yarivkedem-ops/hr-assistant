@@ -13,6 +13,7 @@ export const tools = [
   'my_hr',
   'manager.approvals',
   'knowledge.answer',
+  'onboarding.tasks',
   'menu',
 ] as const;
 export type ToolName = (typeof tools)[number];
@@ -22,7 +23,7 @@ export const TOOL_ALLOW_LIST: Readonly<Record<Intent, readonly ToolName[]>> = {
   'leave.request': ['leave.form'],
   'leave.balance': ['leave.balances'],
   'leave.my_requests': ['my_hr'],
-  'onboarding.my_tasks': [],
+  'onboarding.my_tasks': ['onboarding.tasks'],
   'knowledge.question': ['knowledge.answer'],
   'hr_case.open': [],
   out_of_scope: [],
@@ -58,7 +59,7 @@ export type Proposal =
     };
 
 /** Topics that exist in the product plan but are not built yet (honest "not yet"). */
-const NOT_AVAILABLE: ReadonlySet<Intent> = new Set(['onboarding.my_tasks', 'hr_case.open']);
+const NOT_AVAILABLE: ReadonlySet<Intent> = new Set(['hr_case.open']);
 
 export const MAX_MESSAGE_LENGTH = 1_000;
 

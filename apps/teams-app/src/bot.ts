@@ -11,6 +11,7 @@ import type { RelationshipResolver } from '@hr/authorization';
 import type { IdempotencyStore } from '@hr/idempotency';
 import type { AuthenticatedActor } from '@hr/identity';
 import type { KnowledgeService } from '@hr/knowledge';
+import type { OnboardingService } from '@hr/onboarding';
 import { businessDate, type LeaveService } from '@hr/leave';
 import { runWithCorrelation } from '@hr/observability';
 import type { Orchestrator } from '@hr/orchestrator';
@@ -21,6 +22,8 @@ import {
   decidedCard,
   errorCard,
   knowledgeCard,
+  onboardingCard,
+  onboardingDoneCard,
   leaveFormCard,
   menuCard,
   myHrCard,
@@ -67,6 +70,7 @@ export interface TeamsBotDeps extends AuthenticateDeps {
   readonly relationships: RelationshipResolver;
   readonly leave: LeaveService;
   readonly knowledge: KnowledgeService;
+  readonly onboarding: OnboardingService;
   readonly idempotency: IdempotencyStore;
   readonly orchestrator: Orchestrator;
   readonly log: AccessLog;
@@ -83,6 +87,8 @@ const verbs = {
   'menu.balances': z.object({ actionId: actionIdSchema }),
   'menu.myhr': z.object({ actionId: actionIdSchema }),
   'menu.approvals': z.object({ actionId: actionIdSchema }),
+  'menu.onboarding': z.object({ actionId: actionIdSchema }),
+  'onboarding.complete': z.object({ actionId: actionIdSchema, taskId: z.uuid() }),
   'leave.draft': z.object({
     actionId: actionIdSchema,
     leaveTypeId: z.string().max(32),
@@ -235,6 +241,8 @@ export class TeamsBot {
         return this.#myHr(actor, gate, c);
       case 'manager.approvals':
         return this.#approvals(actor, gate, c);
+      case 'onboarding.tasks':
+        return this.#onboarding(actor, gate, c);
       case 'knowledge.answer':
         // Approved content only, with citations, or a refusal pointing to HR (ADR-011).
         return knowledgeCard(c(), await this.#d.knowledge.ask({ question: textIn, locale }, gate));
@@ -263,6 +271,14 @@ export class TeamsBot {
         return this.#myHr(actor, gate, c);
       case 'menu.approvals':
         return this.#approvals(actor, gate, c);
+      case 'menu.onboarding':
+        return this.#onboarding(actor, gate, c);
+      case 'onboarding.complete': {
+        const taskId = data['taskId'] as string;
+        // Idempotent by state (done stays done); every click is re-authorized server-side.
+        const done = await this.#d.onboarding.completeTask(actor, taskId, gate);
+        return onboardingDoneCard(c(), done.task);
+      }
       case 'leave.discard':
         return resultCard(c(), { outcome: 'discarded' });
 
@@ -371,6 +387,14 @@ export class TeamsBot {
       if (begun.kind === 'started') await this.#d.idempotency.release(scope).catch(() => undefined);
       throw err;
     }
+  }
+
+  async #onboarding(
+    actor: AuthenticatedActor,
+    gate: RecordGate,
+    c: () => CardContext,
+  ): Promise<AdaptiveCard> {
+    return onboardingCard(c(), await this.#d.onboarding.myOnboarding(actor, gate));
   }
 
   async #balances(

@@ -3,6 +3,8 @@ import { createHRISProvider, type HRISProvider } from '@hr/hris';
 import { createAIProvider } from '@hr/ai-providers';
 import { KnowledgeService, LocalFixtureKnowledgeSource } from '@hr/knowledge';
 import { LeaveService } from '@hr/leave';
+import { OnboardingService } from '@hr/onboarding';
+import { MemoryOnboardingStore } from './memory-onboarding';
 import { MemoryIdempotencyStore, MemoryWorkflowStore } from './memory-stores';
 import {
   createHrisIdentityMapper,
@@ -29,6 +31,8 @@ export interface AuthFixture {
   readonly leave: { readonly service: LeaveService; readonly idempotency: MemoryIdempotencyStore };
   readonly workflow: MemoryWorkflowStore;
   readonly knowledge: KnowledgeService;
+  readonly onboarding: OnboardingService;
+  readonly onboardingStore: MemoryOnboardingStore;
 }
 
 let shared: SyntheticIssuer | undefined;
@@ -61,6 +65,7 @@ export async function authFixture(
 /** Leave service over the given HRIS with in-memory workflow and idempotency stores. */
 export function leaveDeps(hris: HRISProvider, now: () => Date = () => MOCK_NOW) {
   const workflow = new MemoryWorkflowStore();
+  const onboardingStore = new MemoryOnboardingStore();
   return {
     workflow,
     leave: {
@@ -76,6 +81,13 @@ export function leaveDeps(hris: HRISProvider, now: () => Date = () => MOCK_NOW) 
     knowledge: new KnowledgeService({
       source: new LocalFixtureKnowledgeSource(),
       ai: createAIProvider('mock'),
+      now,
+      timeZone: 'Asia/Jerusalem',
+    }),
+    onboardingStore,
+    onboarding: new OnboardingService({
+      hris,
+      store: onboardingStore,
       now,
       timeZone: 'Asia/Jerusalem',
     }),

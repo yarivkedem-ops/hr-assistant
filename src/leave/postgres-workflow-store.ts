@@ -7,7 +7,7 @@ import type {
   LeaveWorkflowTx,
   NewLeaveDraft,
 } from './workflow-store';
-import type { OutboxEventInput } from '@hr/notifications';
+import { enqueueOutboxEvents, type OutboxEventInput } from '@hr/notifications';
 
 const COLUMNS = `draft_id, owner_oid, employee_id, leave_type_id,
   to_char(start_date, 'YYYY-MM-DD') AS start_date, to_char(end_date, 'YYYY-MM-DD') AS end_date,
@@ -149,21 +149,7 @@ class PgTx implements LeaveWorkflowTx {
   }
 
   async enqueue(events: readonly OutboxEventInput[]): Promise<void> {
-    for (const e of events) {
-      await this.#c.query(
-        `INSERT INTO hr.outbox_event
-           (event_type, recipient_kind, recipient_ref, leave_request_id, draft_id, correlation_id)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [
-          e.eventType,
-          e.recipient.kind,
-          e.recipient.kind === 'employee' ? e.recipient.employeeId : e.recipient.scope,
-          e.leaveRequestId ?? null,
-          e.draftId ?? null,
-          e.correlationId,
-        ],
-      );
-    }
+    await enqueueOutboxEvents(this.#c, events);
   }
 }
 

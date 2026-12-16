@@ -18,6 +18,9 @@ export const actions = [
   'knowledge.manage',
   'onboarding.case.manage',
   'onboarding.task.read',
+  'onboarding.task.complete_own',
+  'onboarding.task.complete_as_manager',
+  'onboarding.task.complete_hr',
   'admin.config.manage',
   'audit.read',
   'ops.status.read',
@@ -134,6 +137,27 @@ export const POLICY: Readonly<Record<Action, ActionPolicy>> = {
     write: false,
     hrContent: true,
     auditAllowed: false,
+  },
+  /** A task owned by the new hire: the new hire, or HR in scope. */
+  'onboarding.task.complete_own': {
+    grants: [g('Employee', 'self'), g('HR', 'hrScope')],
+    write: true,
+    hrContent: true,
+    auditAllowed: true,
+  },
+  /** A task owned by the manager: the current direct manager (HRIS), or HR in scope. */
+  'onboarding.task.complete_as_manager': {
+    grants: [g('Employee', 'directReport'), g('HR', 'hrScope')],
+    write: true,
+    hrContent: true,
+    auditAllowed: true,
+  },
+  /** HR and IT checklist tasks: HR in scope only (ITAdmin has no HR-content access). */
+  'onboarding.task.complete_hr': {
+    grants: [g('HR', 'hrScope')],
+    write: true,
+    hrContent: true,
+    auditAllowed: true,
   },
   'admin.config.manage': {
     grants: [g('HRAdmin', 'any')],

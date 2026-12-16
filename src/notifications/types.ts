@@ -10,6 +10,10 @@ export const outboxEventTypes = [
   'leave.cancelled',
   'leave.exception_raised',
   'leave.exception_rejected',
+  'onboarding.case_opened',
+  'onboarding.task_due_soon',
+  'onboarding.task_overdue',
+  'onboarding.case_completed',
 ] as const;
 export type OutboxEventType = (typeof outboxEventTypes)[number];
 
@@ -24,6 +28,8 @@ export interface OutboxEventInput {
   readonly recipient: Recipient;
   readonly leaveRequestId?: string;
   readonly draftId?: string;
+  readonly caseId?: string;
+  readonly taskId?: string;
   readonly correlationId: string;
 }
 

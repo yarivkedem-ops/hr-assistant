@@ -21,6 +21,7 @@ const aliasMap: Record<string, string> = {
   '@hr/notifications': './src/notifications/index.ts',
   '@hr/access': './src/access/index.ts',
   '@hr/knowledge': './src/knowledge/index.ts',
+  '@hr/onboarding': './src/onboarding/index.ts',
   '@hr/orchestrator': './src/agent-orchestrator/index.ts',
   '@hr/teams-app': './apps/teams-app/src/index.ts',
 };

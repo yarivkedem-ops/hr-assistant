@@ -29,7 +29,7 @@ export type Gate = (
   action: Action,
   resource: Resource,
   options?: { denyAs?: 403 | 404 },
-) => Promise<void>;
+) => Promise<unknown>;
 
 export interface LeaveServiceDeps {
   readonly hris: HRISProvider;

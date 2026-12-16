@@ -6,6 +6,7 @@ import { createHRISProvider } from '@hr/hris';
 import { PostgresIdempotencyStore } from '@hr/idempotency';
 import { KnowledgeService, LocalFixtureKnowledgeSource } from '@hr/knowledge';
 import { LeaveService, PostgresLeaveWorkflowStore } from '@hr/leave';
+import { OnboardingService, PostgresOnboardingStore } from '@hr/onboarding';
 import { createAIProvider } from '@hr/ai-providers';
 import { LoggingNotificationSink, OutboxDispatcher, PostgresOutboxStore } from '@hr/notifications';
 import {
@@ -42,6 +43,12 @@ async function main(): Promise<void> {
         ? entraKeySource(auth.tenantId)
         : localKeySourceFromFile(auth.jwksFile),
   });
+  const onboarding = new OnboardingService({
+    hris,
+    store: new PostgresOnboardingStore(pool),
+    now: () => new Date(),
+    timeZone: config.leave.businessTimeZone,
+  });
   const app = await buildApp({
     config,
     readiness: () => checkDatabaseReadiness(pool, config.dataMode),
@@ -62,6 +69,7 @@ async function main(): Promise<void> {
       idempotency: new PostgresIdempotencyStore(pool),
     },
     // SAMPLE corpus only, until an approved HR knowledge source exists (B10).
+    onboarding,
     knowledge: new KnowledgeService({
       source: new LocalFixtureKnowledgeSource(),
       ai: createAIProvider(config.providers.ai),
@@ -104,6 +112,7 @@ async function main(): Promise<void> {
     app.log.info({ signal }, 'shutting down');
     const timer = setTimeout(() => process.exit(1), 10_000);
     timer.unref();
+    clearInterval(reminders);
     void dispatcher
       .stop()
       .then(() => app.close())
@@ -123,6 +132,18 @@ async function main(): Promise<void> {
 
   await app.listen({ host: config.server.host, port: config.server.port });
   dispatcher.start();
+  // Onboarding reminders and overdue notices (idempotent; delivered through the outbox).
+  const reminders = setInterval(() => {
+    onboarding
+      .runReminders()
+      .then((r) => {
+        if (r.reminded + r.overdue > 0) app.log.info(r, 'onboarding reminders queued');
+      })
+      .catch((err: unknown) => {
+        app.log.error({ err }, 'onboarding reminder scan failed');
+      });
+  }, config.onboarding.reminderIntervalMs);
+  reminders.unref();
 }
 
 main().catch((err: unknown) => {

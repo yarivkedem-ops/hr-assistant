@@ -1,6 +1,6 @@
 # Approved HR Knowledge (M6)
 
-Code: [`src/knowledge`](../../src/knowledge). Decisions: M6-1 to M6-7 in [decisions-and-blockers.md](../m0/decisions-and-blockers.md#g-m6-decisions-awaiting-approval). Injection controls: [ADR-011](../adr/0011-untrusted-content-and-prompt-injection.md).
+Code: [`src/knowledge`](../../src/knowledge). Decisions: M6-1 to M6-7 in [decisions-and-blockers.md](../m0/decisions-and-blockers.md#g-m6-decisions--resolved-2026-12-16). Injection controls: [ADR-011](../adr/0011-untrusted-content-and-prompt-injection.md).
 
 > **SAMPLE CONTENT ONLY.** The corpus in `src/knowledge/fixtures/sample-corpus.json` was written for the demo. It is not company policy, and every answer built from it says so.
 

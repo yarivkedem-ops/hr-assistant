@@ -1,6 +1,6 @@
-# Threat Model — Revised (M6)
+# Threat Model — Revised (M7)
 
-Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-boundaries). Revised in M2 (identity, authorization, audit), M3 (HRIS seam), M4 (leave workflow), M5 (Teams surface, orchestrator) and M6 (knowledge). Next revisions: M6 and M8.
+Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-boundaries). Revised in M2 (identity, authorization, audit), M3 (HRIS seam), M4 (leave workflow), M5 (Teams surface, orchestrator), M6 (knowledge) and M7 (onboarding). Next revisions: M6 and M8.
 
 | #   | Threat                                                             | STRIDE | Boundary | Mitigation (ADR)                                               | Verified in                                                                  |
 | --- | ------------------------------------------------------------------ | ------ | -------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -69,3 +69,12 @@ Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-bo
 | T38 | Model invents or misattributes a source                           | T      | TB2      | Citations must be among the passages provided; otherwise refusal                  | M6 ✔        |
 | T39 | Sample content mistaken for company policy                        | —      | UI       | `isSample` on items and answers; "SAMPLE … not company policy" on the answer card | M6 ✔        |
 | T40 | Questions leak personal data to the AI or to logs                 | I      | TB2      | Redaction before the provider; questions never logged, audited or stored (M6-7)   | M6 ✔        |
+
+## M7 additions
+
+| #   | Threat                                                            | STRIDE | Boundary | Mitigation                                                                              | Verified in |
+| --- | ----------------------------------------------------------------- | ------ | -------- | --------------------------------------------------------------------------------------- | ----------- |
+| T41 | New hire or manager sees HR-only onboarding items (documents)     | I      | API      | Visibility filtered by the granting relation; hidden tasks 404                          | M7 ✔        |
+| T42 | Someone completes a task they do not own                          | T/E    | API      | A separate action per owner kind (own / as manager / HR); denials audited               | M7 ✔        |
+| T43 | Duplicate onboarding cases or duplicate reminder spam             | T/D    | DB       | Partial unique index (one open case); reminder and overdue timestamps; SKIP LOCKED scan | M7 ✔        |
+| T44 | Onboarding triggers real-world actions (accounts, licences, mail) | E      | —        | Checklist only; static review test (ON-05)                                              | M7 ✔        |

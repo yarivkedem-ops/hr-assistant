@@ -1,6 +1,7 @@
 import type { LeaveBalance, LeaveType } from '@hr/hris';
 import type { KnowledgeAnswer } from '@hr/knowledge';
 import type { DraftView, LeaveRequestView } from '@hr/leave';
+import type { CaseView, TaskView } from '@hr/onboarding';
 import type { LeavePrefill } from '@hr/orchestrator';
 import { formatDate, formatRange, STRINGS, t, type Locale, type StringKey } from './i18n';
 
@@ -553,6 +554,92 @@ export function knowledgeCard(c: CardContext, a: KnowledgeAnswer): AdaptiveCard 
   ]);
 }
 
+/**
+ * My onboarding (Guide §9): my own tasks as a new hire, and my team members' cases as a
+ * manager. "Mark done" appears only where the caller owns the task kind (the server
+ * re-checks every click).
+ */
+export function onboardingCard(
+  c: CardContext,
+  v: {
+    readonly asNewHire: CaseView | null;
+    readonly asManager: readonly (CaseView & { readonly employeeDisplayName: string })[];
+  },
+): AdaptiveCard {
+  const row = (task: TaskView, canComplete: boolean): CardElement => ({
+    type: 'Container',
+    separator: true,
+    items: [
+      text(task.title[c.locale], {
+        weight: task.status === 'done' ? 'Default' : 'Bolder',
+        isSubtle: task.status === 'done',
+      }),
+      text(
+        task.status === 'done'
+          ? t(c.locale, 'onboarding.done')
+          : task.overdue
+            ? t(c.locale, 'onboarding.overdue', { date: formatDate(task.dueDate, c.locale) })
+            : t(c.locale, 'onboarding.due', { date: formatDate(task.dueDate, c.locale) }),
+        { size: 'Small', color: task.overdue ? 'Attention' : 'Default' },
+      ),
+      ...(canComplete && task.status === 'open'
+        ? [
+            {
+              type: 'ActionSet',
+              actions: [
+                execute(
+                  t(c.locale, 'onboarding.complete', { title: task.title[c.locale] }),
+                  'onboarding.complete',
+                  { actionId: `${c.actionId}:${task.taskId}`, taskId: task.taskId },
+                  'positive',
+                ),
+              ],
+            },
+          ]
+        : []),
+    ],
+  });
+  const body: CardElement[] = [
+    text(t(c.locale, 'onboarding.title'), { size: 'Large', weight: 'Bolder' }),
+    text(t(c.locale, 'onboarding.sample'), { color: 'Warning', size: 'Small' }),
+  ];
+  if (v.asNewHire !== null) {
+    body.push(
+      text(
+        `${t(c.locale, 'onboarding.mine')} · ${t(c.locale, 'onboarding.progress', { done: v.asNewHire.progress.done, total: v.asNewHire.progress.total })}`,
+        { weight: 'Bolder' },
+      ),
+      ...v.asNewHire.tasks.map((task) => row(task, task.ownerKind === 'new_hire')),
+    );
+  }
+  for (const team of v.asManager) {
+    body.push(
+      text(
+        `${t(c.locale, 'onboarding.team')}: ${team.employeeDisplayName} · ${formatDate(team.startDate, c.locale)} · ${t(c.locale, 'onboarding.progress', { done: team.progress.done, total: team.progress.total })}`,
+        { weight: 'Bolder' },
+      ),
+      ...team.tasks.map((task) => row(task, task.ownerKind === 'manager')),
+    );
+  }
+  if (v.asNewHire === null && v.asManager.length === 0)
+    body.push(text(t(c.locale, 'onboarding.none')));
+  return card(c.locale, body, [
+    execute(t(c.locale, 'menu.myhr'), 'menu.myhr', { actionId: c.actionId }),
+  ]);
+}
+
+export function onboardingDoneCard(c: CardContext, task: TaskView): AdaptiveCard {
+  return card(
+    c.locale,
+    [
+      text(t(c.locale, 'onboarding.completed', { title: task.title[c.locale] }), {
+        weight: 'Bolder',
+      }),
+    ],
+    [execute(t(c.locale, 'onboarding.title'), 'menu.onboarding', { actionId: c.actionId })],
+  );
+}
+
 /** Proactive notification (Teams sink). Built from IDs and dates only. */
 export function notificationCard(
   c: CardContext,
@@ -568,8 +655,9 @@ export function notificationCard(
     idPart: n.leaveRequestId === undefined ? '' : ` (${n.leaveRequestId})`,
     dates: n.dates === undefined ? '' : formatRange(n.dates.start, n.dates.end, c.locale),
   });
-  const action =
-    n.eventType === 'leave.approval_requested'
+  const action = n.eventType.startsWith('onboarding.')
+    ? execute(t(c.locale, 'onboarding.title'), 'menu.onboarding', { actionId: c.actionId })
+    : n.eventType === 'leave.approval_requested'
       ? execute(t(c.locale, 'menu.approvals'), 'menu.approvals', { actionId: c.actionId })
       : execute(t(c.locale, 'menu.myhr'), 'menu.myhr', { actionId: c.actionId });
   return card(c.locale, [text(message)], n.eventType === 'leave.exception_raised' ? [] : [action]);

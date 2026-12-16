@@ -42,6 +42,7 @@ export interface AppConfig {
     /** Demo-only HR scopes (dev/test); empty means HR has no record access (M2-4). */
     readonly hrScopesDemo: readonly string[];
   };
+  readonly onboarding: { readonly reminderIntervalMs: number };
 }
 
 export class ConfigError extends Error {
@@ -153,5 +154,6 @@ export function loadConfig(
         e.HR_SCOPES_DEMO === undefined ? [] : e.HR_SCOPES_DEMO.split(','),
       ),
     }),
+    onboarding: Object.freeze({ reminderIntervalMs: e.ONBOARDING_REMINDER_INTERVAL_MS }),
   });
 }

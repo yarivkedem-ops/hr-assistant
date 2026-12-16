@@ -91,7 +91,17 @@ curl -s http://127.0.0.1:3000/api/v1/manager/approvals -H "Authorization: Bearer
 
 Then approve it with `POST /api/v1/approvals/<leaveRequestId>/decision` and the body `{"decision":"approve"}`. Notifications appear in the API log as `notification (log sink)`. To try the HR exception queue, set `HR_SCOPES_DEMO=dept-ops` in `.env`, file a request longer than the balance, and mint the HR token with `--oid 22222222-2222-4222-8222-222222222222 --role HR`.
 
-## 6. Try the Teams experience (M5)
+## 6. Try onboarding (M7)
+
+Set `HR_SCOPES_DEMO=dept-ops` in `.env` and restart the API. Then open a case as HR (Maya) for the shift supervisor E-1015, with a start date close to today so that some tasks are due or overdue:
+
+```bash
+HR=$(npm run -s dev:token -- mint --oid 22222222-2222-4222-8222-222222222222 --role HR) && curl -s -X POST http://127.0.0.1:3000/api/v1/onboarding/cases -H "Authorization: Bearer $HR" -H "Idempotency-Key: $(uuidgen)" -H 'content-type: application/json' -d '{"employeeId":"E-1015","startDate":"2026-12-20"}'
+```
+
+`GET /api/v1/onboarding/cases` is the HR dashboard. The new hire's view is `GET /api/v1/me/onboarding` with `--oid a0000000-0000-4000-8000-000000001015`. Reminders run every `ONBOARDING_REMINDER_INTERVAL_MS` and appear in the log as `notification (log sink)`. In the Teams emulator, `/as lior` then "show my onboarding tasks".
+
+## 7. Try the Teams experience (M5)
 
 No Teams tenant is needed. The emulator plays a personal chat with the bot core in the terminal (synthetic people, Mock HRIS, Mock AI, in-memory stores):
 

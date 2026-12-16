@@ -1,6 +1,6 @@
 # Permission Matrix (ADR-008)
 
-Source of truth: [`src/authorization/policy.ts`](../../src/authorization/policy.ts). A unit test fails if any action in the code is missing here. Last update: **M6, 2026-12-16**.
+Source of truth: [`src/authorization/policy.ts`](../../src/authorization/policy.ts). A unit test fails if any action in the code is missing here. Last update: **M7, 2026-12-16**.
 
 ## Principles
 
@@ -23,24 +23,27 @@ Source of truth: [`src/authorization/policy.ts`](../../src/authorization/policy.
 
 ✔ = granted, with the relation in brackets. — = denied.
 
-| Action                   | Employee | Manager (derived) | HR           | HRAdmin   | ITAdmin   | Auditor   | Write | HR content | Audited on allow |
-| ------------------------ | -------- | ----------------- | ------------ | --------- | --------- | --------- | ----- | ---------- | ---------------- |
-| `profile.read`           | ✔ (self) | ✔ (self)          | ✔ (self)     | ✔ (self)  | ✔ (self)  | ✔ (self)  | no    | no         | no               |
-| `leave.balance.read`     | ✔ (self) | ✔ (self)          | ✔ (hrScope)  | self only | self only | self only | no    | yes        | no               |
-| `leave.policy.read`      | ✔ (any)  | ✔ (any)           | ✔ (any)      | ✔ (any)   | ✔ (any)   | ✔ (any)   | no    | yes        | no               |
-| `leave.request.read`     | ✔ (self) | ✔ (directReport)  | ✔ (hrScope)  | self only | self only | self only | no    | yes        | no               |
-| `leave.request.create`   | ✔ (self) | ✔ (self)          | self only    | self only | self only | self only | yes   | yes        | yes              |
-| `leave.request.cancel`   | ✔ (self) | ✔ (self)          | self only    | self only | self only | self only | yes   | yes        | yes              |
-| `leave.request.decide`   | —        | ✔ (directReport)¹ | —            | —         | —         | —         | yes   | yes        | yes              |
-| `leave.exception.read`   | —        | —                 | ✔ (hrScope)  | —         | —         | —         | no    | yes        | yes              |
-| `leave.exception.decide` | —        | —                 | ✔ (hrScope)¹ | —         | —         | —         | yes   | yes        | yes              |
-| `knowledge.read`         | ✔ (any)  | ✔ (any)           | ✔ (any)      | ✔ (any)   | ✔ (any)   | ✔ (any)   | no    | yes        | no               |
-| `knowledge.manage`       | —        | —                 | —            | ✔ (any)   | —         | —         | yes   | yes        | yes              |
-| `onboarding.case.manage` | —        | —                 | ✔ (hrScope)  | —         | —         | —         | yes   | yes        | yes              |
-| `onboarding.task.read`   | ✔ (self) | ✔ (directReport)  | ✔ (hrScope)  | self only | self only | self only | no    | yes        | no               |
-| `admin.config.manage`    | —        | —                 | —            | ✔ (any)   | —         | —         | yes   | no         | yes              |
-| `audit.read`             | —        | —                 | —            | —         | —         | ✔ (any)   | no    | no         | yes              |
-| `ops.status.read`        | —        | —                 | —            | —         | ✔ (any)   | —         | no    | no         | no               |
+| Action                                | Employee | Manager (derived) | HR           | HRAdmin   | ITAdmin   | Auditor   | Write | HR content | Audited on allow |
+| ------------------------------------- | -------- | ----------------- | ------------ | --------- | --------- | --------- | ----- | ---------- | ---------------- |
+| `profile.read`                        | ✔ (self) | ✔ (self)          | ✔ (self)     | ✔ (self)  | ✔ (self)  | ✔ (self)  | no    | no         | no               |
+| `leave.balance.read`                  | ✔ (self) | ✔ (self)          | ✔ (hrScope)  | self only | self only | self only | no    | yes        | no               |
+| `leave.policy.read`                   | ✔ (any)  | ✔ (any)           | ✔ (any)      | ✔ (any)   | ✔ (any)   | ✔ (any)   | no    | yes        | no               |
+| `leave.request.read`                  | ✔ (self) | ✔ (directReport)  | ✔ (hrScope)  | self only | self only | self only | no    | yes        | no               |
+| `leave.request.create`                | ✔ (self) | ✔ (self)          | self only    | self only | self only | self only | yes   | yes        | yes              |
+| `leave.request.cancel`                | ✔ (self) | ✔ (self)          | self only    | self only | self only | self only | yes   | yes        | yes              |
+| `leave.request.decide`                | —        | ✔ (directReport)¹ | —            | —         | —         | —         | yes   | yes        | yes              |
+| `leave.exception.read`                | —        | —                 | ✔ (hrScope)  | —         | —         | —         | no    | yes        | yes              |
+| `leave.exception.decide`              | —        | —                 | ✔ (hrScope)¹ | —         | —         | —         | yes   | yes        | yes              |
+| `knowledge.read`                      | ✔ (any)  | ✔ (any)           | ✔ (any)      | ✔ (any)   | ✔ (any)   | ✔ (any)   | no    | yes        | no               |
+| `knowledge.manage`                    | —        | —                 | —            | ✔ (any)   | —         | —         | yes   | yes        | yes              |
+| `onboarding.case.manage`              | —        | —                 | ✔ (hrScope)  | —         | —         | —         | yes   | yes        | yes              |
+| `onboarding.task.read`                | ✔ (self) | ✔ (directReport)  | ✔ (hrScope)  | self only | self only | self only | no    | yes        | no               |
+| `onboarding.task.complete_own`        | ✔ (self) | ✔ (self)          | ✔ (hrScope)  | self only | self only | self only | yes   | yes        | yes              |
+| `onboarding.task.complete_as_manager` | —        | ✔ (directReport)  | ✔ (hrScope)  | —         | —         | —         | yes   | yes        | yes              |
+| `onboarding.task.complete_hr`         | —        | —                 | ✔ (hrScope)  | —         | —         | —         | yes   | yes        | yes              |
+| `admin.config.manage`                 | —        | —                 | —            | ✔ (any)   | —         | —         | yes   | no         | yes              |
+| `audit.read`                          | —        | —                 | —            | —         | —         | ✔ (any)   | no    | no         | yes              |
+| `ops.status.read`                     | —        | —                 | —            | —         | ✔ (any)   | —         | no    | no         | no               |
 
 "Self only" means the person can act on their own records because they are also an `Employee`, but the role itself adds nothing.
 
@@ -60,26 +63,31 @@ Source of truth: [`src/authorization/policy.ts`](../../src/authorization/policy.
 
 ## Endpoints (M4)
 
-| Endpoint                                          | Access                                                 | Deny as | Notes                                                                                                                                         |
-| ------------------------------------------------- | ------------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /healthz`, `/readyz`                         | outside `/api/v1`, no authentication                   | —       | Liveness and readiness only                                                                                                                   |
-| `GET /api/v1/system/info`                         | `public`                                               | —       | Service metadata and the demo notice. No HR data                                                                                              |
-| `GET /api/v1/me`                                  | `profile.read` on `{type: profile, ownerOid: oid}`     | 403     | Returns the `oid`, whether it is linked to an HRIS employee, roles (with `Manager` when derived) and capabilities. No name, email or HR data. |
-| `GET /api/v1/audit/events`                        | `audit.read` on `{type: audit_log}`                    | 403     | Auditor only, newest first, cursor pagination. Each read is itself audited. No write method exists.                                           |
-| `GET /api/v1/leave-types`                         | per record: `leave.policy.read` (any)                  | 403     | Sample leave types and parameters                                                                                                             |
-| `GET /api/v1/me/leave-balances`                   | per record: `leave.balance.read` (self)                | 403     | 503 if the HRIS link is unavailable                                                                                                           |
-| `GET /api/v1/me/leave-requests`                   | per record: `leave.request.read` (self)                | 403     | Own HRIS requests plus own requests waiting for or rejected by HR                                                                             |
-| `POST /api/v1/leave-requests`                     | per record: `leave.request.create` (self)              | 403     | Validates and returns a draft with a summary (422 for rule violations). Idempotency-Key required                                              |
-| `GET /api/v1/leave-requests/drafts/{id}`          | `leave.request.read` (self)                            | 404     | Owner only                                                                                                                                    |
-| `POST /api/v1/leave-requests/drafts/{id}/confirm` | `leave.request.create` (self)                          | 404     | Submits to the HRIS (201) or HR review (202). Rules re-checked                                                                                |
-| `GET /api/v1/leave-requests/{id}`                 | `leave.request.read` (self / directReport / hrScope)   | 404     | —                                                                                                                                             |
-| `POST /api/v1/leave-requests/{id}/cancel`         | read (404), then `leave.request.cancel` (self)         | 403     | Owner only. Pending requests, or approved requests that have not started                                                                      |
-| `GET /api/v1/manager/approvals`                   | `leave.request.decide` (directReport), per item        | —       | Pending requests routed to the caller, re-checked per record                                                                                  |
-| `POST /api/v1/approvals/{id}/decision`            | read (404), then `leave.request.decide` (directReport) | 403     | approve / reject / request_information (the last needs a note). No self-decision                                                              |
-| `GET /api/v1/hr/leave-exceptions`                 | `leave.exception.read` (hrScope), per item             | 403     | Only scopes granted to the HR actor (none by default, M2-4)                                                                                   |
-| `POST /api/v1/hr/leave-exceptions/{id}/decision`  | `leave.exception.decide` (hrScope)                     | 404     | approve (→ HRIS → manager) / reject (closed locally)                                                                                          |
-| `GET /api/v1/knowledge/items`                     | per record: `knowledge.read` (any)                     | 403     | Approved, published, currently valid items (metadata)                                                                                         |
-| `POST /api/v1/knowledge/answers`                  | per record: `knowledge.read` (any)                     | 403     | Cited answer or refusal + contact HR. No side effects; the question is not logged or stored                                                   |
+| Endpoint                                          | Access                                                                                                        | Deny as           | Notes                                                                                                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /healthz`, `/readyz`                         | outside `/api/v1`, no authentication                                                                          | —                 | Liveness and readiness only                                                                                                                   |
+| `GET /api/v1/system/info`                         | `public`                                                                                                      | —                 | Service metadata and the demo notice. No HR data                                                                                              |
+| `GET /api/v1/me`                                  | `profile.read` on `{type: profile, ownerOid: oid}`                                                            | 403               | Returns the `oid`, whether it is linked to an HRIS employee, roles (with `Manager` when derived) and capabilities. No name, email or HR data. |
+| `GET /api/v1/audit/events`                        | `audit.read` on `{type: audit_log}`                                                                           | 403               | Auditor only, newest first, cursor pagination. Each read is itself audited. No write method exists.                                           |
+| `GET /api/v1/leave-types`                         | per record: `leave.policy.read` (any)                                                                         | 403               | Sample leave types and parameters                                                                                                             |
+| `GET /api/v1/me/leave-balances`                   | per record: `leave.balance.read` (self)                                                                       | 403               | 503 if the HRIS link is unavailable                                                                                                           |
+| `GET /api/v1/me/leave-requests`                   | per record: `leave.request.read` (self)                                                                       | 403               | Own HRIS requests plus own requests waiting for or rejected by HR                                                                             |
+| `POST /api/v1/leave-requests`                     | per record: `leave.request.create` (self)                                                                     | 403               | Validates and returns a draft with a summary (422 for rule violations). Idempotency-Key required                                              |
+| `GET /api/v1/leave-requests/drafts/{id}`          | `leave.request.read` (self)                                                                                   | 404               | Owner only                                                                                                                                    |
+| `POST /api/v1/leave-requests/drafts/{id}/confirm` | `leave.request.create` (self)                                                                                 | 404               | Submits to the HRIS (201) or HR review (202). Rules re-checked                                                                                |
+| `GET /api/v1/leave-requests/{id}`                 | `leave.request.read` (self / directReport / hrScope)                                                          | 404               | —                                                                                                                                             |
+| `POST /api/v1/leave-requests/{id}/cancel`         | read (404), then `leave.request.cancel` (self)                                                                | 403               | Owner only. Pending requests, or approved requests that have not started                                                                      |
+| `GET /api/v1/manager/approvals`                   | `leave.request.decide` (directReport), per item                                                               | —                 | Pending requests routed to the caller, re-checked per record                                                                                  |
+| `POST /api/v1/approvals/{id}/decision`            | read (404), then `leave.request.decide` (directReport)                                                        | 403               | approve / reject / request_information (the last needs a note). No self-decision                                                              |
+| `GET /api/v1/hr/leave-exceptions`                 | `leave.exception.read` (hrScope), per item                                                                    | 403               | Only scopes granted to the HR actor (none by default, M2-4)                                                                                   |
+| `POST /api/v1/hr/leave-exceptions/{id}/decision`  | `leave.exception.decide` (hrScope)                                                                            | 404               | approve (→ HRIS → manager) / reject (closed locally)                                                                                          |
+| `GET /api/v1/knowledge/items`                     | per record: `knowledge.read` (any)                                                                            | 403               | Approved, published, currently valid items (metadata)                                                                                         |
+| `POST /api/v1/knowledge/answers`                  | per record: `knowledge.read` (any)                                                                            | 403               | Cited answer or refusal + contact HR. No side effects; the question is not logged or stored                                                   |
+| `POST /api/v1/onboarding/cases`                   | `onboarding.case.manage` (hrScope)                                                                            | 403 / 404 unknown | Opens a case from the matching sample template. Idempotency-Key required                                                                      |
+| `GET /api/v1/onboarding/cases`                    | `onboarding.case.manage` (HR), per case `onboarding.task.read`                                                | 403               | HR dashboard: open cases in scope, progress, overdue tasks                                                                                    |
+| `GET /api/v1/onboarding/cases/{id}`               | `onboarding.task.read` (self / directReport / hrScope)                                                        | 404               | Tasks filtered by visibility for the granting relation                                                                                        |
+| `GET /api/v1/me/onboarding`                       | `onboarding.task.read`                                                                                        | 403               | Own case as a new hire, plus direct reports' cases                                                                                            |
+| `POST /api/v1/onboarding/tasks/{id}/complete`     | read (404, including hidden tasks), then `complete_own` / `complete_as_manager` / `complete_hr` by owner kind | 403               | Idempotent; the last task closes the case                                                                                                     |
 
 ## Authentication outcomes
 

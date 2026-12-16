@@ -177,11 +177,12 @@ describe('Teams emulation — refusals, fallback and access (negative cases)', (
     );
   });
 
-  it('says honestly what is not built yet', async () => {
+  it('says honestly what is not built yet (HR cases)', async () => {
     const h = await teamsHarness();
-    expect(
-      h.emulator('noa').text(await h.emulator('noa').say('show my onboarding tasks')),
-    ).toContain('not available in the assistant yet');
+    const em = h.emulator('noa');
+    expect(em.text(await em.say('I want to open a case with HR'))).toContain(
+      'not available in the assistant yet',
+    );
   });
 
   it('policy questions get a cited answer from approved content (EN and HE)', async () => {

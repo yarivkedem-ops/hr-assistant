@@ -5,6 +5,8 @@ import { createHrisIdentityMapper, createTokenVerifier } from '@hr/identity';
 import { createSyntheticIssuer, SYNTHETIC_OIDS, type SyntheticIssuer } from '@hr/identity/testing';
 import { KnowledgeService, LocalFixtureKnowledgeSource } from '@hr/knowledge';
 import { LeaveService } from '@hr/leave';
+import { OnboardingService } from '@hr/onboarding';
+import { MemoryOnboardingStore } from './memory-onboarding';
 import { OutboxDispatcher, RecordingNotificationSink } from '@hr/notifications';
 import { Orchestrator } from '@hr/orchestrator';
 import { TeamsBot, TeamsEmulator } from '@hr/teams-app';
@@ -19,6 +21,7 @@ export const PERSONAS: Readonly<
 > = {
   noa: { oid: SYNTHETIC_OIDS.employee }, // E-1011, Operations
   daniel: { oid: 'a0000000-0000-4000-8000-000000001012' }, // E-1012, Operations
+  lior: { oid: 'a0000000-0000-4000-8000-000000001015' }, // E-1015, Shift Supervisor, Operations
   eitan: { oid: SYNTHETIC_OIDS.manager }, // E-1002, head of Operations (Manager)
   ronit: { oid: 'a0000000-0000-4000-8000-000000001001' }, // E-1001, chief executive
   maya: { oid: SYNTHETIC_OIDS.hr, roles: ['HR'] }, // E-1031, HR
@@ -34,6 +37,7 @@ export interface TeamsHarness {
   readonly issuer: SyntheticIssuer;
   readonly audit: MemoryAuditStore;
   readonly workflow: MemoryWorkflowStore;
+  readonly onboardingStore: MemoryOnboardingStore;
   readonly sink: RecordingNotificationSink;
   readonly tokenFor: (persona: string) => Promise<string>;
   emulator(persona?: string, locale?: 'he-IL' | 'en-US'): TeamsEmulator;
@@ -59,6 +63,7 @@ export async function teamsHarness(
   });
   const audit = new MemoryAuditStore();
   const workflow = new MemoryWorkflowStore();
+  const onboardingStore = new MemoryOnboardingStore();
   const sink = new RecordingNotificationSink();
   const quiet = { info: () => undefined, warn: () => undefined, error: () => undefined };
   const relationships = hrisRelationships(hris);
@@ -87,6 +92,12 @@ export async function teamsHarness(
       now,
       timeZone: 'Asia/Jerusalem',
     }),
+    onboarding: new OnboardingService({
+      hris,
+      store: onboardingStore,
+      now,
+      timeZone: 'Asia/Jerusalem',
+    }),
     idempotency: new MemoryIdempotencyStore(),
     orchestrator: new Orchestrator(options.ai ?? createAIProvider('mock')),
     log: quiet,
@@ -110,6 +121,7 @@ export async function teamsHarness(
     issuer,
     audit,
     workflow,
+    onboardingStore,
     sink,
     tokenFor,
     emulator: (persona = 'noa', locale = 'en-US') =>

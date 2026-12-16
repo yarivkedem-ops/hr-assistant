@@ -14,8 +14,9 @@ An internal operational HR assistant for Microsoft Teams. It handles leave reque
 | M3 Mock HRIS & canonical model | Approved (decisions M3-1…5 accepted) |
 | M4 Leave MVP (API)             | Approved (decisions M4-1…9 accepted) |
 | M5 Teams UX                    | Approved (decisions M5-1…7 accepted) |
-| M6 Approved HR knowledge       | **Delivered, awaiting approval**     |
-| M7 Onboarding … M8             | Not started                          |
+| M6 Approved HR knowledge       | Approved (decisions M6-1…7 accepted) |
+| M7 Onboarding                  | **Delivered, awaiting approval**     |
+| M8 Hardening                   | Not started                          |
 
 ## Quick start
 
@@ -33,7 +34,7 @@ docker compose --env-file .env -f infra/dev/docker-compose.yml up -d --wait
 npm ci && npm run db:migrate && npm run dev
 ```
 
-## Repository layout (M6)
+## Repository layout (M7)
 
 ```
 apps/api/src/            Fastify composition root, plugins (correlation, security, errors, access, idempotency), routes
@@ -52,6 +53,7 @@ src/idempotency/         Idempotency-Key store (reference to the result, never t
 src/notifications/       Transactional outbox, dispatcher, sinks (log, recording; Teams sink in apps/teams-app)
 src/access/              Shared authentication + per-record gate (API and bot use the same path)
 src/knowledge/           Approved knowledge: model, SAMPLE corpus, eligibility, search, grounded answers
+src/onboarding/          Onboarding: SAMPLE templates, cases and tasks, visibility, reminders/overdue scan
 src/agent-orchestrator/  Intent routing over the AI provider, tool allow-list, versioned prompts
 database/migrations/     Version-controlled SQL migrations (up + down)
 infra/dev/               Local PostgreSQL (Docker Compose) + role provisioning
@@ -62,13 +64,11 @@ docs/                    ADRs, architecture, runbooks, QA reports, traceability
 .github/workflows/ci.yml CI: format, lint, typecheck, build, tests, migrations, audit, gitleaks
 ```
 
-Folders for later milestones (`src/onboarding`, …) are created when they are implemented.
-
 ## Try the Teams experience locally
 
 No Teams tenant is needed: `npm run teams:emulate` plays a personal chat with the bot core (synthetic people, Mock HRIS, Mock AI). Type `menu`, or something like `I want vacation from 2027-01-17 to 2027-01-19`; `/as eitan` switches to the manager, and `/lang he` switches to Hebrew.
 
-## API (M6)
+## API (M7)
 
 | Endpoint                   | Who                        | Returns                                        |
 | -------------------------- | -------------------------- | ---------------------------------------------- |
@@ -87,8 +87,8 @@ Every write requires an `Idempotency-Key` header. All `/api/v1` routes except `s
 
 - [Architecture overview](docs/architecture/overview.md) · [Threat model](docs/architecture/threat-model.md) · [ADRs](docs/adr/README.md)
 - [Implementation plan](docs/m0/implementation-plan.md) · [Decisions & blockers](docs/m0/decisions-and-blockers.md)
-- [Permission matrix](docs/architecture/permission-matrix.md) · [Knowledge (M6)](docs/architecture/knowledge.md) · [HRIS canonical model & mock dataset](docs/architecture/hris-canonical-model.md)
-- [Traceability matrix](docs/qa/traceability.md) · [M6 QA report](docs/qa/m6-qa-report.md) · [M5 QA report](docs/qa/m5-qa-report.md) · [M4 QA report](docs/qa/m4-qa-report.md) · [M3 QA report](docs/qa/m3-qa-report.md) · [M2 QA report](docs/qa/m2-qa-report.md) · [M1 QA report](docs/qa/m1-qa-report.md) · [M0 QA report](docs/qa/m0-qa-report.md)
+- [Permission matrix](docs/architecture/permission-matrix.md) · [Knowledge (M6)](docs/architecture/knowledge.md) · [Onboarding (M7)](docs/architecture/onboarding.md) · [HRIS canonical model & mock dataset](docs/architecture/hris-canonical-model.md)
+- [Traceability matrix](docs/qa/traceability.md) · [M7 QA report](docs/qa/m7-qa-report.md) · [M6 QA report](docs/qa/m6-qa-report.md) · [M5 QA report](docs/qa/m5-qa-report.md) · [M4 QA report](docs/qa/m4-qa-report.md) · [M3 QA report](docs/qa/m3-qa-report.md) · [M2 QA report](docs/qa/m2-qa-report.md) · [M1 QA report](docs/qa/m1-qa-report.md) · [M0 QA report](docs/qa/m0-qa-report.md)
 
 ## Non-negotiables
 

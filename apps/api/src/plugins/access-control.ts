@@ -100,7 +100,9 @@ export async function enforceAccess(
   resource: Resource,
   denyAs: 403 | 404 = 403,
 ): Promise<void> {
-  await createRecordGate(actorOf(request), deps, channelOf(request))(action, resource, { denyAs });
+  await createRecordGate(actorOf(request), deps, channelOf(request))(action, resource, {
+    denyAs,
+  });
 }
 
 function unauthenticated(reply: FastifyReply, error?: 'invalid_token'): AppError {
@@ -167,8 +169,7 @@ export function registerAccessControl(scope: FastifyInstance, deps: AccessContro
       throw new AppError('RATE_LIMITED');
     }
 
-    request.gate = (action, resource, options) =>
-      enforceAccess(request, deps, action, resource, options?.denyAs);
+    request.gate = createRecordGate(actor, deps, channelOf(request));
 
     if (access.requiresEmployee === true && actor.employeeLink === 'unavailable') {
       throw new AppError('DEPENDENCY_UNAVAILABLE', { reason: 'hris_unavailable' });

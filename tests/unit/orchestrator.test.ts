@@ -62,11 +62,18 @@ describe('orchestrator routing (Mock AI)', () => {
     });
   });
 
-  it.each([
-    ['show my onboarding tasks', 'onboarding.my_tasks'],
-    ['I want to open a case with HR', 'hr_case.open'],
-  ])('says honestly that %s is not available yet', async (text, topic) => {
-    expect(await route(text)).toEqual({ kind: 'refusal', reason: 'not_available', topic });
+  it.each([['I want to open a case with HR', 'hr_case.open']])(
+    'says honestly that %s is not available yet',
+    async (text, topic) => {
+      expect(await route(text)).toEqual({ kind: 'refusal', reason: 'not_available', topic });
+    },
+  );
+
+  it('routes onboarding questions to the onboarding view (read only, M7)', async () => {
+    expect(await route('show my onboarding tasks')).toEqual({
+      kind: 'tool',
+      tool: 'onboarding.tasks',
+    });
   });
 
   it('routes policy questions to the knowledge answer tool (read only, M6)', async () => {
@@ -172,6 +179,7 @@ describe('prompt injection (ADR-011): text can only open a form or a read view',
           'my_hr',
           'manager.approvals',
           'knowledge.answer',
+          'onboarding.tasks',
           'menu',
         ]).toContain(tool);
     }

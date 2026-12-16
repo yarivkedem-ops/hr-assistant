@@ -6,7 +6,7 @@ export {
   RecordingNotificationSink,
   type DispatcherLog,
 } from './dispatcher';
-export { PostgresOutboxStore } from './postgres-outbox-store';
+export { enqueueOutboxEvents, PostgresOutboxStore } from './postgres-outbox-store';
 export {
   outboxEventTypes,
   type NotificationSink,

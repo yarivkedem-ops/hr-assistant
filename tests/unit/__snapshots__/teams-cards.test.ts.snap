@@ -972,6 +972,139 @@ exports[`Adaptive Card snapshots (EN + HE) > en: notification 1`] = `
 }
 `;
 
+exports[`Adaptive Card snapshots (EN + HE) > en: onboarding 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "My HR",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Onboarding",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Warning",
+      "size": "Small",
+      "text": "SAMPLE onboarding template — not company process.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "My onboarding tasks · 1 of 3 done",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "isSubtle": false,
+          "text": "Read and acknowledge the code of conduct (sample)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "color": "Default",
+          "size": "Small",
+          "text": "due 23 Dec 2026",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:0a0a0a0a-0000-4000-8000-000000000001",
+                "taskId": "0a0a0a0a-0000-4000-8000-000000000001",
+              },
+              "style": "positive",
+              "title": "Mark done: Read and acknowledge the code of conduct (sample)",
+              "type": "Action.Execute",
+              "verb": "onboarding.complete",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "items": [
+        {
+          "isSubtle": false,
+          "text": "Hold a welcome meeting (sample)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "color": "Attention",
+          "size": "Small",
+          "text": "overdue since 14 Dec 2026",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "items": [
+        {
+          "isSubtle": true,
+          "text": "Review your personal details in the HR system (sample)",
+          "type": "TextBlock",
+          "weight": "Default",
+          "wrap": true,
+        },
+        {
+          "color": "Default",
+          "size": "Small",
+          "text": "done",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
 exports[`Adaptive Card snapshots (EN + HE) > en: refusal 1`] = `
 {
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
@@ -2176,6 +2309,139 @@ exports[`Adaptive Card snapshots (EN + HE) > he: notification 1`] = `
       "text": "בקשת החופשה LR-0003 (27/12/2026 – 29/12/2026) אושרה.",
       "type": "TextBlock",
       "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: onboarding 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "משאבי אנוש שלי",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "קליטה",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Warning",
+      "size": "Small",
+      "text": "תבנית קליטה לדוגמה — לא תהליך החברה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "משימות הקליטה שלי · 1 מתוך 3 הושלמו",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "isSubtle": false,
+          "text": "קריאה ואישור של קוד ההתנהגות (דוגמה)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "color": "Default",
+          "size": "Small",
+          "text": "עד 23/12/2026",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:0a0a0a0a-0000-4000-8000-000000000001",
+                "taskId": "0a0a0a0a-0000-4000-8000-000000000001",
+              },
+              "style": "positive",
+              "title": "סימון כהושלם: קריאה ואישור של קוד ההתנהגות (דוגמה)",
+              "type": "Action.Execute",
+              "verb": "onboarding.complete",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "items": [
+        {
+          "isSubtle": false,
+          "text": "פגישת קבלת פנים (דוגמה)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "color": "Attention",
+          "size": "Small",
+          "text": "באיחור מאז 14/12/2026",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "items": [
+        {
+          "isSubtle": true,
+          "text": "בדיקת הפרטים האישיים במערכת משאבי האנוש (דוגמה)",
+          "type": "TextBlock",
+          "weight": "Default",
+          "wrap": true,
+        },
+        {
+          "color": "Default",
+          "size": "Small",
+          "text": "הושלם",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
     },
   ],
   "msteams": {

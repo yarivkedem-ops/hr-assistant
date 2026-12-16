@@ -4,6 +4,7 @@ import {
   POLICY,
   type Action,
   type HrScopeResolver,
+  type Relation,
   type RelationshipResolver,
   type Resource,
 } from '@hr/authorization';
@@ -31,11 +32,12 @@ export interface AccessChannel {
   readonly log: AccessLog;
 }
 
+/** Resolves with the relation that granted access (used e.g. for visibility filtering). */
 export type RecordGate = (
   action: Action,
   resource: Resource,
   options?: { denyAs?: 403 | 404 },
-) => Promise<void>;
+) => Promise<Relation>;
 
 /** Denials stay denials if auditing fails (logged); callers decide what a failure means. */
 export async function writeAuditSafely(
@@ -89,6 +91,7 @@ export function createRecordGate(
       });
       if (!ok) throw new AppError('DEPENDENCY_UNAVAILABLE');
     }
+    return decision.via.relation;
   };
 }
 

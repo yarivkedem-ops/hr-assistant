@@ -46,4 +46,4 @@ Environment: Node 22.23, PostgreSQL 16 (local server), Mock AI, **SAMPLE knowled
 
 ## 5. Decisions needed
 
-M6-1 to M6-7 in [decisions-and-blockers.md §G](../m0/decisions-and-blockers.md#g-m6-decisions-awaiting-approval). None blocks M7.
+M6-1 to M6-7 in [decisions-and-blockers.md §G](../m0/decisions-and-blockers.md#g-m6-decisions--resolved-2026-12-16). None blocks M7.
