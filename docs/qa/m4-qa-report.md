@@ -18,7 +18,7 @@ Environment: Node 22.23, PostgreSQL 16 (local server), Mock HRIS. All people and
 
 **Smoke test on the built server (real clock):** E-1011 created a draft for three vacation days (route `manager`), confirmed it with a comment, and got `LR-0011` with status `pending_approval`. The head of Operations' queue listed `LR-0011` with the employee's demo name, alongside the seeded pending requests, and the manager approved it. Within one poll the dispatcher logged `leave.submitted`, `leave.approval_requested` and `leave.approved`. The comment appeared nowhere in the log, and the server shut down cleanly.
 
-**GitHub Actions:** to be recorded after the push.
+**GitHub Actions:** run [49796457343](https://github.com/yarivkedem-ops/hr-assistant/actions/runs/49796457343) on commit `a54b7f3` **passed**, with both jobs green: "Build, lint, test" (including 3 migrations round-tripped and 41 PostgreSQL integration tests) and "Secret scan (gitleaks)".
 
 ## 2. Plan items
 
