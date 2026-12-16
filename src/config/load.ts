@@ -12,7 +12,12 @@ export interface AppConfig {
     readonly bodyLimitBytes: number;
   };
   readonly logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
-  readonly rateLimit: { readonly max: number; readonly windowMs: number };
+  readonly rateLimit: {
+    readonly max: number;
+    readonly windowMs: number;
+    /** Per authenticated user (oid), in addition to the per-IP limit. */
+    readonly userMax: number;
+  };
   readonly providers: { readonly hris: 'mock'; readonly ai: 'mock' };
   /** Always true in M1–M8: every HR record is synthetic and must be visibly marked. */
   readonly dataMode: 'MOCK';
@@ -22,6 +27,22 @@ export interface AppConfig {
     readonly statementTimeoutMs: number;
     readonly ssl: 'disable' | 'verify-full';
   };
+  readonly auth: {
+    readonly tenantId: string;
+    readonly audience: string;
+    readonly requiredScope: string;
+    readonly clockSkewSeconds: number;
+    /** Local JWKS file (dev/test only). Undefined → Entra discovery keys for the tenant. */
+    readonly jwksFile: string | undefined;
+  };
+  readonly leave: {
+    readonly businessTimeZone: string;
+    readonly draftTtlMinutes: number;
+    readonly outboxPollMs: number;
+    /** Demo-only HR scopes (dev/test); empty means HR has no record access (M2-4). */
+    readonly hrScopesDemo: readonly string[];
+  };
+  readonly onboarding: { readonly reminderIntervalMs: number };
 }
 
 export class ConfigError extends Error {
@@ -78,6 +99,18 @@ export function loadConfig(
     );
   }
 
+  if (parsed.success && parsed.data.AUTH_JWKS_FILE !== undefined) {
+    if (parsed.data.APP_ENV !== 'dev' && parsed.data.APP_ENV !== 'test') {
+      problems.push('AUTH_JWKS_FILE: a local signing key set is permitted only in dev and test');
+    }
+  }
+
+  if (parsed.success && parsed.data.HR_SCOPES_DEMO !== undefined) {
+    if (parsed.data.APP_ENV !== 'dev' && parsed.data.APP_ENV !== 'test') {
+      problems.push('HR_SCOPES_DEMO: demo HR scopes are permitted only in dev and test');
+    }
+  }
+
   if (problems.length > 0 || !parsed.success || dbUrl === undefined) {
     throw new ConfigError(problems);
   }
@@ -93,7 +126,11 @@ export function loadConfig(
       bodyLimitBytes: e.BODY_LIMIT_BYTES,
     }),
     logLevel: e.LOG_LEVEL,
-    rateLimit: Object.freeze({ max: e.RATE_LIMIT_MAX, windowMs: e.RATE_LIMIT_WINDOW_MS }),
+    rateLimit: Object.freeze({
+      max: e.RATE_LIMIT_MAX,
+      windowMs: e.RATE_LIMIT_WINDOW_MS,
+      userMax: e.RATE_LIMIT_USER_MAX,
+    }),
     providers: Object.freeze({ hris: e.HRIS_PROVIDER, ai: e.AI_PROVIDER }),
     dataMode: 'MOCK',
     database: Object.freeze({
@@ -102,5 +139,21 @@ export function loadConfig(
       statementTimeoutMs: e.DB_STATEMENT_TIMEOUT_MS,
       ssl: e.DB_SSL,
     }),
+    auth: Object.freeze({
+      tenantId: e.AUTH_TENANT_ID,
+      audience: e.AUTH_AUDIENCE,
+      requiredScope: e.AUTH_REQUIRED_SCOPE,
+      clockSkewSeconds: e.AUTH_CLOCK_SKEW_SECONDS,
+      jwksFile: e.AUTH_JWKS_FILE,
+    }),
+    leave: Object.freeze({
+      businessTimeZone: e.BUSINESS_TIME_ZONE,
+      draftTtlMinutes: e.LEAVE_DRAFT_TTL_MINUTES,
+      outboxPollMs: e.OUTBOX_POLL_MS,
+      hrScopesDemo: Object.freeze(
+        e.HR_SCOPES_DEMO === undefined ? [] : e.HR_SCOPES_DEMO.split(','),
+      ),
+    }),
+    onboarding: Object.freeze({ reminderIntervalMs: e.ONBOARDING_REMINDER_INTERVAL_MS }),
   });
 }

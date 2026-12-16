@@ -36,6 +36,29 @@ export default tseslint.config(
           group: ['../**/src/**', '../../src/**'],
           message: 'Use @hr/* module aliases across modules.',
         },
+        {
+          group: ['@hr/identity/testing', '**/testing/**', '**/testing'],
+          message: 'Synthetic token minting is for tests and local scripts only (ADR-007).',
+        },
+      ]),
+    },
+  },
+  {
+    // Policy and identity decisions are pure: no persistence, no HTTP framework.
+    files: ['src/authorization/**/*.ts', 'src/identity/**/*.ts'],
+    ignores: ['src/identity/testing/**'],
+    rules: {
+      'no-restricted-imports': restrict([
+        {
+          group: ['@hr/database', 'pg', 'fastify', '@hr/audit'],
+          message:
+            'Identity and authorization must not depend on persistence or HTTP (ADR-007/008).',
+        },
+        {
+          group: ['@hr/identity/testing', '**/testing/**', '**/testing'],
+          message: 'Synthetic token minting is for tests and local scripts only (ADR-007).',
+        },
+        { group: ['../../**'], message: 'Use @hr/* module aliases across modules.' },
       ]),
     },
   },
@@ -52,7 +75,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tests/**/*.ts', '**/factory.ts', '*.config.ts'],
+    files: [
+      'tests/**/*.ts',
+      'scripts/**/*.ts',
+      'src/identity/testing/**/*.ts',
+      '**/factory.ts',
+      '*.config.ts',
+    ],
     rules: { 'no-restricted-imports': 'off' },
   },
   {

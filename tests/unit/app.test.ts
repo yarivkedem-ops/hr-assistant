@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import type { ReadinessResult } from '@hr/database';
 import { buildApp } from '../../apps/api/src/app';
+import { authFixture } from '../helpers/auth';
 import { LogCapture } from '../helpers/log-capture';
 import { testConfig } from '../helpers/test-config';
 
@@ -18,7 +19,9 @@ async function make(
     logs?: LogCapture;
   } = {},
 ): Promise<FastifyInstance> {
+  const auth = await authFixture();
   app = await buildApp({
+    ...auth,
     config: testConfig({ LOG_LEVEL: 'info', ...opts.env }),
     readiness: opts.readiness ?? (() => Promise.resolve({ ready: true })),
     logStream: opts.logs ?? new LogCapture(),

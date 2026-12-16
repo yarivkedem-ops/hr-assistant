@@ -1,9 +1,6 @@
-// Note: no provider factory yet — HRIS_PROVIDER=mock is validated by config, and the
-// Mock HRIS implementation is delivered in M3.
 export {
   hrisCapabilities,
   notSupported,
-  type CanonicalEmployeeRef,
   type CapabilityMatrix,
   type CapabilitySupport,
   type EmployeeId,
@@ -11,6 +8,11 @@ export {
   type HRISProvider,
   type HrisCallContext,
   type HrisCapability,
+  type HrisErrorCode,
   type HrisErrorKind,
   type HrisResult,
+  type LeaveRequestFilter,
+  type OnboardingCapabilities,
 } from './interfaces/hris-provider';
+export * from './model/canonical';
+export { createHRISProvider, type HrisProviderOptions } from './factory';

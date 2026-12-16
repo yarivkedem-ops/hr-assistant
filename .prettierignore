@@ -2,3 +2,6 @@ node_modules
 dist
 coverage
 package-lock.json
+
+# Versioned prompts are pinned by hash (src/agent-orchestrator/prompts/registry.ts)
+src/agent-orchestrator/prompts/*.md

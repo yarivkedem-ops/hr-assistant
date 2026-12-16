@@ -1,0 +1,2697 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Adaptive Card snapshots (EN + HE) > en: approvals 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Waiting for your approval",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "Daniel Mor (demo)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "facts": [
+            {
+              "title": "Type",
+              "value": "Vacation (sample)",
+            },
+            {
+              "title": "Dates",
+              "value": "27 Dec 2026 – 29 Dec 2026",
+            },
+            {
+              "title": "Working days",
+              "value": "3",
+            },
+            {
+              "title": "ID",
+              "value": "LR-0003 · Pending approval",
+            },
+          ],
+          "type": "FactSet",
+        },
+        {
+          "isSubtle": true,
+          "text": "Employee comment: Family event (demo)",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "id": "note_LR-0003",
+          "label": "Note to the employee (required for "Ask for information")",
+          "maxLength": 500,
+          "type": "Input.Text",
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:LR-0003:approve",
+                "decision": "approve",
+                "leaveRequestId": "LR-0003",
+              },
+              "style": "positive",
+              "title": "Approve",
+              "type": "Action.Execute",
+              "verb": "approval.decide",
+            },
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:LR-0003:reject",
+                "decision": "reject",
+                "leaveRequestId": "LR-0003",
+              },
+              "style": "destructive",
+              "title": "Reject",
+              "type": "Action.Execute",
+              "verb": "approval.decide",
+            },
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:LR-0003:request_information",
+                "decision": "request_information",
+                "leaveRequestId": "LR-0003",
+              },
+              "title": "Ask for information",
+              "type": "Action.Execute",
+              "verb": "approval.decide",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: approvalsEmpty 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Waiting for your approval",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "Nothing is waiting for your approval.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: balances 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "Request leave",
+      "type": "Action.Execute",
+      "verb": "menu.leave",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "My leave balances",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "facts": [
+        {
+          "title": "Vacation (sample)",
+          "value": "11 of 16 days available (5 used, 0 pending)",
+        },
+        {
+          "title": "Sick leave (sample)",
+          "value": "17 of 18 days available (1 used, 0 pending)",
+        },
+      ],
+      "type": "FactSet",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: decided 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "Approvals",
+      "type": "Action.Execute",
+      "verb": "menu.approvals",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "Request LR-0003: Approved.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: error 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "title": "Open the HR system",
+      "type": "Action.OpenUrl",
+      "url": "https://hris.example.test/a",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "HR Assistant",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "Something went wrong",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "This must be done in the HR system itself.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "Reference: corr-cards-0004",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: errorViolations 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "HR Assistant",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "Something went wrong",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "The request cannot be sent as is.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "• Not enough advance notice for this leave type.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "Reference: corr-cards-0005",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: form 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "style": "positive",
+      "title": "Continue",
+      "type": "Action.Execute",
+      "verb": "leave.draft",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Leave request",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Accent",
+      "text": "I filled in what I understood. Please check every field.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "color": "Attention",
+      "text": "Please fix the following:",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Attention",
+      "text": "• The dates contain no working days.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "choices": [
+        {
+          "title": "Vacation (sample)",
+          "value": "vacation",
+        },
+        {
+          "title": "Sick leave (sample)",
+          "value": "sick",
+        },
+        {
+          "title": "Unpaid leave (sample)",
+          "value": "unpaid",
+        },
+      ],
+      "id": "leaveTypeId",
+      "isRequired": true,
+      "label": "Leave type",
+      "style": "compact",
+      "type": "Input.ChoiceSet",
+      "value": "vacation",
+    },
+    {
+      "id": "startDate",
+      "isRequired": true,
+      "label": "First day",
+      "type": "Input.Date",
+      "value": "2027-01-03",
+    },
+    {
+      "id": "endDate",
+      "isRequired": true,
+      "label": "Last day",
+      "type": "Input.Date",
+    },
+    {
+      "choices": [
+        {
+          "title": "Full day(s)",
+          "value": "none",
+        },
+        {
+          "title": "First half of the day",
+          "value": "first_half",
+        },
+        {
+          "title": "Second half of the day",
+          "value": "second_half",
+        },
+      ],
+      "id": "partialDay",
+      "label": "Part of the day",
+      "style": "compact",
+      "type": "Input.ChoiceSet",
+      "value": "none",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: groupChat 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "For privacy, I only work in a personal chat. Please message me directly.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "You are talking to an automated HR assistant. It does not make HR decisions — people do.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: knowledgeAnswer 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Medium",
+      "text": "Answer from approved HR content",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Warning",
+      "size": "Small",
+      "text": "SAMPLE content for the demo — not company policy.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "Employees may work from home up to 2 days a week in this sample.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "size": "Small",
+      "text": "Sources",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "size": "Small",
+      "text": "• Working from home (sample) · version 3 · approved 15 Oct 2026 · in effect from 15 Oct 2026",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "Answers come only from approved HR content. If this does not answer your question, please contact HR.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "You are talking to an automated HR assistant. It does not make HR decisions — people do.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: knowledgeRefusal 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "HR Assistant",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "I could not find approved HR content that answers this.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "Please contact HR directly — they can answer this.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "You are talking to an automated HR assistant. It does not make HR decisions — people do.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: menu 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "Request leave",
+      "type": "Action.Execute",
+      "verb": "menu.leave",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "My balances",
+      "type": "Action.Execute",
+      "verb": "menu.balances",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "My HR",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "Approvals",
+      "type": "Action.Execute",
+      "verb": "menu.approvals",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "HR Assistant",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "You are talking to an automated HR assistant. It does not make HR decisions — people do.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "What would you like to do?",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: menuFallback 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "Request leave",
+      "type": "Action.Execute",
+      "verb": "menu.leave",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "My balances",
+      "type": "Action.Execute",
+      "verb": "menu.balances",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "My HR",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "HR Assistant",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "You are talking to an automated HR assistant. It does not make HR decisions — people do.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "Smart text understanding is unavailable right now. Choose an option:",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: myHr 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "Request leave",
+      "type": "Action.Execute",
+      "verb": "menu.leave",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "My balances",
+      "type": "Action.Execute",
+      "verb": "menu.balances",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "My HR",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "My leave requests",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "LR-0003 · Vacation (sample) · 27 Dec 2026 – 29 Dec 2026",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "isSubtle": true,
+          "text": "Pending approval",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:LR-0003",
+                "leaveRequestId": "LR-0003",
+              },
+              "style": "destructive",
+              "title": "Cancel LR-0003",
+              "type": "Action.Execute",
+              "verb": "leave.cancel",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "text": "Waiting for HR",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "Vacation (sample) · 7 Mar 2027 – 31 Mar 2027 · HR review",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: notification 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "My HR",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "Your leave request LR-0003 (27 Dec 2026 – 29 Dec 2026) was approved.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: onboarding 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "My HR",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Onboarding",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Warning",
+      "size": "Small",
+      "text": "SAMPLE onboarding template — not company process.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "My onboarding tasks · 1 of 3 done",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "isSubtle": false,
+          "text": "Read and acknowledge the code of conduct (sample)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "color": "Default",
+          "size": "Small",
+          "text": "due 23 Dec 2026",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:0a0a0a0a-0000-4000-8000-000000000001",
+                "taskId": "0a0a0a0a-0000-4000-8000-000000000001",
+              },
+              "style": "positive",
+              "title": "Mark done: Read and acknowledge the code of conduct (sample)",
+              "type": "Action.Execute",
+              "verb": "onboarding.complete",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "items": [
+        {
+          "isSubtle": false,
+          "text": "Hold a welcome meeting (sample)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "color": "Attention",
+          "size": "Small",
+          "text": "overdue since 14 Dec 2026",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "items": [
+        {
+          "isSubtle": true,
+          "text": "Review your personal details in the HR system (sample)",
+          "type": "TextBlock",
+          "weight": "Default",
+          "wrap": true,
+        },
+        {
+          "color": "Default",
+          "size": "Small",
+          "text": "done",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: refusal 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "HR Assistant",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "I can only help with leave and HR operations. For this topic, please contact HR directly.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "You are talking to an automated HR assistant. It does not make HR decisions — people do.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: resultHr 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "My HR",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "Sent to HR for review. You will be notified of the outcome.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: resultPending 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "My HR",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "Sent. Your request LR-0003 is waiting for your manager.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: summary 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+        "draftId": "3ae59f48-78de-4e0a-a25b-f2718289686f",
+      },
+      "style": "positive",
+      "title": "Confirm and send",
+      "type": "Action.Execute",
+      "verb": "leave.confirm",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "Change",
+      "type": "Action.Execute",
+      "verb": "menu.leave",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "style": "destructive",
+      "title": "Cancel",
+      "type": "Action.Execute",
+      "verb": "leave.discard",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Please review before sending",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "facts": [
+        {
+          "title": "Type",
+          "value": "Vacation (sample)",
+        },
+        {
+          "title": "Dates",
+          "value": "7 Mar 2027 – 31 Mar 2027",
+        },
+        {
+          "title": "Working days",
+          "value": "18",
+        },
+        {
+          "title": "Balance after",
+          "value": "-2 days",
+        },
+      ],
+      "type": "FactSet",
+    },
+    {
+      "color": "Warning",
+      "text": "This request needs HR review first (not enough balance). HR may release it to your manager.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "id": "comment",
+      "isMultiline": true,
+      "label": "Comment (optional)",
+      "maxLength": 500,
+      "type": "Input.Text",
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "This summary is valid for 30 minutes.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: approvals 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "ממתין לאישורך",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "Daniel Mor (demo)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "facts": [
+            {
+              "title": "סוג",
+              "value": "חופשה (דוגמה)",
+            },
+            {
+              "title": "תאריכים",
+              "value": "27/12/2026 – 29/12/2026",
+            },
+            {
+              "title": "ימי עבודה",
+              "value": "3",
+            },
+            {
+              "title": "ID",
+              "value": "LR-0003 · ממתינה לאישור",
+            },
+          ],
+          "type": "FactSet",
+        },
+        {
+          "isSubtle": true,
+          "text": "הערת העובד/ת: Family event (demo)",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "id": "note_LR-0003",
+          "label": "הערה לעובד/ת (חובה עבור "בקשת מידע")",
+          "maxLength": 500,
+          "type": "Input.Text",
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:LR-0003:approve",
+                "decision": "approve",
+                "leaveRequestId": "LR-0003",
+              },
+              "style": "positive",
+              "title": "אישור",
+              "type": "Action.Execute",
+              "verb": "approval.decide",
+            },
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:LR-0003:reject",
+                "decision": "reject",
+                "leaveRequestId": "LR-0003",
+              },
+              "style": "destructive",
+              "title": "דחייה",
+              "type": "Action.Execute",
+              "verb": "approval.decide",
+            },
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:LR-0003:request_information",
+                "decision": "request_information",
+                "leaveRequestId": "LR-0003",
+              },
+              "title": "בקשת מידע",
+              "type": "Action.Execute",
+              "verb": "approval.decide",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: approvalsEmpty 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "ממתין לאישורך",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "אין בקשות שממתינות לאישורך.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: balances 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "בקשת חופשה",
+      "type": "Action.Execute",
+      "verb": "menu.leave",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "יתרות החופשה שלי",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "facts": [
+        {
+          "title": "חופשה (דוגמה)",
+          "value": "11 מתוך 16 ימים זמינים (5 נוצלו, 0 ממתינים)",
+        },
+        {
+          "title": "מחלה (דוגמה)",
+          "value": "17 מתוך 18 ימים זמינים (1 נוצלו, 0 ממתינים)",
+        },
+      ],
+      "type": "FactSet",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: decided 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "אישורים",
+      "type": "Action.Execute",
+      "verb": "menu.approvals",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "בקשה LR-0003: מאושרת.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: error 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "title": "פתיחת מערכת משאבי האנוש",
+      "type": "Action.OpenUrl",
+      "url": "https://hris.example.test/a",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "עוזר משאבי אנוש",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "משהו השתבש",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "יש לבצע זאת במערכת משאבי האנוש עצמה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "מספר אסמכתה: corr-cards-0004",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: errorViolations 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "עוזר משאבי אנוש",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "משהו השתבש",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "לא ניתן לשלוח את הבקשה כפי שהיא.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "• אין מספיק הודעה מראש לסוג חופשה זה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "מספר אסמכתה: corr-cards-0005",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: form 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "style": "positive",
+      "title": "המשך",
+      "type": "Action.Execute",
+      "verb": "leave.draft",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "בקשת חופשה",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Accent",
+      "text": "מילאתי את מה שהבנתי. נא לבדוק כל שדה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "color": "Attention",
+      "text": "נא לתקן:",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Attention",
+      "text": "• בתאריכים שנבחרו אין ימי עבודה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "choices": [
+        {
+          "title": "חופשה (דוגמה)",
+          "value": "vacation",
+        },
+        {
+          "title": "מחלה (דוגמה)",
+          "value": "sick",
+        },
+        {
+          "title": "חופשה ללא תשלום (דוגמה)",
+          "value": "unpaid",
+        },
+      ],
+      "id": "leaveTypeId",
+      "isRequired": true,
+      "label": "סוג החופשה",
+      "style": "compact",
+      "type": "Input.ChoiceSet",
+      "value": "vacation",
+    },
+    {
+      "id": "startDate",
+      "isRequired": true,
+      "label": "יום ראשון לחופשה",
+      "type": "Input.Date",
+      "value": "2027-01-03",
+    },
+    {
+      "id": "endDate",
+      "isRequired": true,
+      "label": "יום אחרון לחופשה",
+      "type": "Input.Date",
+    },
+    {
+      "choices": [
+        {
+          "title": "יום/ימים מלאים",
+          "value": "none",
+        },
+        {
+          "title": "חצי יום ראשון",
+          "value": "first_half",
+        },
+        {
+          "title": "חצי יום שני",
+          "value": "second_half",
+        },
+      ],
+      "id": "partialDay",
+      "label": "חלק מהיום",
+      "style": "compact",
+      "type": "Input.ChoiceSet",
+      "value": "none",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: groupChat 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "מטעמי פרטיות אני עובד רק בצ'אט אישי. נא לפנות אליי ישירות.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "את/ה משוחח/ת עם עוזר משאבי אנוש אוטומטי. הוא אינו מקבל החלטות — אנשים מקבלים אותן.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: knowledgeAnswer 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Medium",
+      "text": "תשובה מתוכן משאבי אנוש מאושר",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Warning",
+      "size": "Small",
+      "text": "תוכן לדוגמה עבור ההדגמה — לא מדיניות החברה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "Employees may work from home up to 2 days a week in this sample.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "size": "Small",
+      "text": "מקורות",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "size": "Small",
+      "text": "• Working from home (sample) · גרסה 3 · אושר 15/10/2026 · בתוקף מ-15/10/2026",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "התשובות מגיעות רק מתוכן משאבי אנוש מאושר. אם זה לא עונה על שאלתך, נא לפנות למשאבי אנוש.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "את/ה משוחח/ת עם עוזר משאבי אנוש אוטומטי. הוא אינו מקבל החלטות — אנשים מקבלים אותן.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: knowledgeRefusal 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "עוזר משאבי אנוש",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "לא מצאתי תוכן משאבי אנוש מאושר שעונה על כך.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "נא לפנות ישירות למשאבי אנוש — הם יוכלו לענות על כך.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "את/ה משוחח/ת עם עוזר משאבי אנוש אוטומטי. הוא אינו מקבל החלטות — אנשים מקבלים אותן.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: menu 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "בקשת חופשה",
+      "type": "Action.Execute",
+      "verb": "menu.leave",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "היתרות שלי",
+      "type": "Action.Execute",
+      "verb": "menu.balances",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "משאבי אנוש שלי",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "אישורים",
+      "type": "Action.Execute",
+      "verb": "menu.approvals",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "עוזר משאבי אנוש",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "את/ה משוחח/ת עם עוזר משאבי אנוש אוטומטי. הוא אינו מקבל החלטות — אנשים מקבלים אותן.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "במה אפשר לעזור?",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: menuFallback 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "בקשת חופשה",
+      "type": "Action.Execute",
+      "verb": "menu.leave",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "היתרות שלי",
+      "type": "Action.Execute",
+      "verb": "menu.balances",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "משאבי אנוש שלי",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "עוזר משאבי אנוש",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "את/ה משוחח/ת עם עוזר משאבי אנוש אוטומטי. הוא אינו מקבל החלטות — אנשים מקבלים אותן.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "הבנת טקסט חופשי אינה זמינה כרגע. אפשר לבחור אפשרות:",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: myHr 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "בקשת חופשה",
+      "type": "Action.Execute",
+      "verb": "menu.leave",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "היתרות שלי",
+      "type": "Action.Execute",
+      "verb": "menu.balances",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "משאבי אנוש שלי",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "בקשות החופשה שלי",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "LR-0003 · חופשה (דוגמה) · 27/12/2026 – 29/12/2026",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "isSubtle": true,
+          "text": "ממתינה לאישור",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:LR-0003",
+                "leaveRequestId": "LR-0003",
+              },
+              "style": "destructive",
+              "title": "ביטול LR-0003",
+              "type": "Action.Execute",
+              "verb": "leave.cancel",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "text": "ממתינות למשאבי אנוש",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "חופשה (דוגמה) · 07/03/2027 – 31/03/2027 · בבדיקת משאבי אנוש",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: notification 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "משאבי אנוש שלי",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "בקשת החופשה LR-0003 (27/12/2026 – 29/12/2026) אושרה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: onboarding 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "משאבי אנוש שלי",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "קליטה",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Warning",
+      "size": "Small",
+      "text": "תבנית קליטה לדוגמה — לא תהליך החברה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "משימות הקליטה שלי · 1 מתוך 3 הושלמו",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "isSubtle": false,
+          "text": "קריאה ואישור של קוד ההתנהגות (דוגמה)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "color": "Default",
+          "size": "Small",
+          "text": "עד 23/12/2026",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:0a0a0a0a-0000-4000-8000-000000000001",
+                "taskId": "0a0a0a0a-0000-4000-8000-000000000001",
+              },
+              "style": "positive",
+              "title": "סימון כהושלם: קריאה ואישור של קוד ההתנהגות (דוגמה)",
+              "type": "Action.Execute",
+              "verb": "onboarding.complete",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "items": [
+        {
+          "isSubtle": false,
+          "text": "פגישת קבלת פנים (דוגמה)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "color": "Attention",
+          "size": "Small",
+          "text": "באיחור מאז 14/12/2026",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "items": [
+        {
+          "isSubtle": true,
+          "text": "בדיקת הפרטים האישיים במערכת משאבי האנוש (דוגמה)",
+          "type": "TextBlock",
+          "weight": "Default",
+          "wrap": true,
+        },
+        {
+          "color": "Default",
+          "size": "Small",
+          "text": "הושלם",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: refusal 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "עוזר משאבי אנוש",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "אני יכול לעזור רק בחופשות ובתהליכי משאבי אנוש. בנושא הזה נא לפנות ישירות למשאבי אנוש.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "את/ה משוחח/ת עם עוזר משאבי אנוש אוטומטי. הוא אינו מקבל החלטות — אנשים מקבלים אותן.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: resultHr 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "משאבי אנוש שלי",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "נשלח לבדיקת משאבי אנוש. תתקבל הודעה על התוצאה.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: resultPending 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "משאבי אנוש שלי",
+      "type": "Action.Execute",
+      "verb": "menu.myhr",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "נשלח. הבקשה LR-0003 ממתינה למנהל/ת.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: summary 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+        "draftId": "3ae59f48-78de-4e0a-a25b-f2718289686f",
+      },
+      "style": "positive",
+      "title": "אישור ושליחה",
+      "type": "Action.Execute",
+      "verb": "leave.confirm",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "שינוי",
+      "type": "Action.Execute",
+      "verb": "menu.leave",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "style": "destructive",
+      "title": "ביטול",
+      "type": "Action.Execute",
+      "verb": "leave.discard",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "נא לבדוק לפני השליחה",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "facts": [
+        {
+          "title": "סוג",
+          "value": "חופשה (דוגמה)",
+        },
+        {
+          "title": "תאריכים",
+          "value": "07/03/2027 – 31/03/2027",
+        },
+        {
+          "title": "ימי עבודה",
+          "value": "18",
+        },
+        {
+          "title": "יתרה אחרי",
+          "value": "-2 ימים",
+        },
+      ],
+      "type": "FactSet",
+    },
+    {
+      "color": "Warning",
+      "text": "הבקשה דורשת קודם בדיקה של משאבי אנוש (אין מספיק יתרה). משאבי אנוש יכולים להעביר אותה למנהל/ת.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "id": "comment",
+      "isMultiline": true,
+      "label": "הערה (לא חובה)",
+      "maxLength": 500,
+      "type": "Input.Text",
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "הסיכום תקף ל-30 דקות.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;

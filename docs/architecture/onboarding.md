@@ -1,0 +1,35 @@
+# Onboarding (M7)
+
+Code: [`src/onboarding`](../../src/onboarding). Decisions: M7-1 to M7-7 in [decisions-and-blockers.md](../m0/decisions-and-blockers.md#h-m7-decisions--resolved-2026-12-16).
+
+> **SAMPLE TEMPLATES ONLY** (blocker B7). This is the application's own workflow; the HRIS reports onboarding as not supported. Tasks are checklist items: nothing creates accounts, assigns licences or sends anything outside the organization (ON-05).
+
+## Flow
+
+1. **HR opens a case** (`POST /api/v1/onboarding/cases`, with an Idempotency-Key) for a pre-hire or active employee in HR's scope. The template is the most specific match by department and job title, and the start date defaults to the HRIS hire date.
+2. **Tasks are created** from the template. Each has an owner kind (`new_hire`, `manager`, `hr`, `it`), an owner resolved from the HRIS (the new hire, the current manager, or none for HR/IT queue tasks), a due date (start date + offset), and a visibility.
+3. **Owners complete tasks** (`POST /onboarding/tasks/{id}/complete`). Completion uses a different action per owner kind: `complete_own` (the new hire or HR), `complete_as_manager` (the direct manager from the HRIS, or HR), and `complete_hr` (HR only, also for IT checklist steps). The last task closes the case.
+4. **Reminders and overdue notices** come from a scan every hour: one "due soon" reminder (within 2 days) and one overdue notice per task, through the outbox. The HR dashboard (`GET /onboarding/cases`) lists open cases in scope, with progress and overdue tasks.
+
+## Visibility (ON-03)
+
+| Task visibility | New hire (self) | Direct manager | HR in scope |
+| --------------- | --------------- | -------------- | ----------- |
+| `all`           | ✔               | ✔              | ✔           |
+| `manager_hr`    | —               | ✔              | ✔           |
+| `hr_only`       | —               | —              | ✔           |
+
+Hidden tasks behave as if they did not exist (404), including on completion.
+
+## Sample templates
+
+| Template                | Applies to                        | Tasks                                                                                                                                                                                                                                                      |
+| ----------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `general`               | everyone (fallback)               | 7: verify documents (HR, hr_only, −5), first-week plan (manager, −3), prepare equipment (IT checklist, manager_hr, −2), welcome meeting (manager, 0), assign buddy (manager, manager_hr, 0), code of conduct (new hire, +3), review details (new hire, +5) |
+| `operations`            | `dept-ops`                        | general + site tour (manager, +1) + safety training (new hire, +7)                                                                                                                                                                                         |
+| `operations-supervisor` | `dept-ops` and "Shift Supervisor" | operations + shift-lead course (new hire, +14)                                                                                                                                                                                                             |
+| `it`                    | `dept-it`                         | general + security briefing (new hire, +2)                                                                                                                                                                                                                 |
+
+## Data
+
+`hr.onboarding_case` (who, scope, template ID and version, start date, status) and `hr.onboarding_task` (task key, owner kind and owner, visibility, due date, status, who completed it and when, reminder and overdue timestamps). There is one open case per person (partial unique index). The runtime role has no DELETE.

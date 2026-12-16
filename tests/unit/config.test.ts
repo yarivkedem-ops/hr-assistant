@@ -151,3 +151,87 @@ describe('EnvSecretProvider', () => {
     ).toThrow(/Could not read secret file for DATABASE_URL/);
   });
 });
+
+describe('identity configuration (ADR-007)', () => {
+  it('loads tenant, audience, scope and skew with safe defaults', () => {
+    const cfg = loadConfig(baseEnv({ AUTH_TENANT_ID: '00000000-0000-4000-8000-00000000A001' }));
+    expect(cfg.auth).toEqual({
+      tenantId: '00000000-0000-4000-8000-00000000a001',
+      audience: 'api://hr-assistant-test',
+      requiredScope: 'access_as_user',
+      clockSkewSeconds: 120,
+      jwksFile: undefined,
+    });
+    expect(cfg.rateLimit.userMax).toBe(60);
+    expect(Object.isFrozen(cfg.auth)).toBe(true);
+  });
+
+  it('requires the tenant and audience explicitly (no multi-tenant fallback)', () => {
+    const problems = problemsOf(baseEnv({ AUTH_TENANT_ID: undefined, AUTH_AUDIENCE: undefined }));
+    expect(problems.filter((p) => /^AUTH_(TENANT_ID|AUDIENCE):/.test(p))).toHaveLength(2);
+  });
+
+  it.each([
+    ['AUTH_TENANT_ID', 'common'],
+    ['AUTH_TENANT_ID', 'organizations'],
+    ['AUTH_TENANT_ID', 'contoso.onmicrosoft.com'],
+    ['AUTH_AUDIENCE', 'https://evil.example/api'],
+    ['AUTH_AUDIENCE', 'api://'],
+    ['AUTH_REQUIRED_SCOPE', 'a b'],
+    ['AUTH_CLOCK_SKEW_SECONDS', '301'],
+    ['AUTH_CLOCK_SKEW_SECONDS', '-1'],
+    ['RATE_LIMIT_USER_MAX', '0'],
+  ])('rejects %s=%s', (name, value) => {
+    const problems = problemsOf(baseEnv({ [name]: value }));
+    expect(problems.some((p) => p.startsWith(`${name}:`))).toBe(true);
+    expect(problems.join(' ')).not.toContain(value === 'api://' ? 'api:///' : value);
+  });
+
+  it('accepts a client-ID (GUID) audience', () => {
+    const cfg = loadConfig(baseEnv({ AUTH_AUDIENCE: '0f0f0f0f-1111-4222-8333-444444444444' }));
+    expect(cfg.auth.audience).toBe('0f0f0f0f-1111-4222-8333-444444444444');
+  });
+
+  it('accepts a local JWKS file only in dev and test', () => {
+    for (const env of ['dev', 'test']) {
+      expect(
+        loadConfig(baseEnv({ APP_ENV: env, AUTH_JWKS_FILE: '.local/dev-jwks.json' })).auth.jwksFile,
+      ).toBe('.local/dev-jwks.json');
+    }
+    const problems = problemsOf(
+      baseEnv({ APP_ENV: 'prod', AUTH_JWKS_FILE: '.local/dev-jwks.json' }),
+    );
+    expect(problems.some((p) => p.startsWith('AUTH_JWKS_FILE:'))).toBe(true);
+  });
+});
+
+describe('leave workflow configuration (M4)', () => {
+  it('has safe defaults', () => {
+    expect(loadConfig(baseEnv()).leave).toEqual({
+      businessTimeZone: 'Asia/Jerusalem',
+      draftTtlMinutes: 30,
+      outboxPollMs: 5_000,
+      hrScopesDemo: [],
+    });
+  });
+
+  it.each([
+    ['BUSINESS_TIME_ZONE', 'Mars/Olympus'],
+    ['LEAVE_DRAFT_TTL_MINUTES', '0'],
+    ['OUTBOX_POLL_MS', '10'],
+    ['HR_SCOPES_DEMO', 'Dept Ops'],
+  ])('rejects %s=%s', (name, value) => {
+    expect(problemsOf(baseEnv({ [name]: value })).some((p) => p.startsWith(`${name}:`))).toBe(true);
+  });
+
+  it('accepts demo HR scopes only in dev and test', () => {
+    expect(loadConfig(baseEnv({ HR_SCOPES_DEMO: 'dept-ops,dept-fin' })).leave.hrScopesDemo).toEqual(
+      ['dept-ops', 'dept-fin'],
+    );
+    expect(
+      problemsOf(baseEnv({ APP_ENV: 'prod', HR_SCOPES_DEMO: 'dept-ops' })).some((p) =>
+        p.startsWith('HR_SCOPES_DEMO:'),
+      ),
+    ).toBe(true);
+  });
+});

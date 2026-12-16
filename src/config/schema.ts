@@ -35,6 +35,62 @@ export const envSchema = z.object({
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(5_000),
   DB_SSL: z.enum(['disable', 'verify-full']).default('disable'),
+  RATE_LIMIT_USER_MAX: z.coerce.number().int().min(1).default(60),
+
+  // --- Identity (ADR-007). Non-secret: identifiers, not credentials. ---------------
+  /** Entra tenant (directory) ID. Only tokens issued by this tenant are accepted. */
+  AUTH_TENANT_ID: z.guid('must be the Entra tenant ID (GUID)').transform((v) => v.toLowerCase()),
+  /** Expected `aud`: the API app registration's client ID (GUID) or its `api://` URI. */
+  AUTH_AUDIENCE: z
+    .string()
+    .regex(
+      /^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|api:\/\/[A-Za-z0-9._/-]{1,200})$/,
+      'must be a client ID (GUID) or an api:// application ID URI',
+    ),
+  /** Delegated scope every user token must carry (`scp`). */
+  AUTH_REQUIRED_SCOPE: z
+    .string()
+    .regex(/^[A-Za-z][A-Za-z0-9._-]{0,63}$/, 'must be a single scope name')
+    .default('access_as_user'),
+  AUTH_CLOCK_SKEW_SECONDS: z.coerce.number().int().min(0).max(300).default(120),
+  /**
+   * Local/dev only: a JSON Web Key Set file whose keys sign synthetic tokens. When unset,
+   * keys come from the tenant's Entra discovery endpoint (derived, not configurable).
+   */
+  AUTH_JWKS_FILE: z.string().min(1).optional(),
+
+  // --- Leave workflow (M4) -----------------------------------------------------------
+  /** Time zone that defines "today" for notice and retroactive-date rules. */
+  BUSINESS_TIME_ZONE: z
+    .string()
+    .refine((tz) => {
+      try {
+        new Intl.DateTimeFormat('en-CA', { timeZone: tz });
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'must be an IANA time zone')
+    .default('Asia/Jerusalem'),
+  /** How long an unconfirmed leave draft stays confirmable. */
+  LEAVE_DRAFT_TTL_MINUTES: z.coerce.number().int().min(1).max(1_440).default(30),
+  /** Outbox dispatcher poll interval. */
+  OUTBOX_POLL_MS: z.coerce.number().int().min(200).max(60_000).default(5_000),
+  /** How often the onboarding reminder / overdue scan runs (M7). */
+  ONBOARDING_REMINDER_INTERVAL_MS: z.coerce
+    .number()
+    .int()
+    .min(10_000)
+    .max(86_400_000)
+    .default(3_600_000),
+  /**
+   * DEMO ONLY (dev/test): department IDs granted to every HR-role holder, so the HR
+   * exception queue can be exercised with synthetic data. Approved default (M2-4) is none.
+   */
+  HR_SCOPES_DEMO: z
+    .string()
+    .regex(/^[a-z0-9-]+(,[a-z0-9-]+)*$/, 'must be a comma-separated list of department IDs')
+    .optional(),
 });
 
 export type EnvInput = z.input<typeof envSchema>;

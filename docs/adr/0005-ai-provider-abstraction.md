@@ -30,3 +30,11 @@ If AI is unavailable or uncertain, the system falls back to structured forms or 
 ## Consequences
 
 The system can run end-to-end with no LLM, which also satisfies the PRD §15 note on launching without an LLM.
+
+## Implementation (M5, 2026-12-16)
+
+`src/agent-orchestrator`: `Orchestrator.route(message)` redacts the text, asks the provider for an intent (3 s timeout) and, for leave, for form prefill validated by a strict schema. It then picks the tool from a fixed **allow-list per intent**. No tool writes: tools open a form or a read view, and every write needs the user's confirmation on a summary card. A confidence below 0.6, a timeout or an error → the structured menu. Out-of-scope → a refusal with an HR redirect. Not-yet-built topics → an honest "not available".
+
+Prompts are versioned files (`prompts/<id>.v<n>.md`) with separate instruction and data channels, pinned by SHA-256 in `prompts/registry.ts`. A test fails if a prompt changes without a new version. The Mock AI does not use them yet.
+
+MockAIProvider gained deterministic leave-field extraction (only stated values: type keywords, ISO or day-first dates, half day). Its output is still validated by the caller's schema.
