@@ -24,7 +24,7 @@ Environment: Node 22.23, PostgreSQL 16 (local server), Mock HRIS, Mock AI. All p
 4. Switched to Eitan in Hebrew and typed "תפריט". The Hebrew RTL menu showed the DEMO banner and the "אישורים" (approvals) button.
 5. The approvals card listed LR-0011 with "Noa Levin (demo)", the employee's comment, and Hebrew dates.
 
-**GitHub Actions:** to be recorded after the push.
+**GitHub Actions:** run [49807158870](https://github.com/yarivkedem-ops/hr-assistant/actions/runs/49807158870) on commit `8ba1e7f` **passed**, with both jobs green: "Build, lint, test" and "Secret scan (gitleaks)".
 
 ## 2. Plan items
 
