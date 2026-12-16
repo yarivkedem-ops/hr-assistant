@@ -542,6 +542,136 @@ exports[`Adaptive Card snapshots (EN + HE) > en: groupChat 1`] = `
 }
 `;
 
+exports[`Adaptive Card snapshots (EN + HE) > en: knowledgeAnswer 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Medium",
+      "text": "Answer from approved HR content",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Warning",
+      "size": "Small",
+      "text": "SAMPLE content for the demo — not company policy.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "Employees may work from home up to 2 days a week in this sample.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "size": "Small",
+      "text": "Sources",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "size": "Small",
+      "text": "• Working from home (sample) · version 3 · approved 15 Oct 2026 · in effect from 15 Oct 2026",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "Answers come only from approved HR content. If this does not answer your question, please contact HR.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "You are talking to an automated HR assistant. It does not make HR decisions — people do.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: knowledgeRefusal 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "HR Assistant",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "I could not find approved HR content that answers this.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "Please contact HR directly — they can answer this.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "You are talking to an automated HR assistant. It does not make HR decisions — people do.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
 exports[`Adaptive Card snapshots (EN + HE) > en: menu 1`] = `
 {
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
@@ -1607,6 +1737,136 @@ exports[`Adaptive Card snapshots (EN + HE) > he: groupChat 1`] = `
     },
     {
       "text": "מטעמי פרטיות אני עובד רק בצ'אט אישי. נא לפנות אליי ישירות.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "את/ה משוחח/ת עם עוזר משאבי אנוש אוטומטי. הוא אינו מקבל החלטות — אנשים מקבלים אותן.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: knowledgeAnswer 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Medium",
+      "text": "תשובה מתוכן משאבי אנוש מאושר",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "color": "Warning",
+      "size": "Small",
+      "text": "תוכן לדוגמה עבור ההדגמה — לא מדיניות החברה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "Employees may work from home up to 2 days a week in this sample.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "size": "Small",
+      "text": "מקורות",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "size": "Small",
+      "text": "• Working from home (sample) · גרסה 3 · אושר 15/10/2026 · בתוקף מ-15/10/2026",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "התשובות מגיעות רק מתוכן משאבי אנוש מאושר. אם זה לא עונה על שאלתך, נא לפנות למשאבי אנוש.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "את/ה משוחח/ת עם עוזר משאבי אנוש אוטומטי. הוא אינו מקבל החלטות — אנשים מקבלים אותן.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: knowledgeRefusal 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "עוזר משאבי אנוש",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "לא מצאתי תוכן משאבי אנוש מאושר שעונה על כך.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "נא לפנות ישירות למשאבי אנוש — הם יוכלו לענות על כך.",
       "type": "TextBlock",
       "wrap": true,
     },

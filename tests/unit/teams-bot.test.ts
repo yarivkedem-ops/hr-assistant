@@ -184,6 +184,27 @@ describe('Teams emulation — refusals, fallback and access (negative cases)', (
     ).toContain('not available in the assistant yet');
   });
 
+  it('policy questions get a cited answer from approved content (EN and HE)', async () => {
+    const h = await teamsHarness();
+    const en = h.emulator('noa');
+    const answer = await en.say('what is the policy on working from home?');
+    expect(en.text(answer)).toMatch(
+      /Answer from approved HR content[\s\S]*SAMPLE content[\s\S]*up to 2 days a week[\s\S]*Working from home \(sample\) · version 3 · approved 15 Oct 2026 · in effect from 15 Oct 2026/,
+    );
+    const he = h.emulator('noa', 'he-IL');
+    const heAnswer = await he.say('מה הנוהל לגבי עבודה מהבית');
+    expect(he.text(heAnswer)).toContain('עבודה מהבית (דוגמה) · גרסה 3 · אושר 15/10/2026');
+    expect(heAnswer.rtl).toBe(true);
+  });
+
+  it('a policy question without approved content is refused with a pointer to HR', async () => {
+    const h = await teamsHarness();
+    const em = h.emulator('noa');
+    const res = await em.say('what is the parental leave policy?');
+    expect(em.text(res)).toMatch(/could not find approved HR content[\s\S]*contact HR directly/);
+    expect(em.text(res)).not.toContain('52 weeks'); // the unapproved draft
+  });
+
   it('falls back to the structured menu when the AI is unavailable', async () => {
     const down: AIProvider = {
       ...createAIProvider('mock'),

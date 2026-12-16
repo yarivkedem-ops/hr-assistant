@@ -3,6 +3,7 @@ import { createAIProvider, type AIProvider } from '@hr/ai-providers';
 import { createHRISProvider, type HRISProvider } from '@hr/hris';
 import { createHrisIdentityMapper, createTokenVerifier } from '@hr/identity';
 import { createSyntheticIssuer, SYNTHETIC_OIDS, type SyntheticIssuer } from '@hr/identity/testing';
+import { KnowledgeService, LocalFixtureKnowledgeSource } from '@hr/knowledge';
 import { LeaveService } from '@hr/leave';
 import { OutboxDispatcher, RecordingNotificationSink } from '@hr/notifications';
 import { Orchestrator } from '@hr/orchestrator';
@@ -79,6 +80,12 @@ export async function teamsHarness(
       now,
       timeZone: 'Asia/Jerusalem',
       draftTtlMinutes: 30,
+    }),
+    knowledge: new KnowledgeService({
+      source: new LocalFixtureKnowledgeSource(),
+      ai: options.ai ?? createAIProvider('mock'),
+      now,
+      timeZone: 'Asia/Jerusalem',
     }),
     idempotency: new MemoryIdempotencyStore(),
     orchestrator: new Orchestrator(options.ai ?? createAIProvider('mock')),

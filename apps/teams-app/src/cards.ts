@@ -1,7 +1,8 @@
 import type { LeaveBalance, LeaveType } from '@hr/hris';
+import type { KnowledgeAnswer } from '@hr/knowledge';
 import type { DraftView, LeaveRequestView } from '@hr/leave';
 import type { LeavePrefill } from '@hr/orchestrator';
-import { formatRange, STRINGS, t, type Locale, type StringKey } from './i18n';
+import { formatDate, formatRange, STRINGS, t, type Locale, type StringKey } from './i18n';
 
 /**
  * Adaptive Card templates (schema 1.5, Universal Actions via Action.Execute). Pure
@@ -513,6 +514,43 @@ export function decidedCard(c: CardContext, r: LeaveRequestView): AdaptiveCard {
     ],
     [execute(t(c.locale, 'menu.approvals'), 'menu.approvals', { actionId: c.actionId })],
   );
+}
+
+/** A grounded answer with its citations, or a refusal that points to HR (PRD §5.3). */
+export function knowledgeCard(c: CardContext, a: KnowledgeAnswer): AdaptiveCard {
+  if (a.status === 'refused') {
+    return card(
+      c.locale,
+      [
+        text(t(c.locale, `knowledge.refused.${a.reason}`), { weight: 'Bolder' }),
+        text(t(c.locale, 'knowledge.contactHr')),
+        text(t(c.locale, 'ai.disclosure'), { isSubtle: true, size: 'Small' }),
+      ],
+      [execute(t(c.locale, 'menu.title'), 'menu.show', { actionId: c.actionId })],
+    );
+  }
+  const citations = a.citations.map((x) =>
+    text(
+      `• ${t(c.locale, 'knowledge.citation', {
+        title: x.title,
+        version: x.version,
+        approvedAt: formatDate(x.approvedAt, c.locale),
+        validFrom: formatDate(x.validFrom, c.locale),
+      })}`,
+      { size: 'Small' },
+    ),
+  );
+  return card(c.locale, [
+    text(t(c.locale, 'knowledge.title'), { size: 'Medium', weight: 'Bolder' }),
+    ...(a.isSample
+      ? [text(t(c.locale, 'knowledge.sample'), { color: 'Warning', size: 'Small' })]
+      : []),
+    text(a.answer),
+    text(t(c.locale, 'knowledge.sources'), { weight: 'Bolder', size: 'Small' }),
+    ...citations,
+    text(t(c.locale, 'knowledge.verify'), { isSubtle: true, size: 'Small' }),
+    text(t(c.locale, 'ai.disclosure'), { isSubtle: true, size: 'Small' }),
+  ]);
 }
 
 /** Proactive notification (Teams sink). Built from IDs and dates only. */

@@ -18,10 +18,12 @@ const INTENT_RULES: readonly (readonly [Intent, RegExp])[] = [
   ],
   ['leave.balance', /balance|how many (vacation|leave) days|יתרה|כמה ימי/i],
   ['leave.my_requests', /my requests|status of my|הבקשות שלי|סטטוס/i],
+  // Questions about rules come before the leave keywords: "what is the leave policy?" is a
+  // knowledge question, not a leave request.
+  ['knowledge.question', /policy|procedure|how do i|what is the|נוהל|מדיניות|איך/i],
   ['leave.request', /vacation|leave|sick|day off|time off|מחלה|חופש|חופשה|היעדרות|יום חופש/i],
   ['onboarding.my_tasks', /onboarding|my tasks|new employee|קליטה|משימות|עובד חדש/i],
   ['hr_case.open', /open (a )?(case|ticket)|contact hr|פנייה|לפנות ל/i],
-  ['knowledge.question', /policy|procedure|how do i|what is the|נוהל|מדיניות|איך/i],
 ];
 
 const LEAVE_TYPE_RULES: readonly (readonly [string, RegExp])[] = [

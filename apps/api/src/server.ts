@@ -4,7 +4,9 @@ import { ConfigError, loadConfig } from '@hr/config';
 import { checkDatabaseReadiness, createPool } from '@hr/database';
 import { createHRISProvider } from '@hr/hris';
 import { PostgresIdempotencyStore } from '@hr/idempotency';
+import { KnowledgeService, LocalFixtureKnowledgeSource } from '@hr/knowledge';
 import { LeaveService, PostgresLeaveWorkflowStore } from '@hr/leave';
+import { createAIProvider } from '@hr/ai-providers';
 import { LoggingNotificationSink, OutboxDispatcher, PostgresOutboxStore } from '@hr/notifications';
 import {
   createHrisIdentityMapper,
@@ -59,6 +61,13 @@ async function main(): Promise<void> {
       }),
       idempotency: new PostgresIdempotencyStore(pool),
     },
+    // SAMPLE corpus only, until an approved HR knowledge source exists (B10).
+    knowledge: new KnowledgeService({
+      source: new LocalFixtureKnowledgeSource(),
+      ai: createAIProvider(config.providers.ai),
+      now: () => new Date(),
+      timeZone: config.leave.businessTimeZone,
+    }),
   });
 
   // Notifications: transactional outbox → log sink until the Teams sink exists (M5).

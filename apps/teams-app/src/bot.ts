@@ -10,6 +10,7 @@ import {
 import type { RelationshipResolver } from '@hr/authorization';
 import type { IdempotencyStore } from '@hr/idempotency';
 import type { AuthenticatedActor } from '@hr/identity';
+import type { KnowledgeService } from '@hr/knowledge';
 import { businessDate, type LeaveService } from '@hr/leave';
 import { runWithCorrelation } from '@hr/observability';
 import type { Orchestrator } from '@hr/orchestrator';
@@ -19,6 +20,7 @@ import {
   balancesCard,
   decidedCard,
   errorCard,
+  knowledgeCard,
   leaveFormCard,
   menuCard,
   myHrCard,
@@ -64,6 +66,7 @@ export interface BotResponse {
 export interface TeamsBotDeps extends AuthenticateDeps {
   readonly relationships: RelationshipResolver;
   readonly leave: LeaveService;
+  readonly knowledge: KnowledgeService;
   readonly idempotency: IdempotencyStore;
   readonly orchestrator: Orchestrator;
   readonly log: AccessLog;
@@ -232,6 +235,9 @@ export class TeamsBot {
         return this.#myHr(actor, gate, c);
       case 'manager.approvals':
         return this.#approvals(actor, gate, c);
+      case 'knowledge.answer':
+        // Approved content only, with citations, or a refusal pointing to HR (ADR-011).
+        return knowledgeCard(c(), await this.#d.knowledge.ask({ question: textIn, locale }, gate));
     }
   }
 

@@ -1,6 +1,6 @@
 # Permission Matrix (ADR-008)
 
-Source of truth: [`src/authorization/policy.ts`](../../src/authorization/policy.ts). A unit test fails if any action in the code is missing here. Last update: **M4, 2026-12-16**.
+Source of truth: [`src/authorization/policy.ts`](../../src/authorization/policy.ts). A unit test fails if any action in the code is missing here. Last update: **M6, 2026-12-16**.
 
 ## Principles
 
@@ -78,6 +78,8 @@ Source of truth: [`src/authorization/policy.ts`](../../src/authorization/policy.
 | `POST /api/v1/approvals/{id}/decision`            | read (404), then `leave.request.decide` (directReport) | 403     | approve / reject / request_information (the last needs a note). No self-decision                                                              |
 | `GET /api/v1/hr/leave-exceptions`                 | `leave.exception.read` (hrScope), per item             | 403     | Only scopes granted to the HR actor (none by default, M2-4)                                                                                   |
 | `POST /api/v1/hr/leave-exceptions/{id}/decision`  | `leave.exception.decide` (hrScope)                     | 404     | approve (→ HRIS → manager) / reject (closed locally)                                                                                          |
+| `GET /api/v1/knowledge/items`                     | per record: `knowledge.read` (any)                     | 403     | Approved, published, currently valid items (metadata)                                                                                         |
+| `POST /api/v1/knowledge/answers`                  | per record: `knowledge.read` (any)                     | 403     | Cited answer or refusal + contact HR. No side effects; the question is not logged or stored                                                   |
 
 ## Authentication outcomes
 

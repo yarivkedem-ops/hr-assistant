@@ -111,6 +111,21 @@ const en = {
   'violation.insufficient_notice': 'Not enough advance notice for this leave type.',
   'violation.backdated_too_far': 'This is too far in the past to report.',
   'violation.overlaps_existing_request': 'You already have leave on some of these days.',
+  'knowledge.title': 'Answer from approved HR content',
+  'knowledge.sources': 'Sources',
+  'knowledge.citation':
+    '{title} · version {version} · approved {approvedAt} · in effect from {validFrom}',
+  'knowledge.sample': 'SAMPLE content for the demo — not company policy.',
+  'knowledge.verify':
+    'Answers come only from approved HR content. If this does not answer your question, please contact HR.',
+  'knowledge.refused.no_approved_source': 'I could not find approved HR content that answers this.',
+  'knowledge.refused.low_confidence':
+    'I am not confident enough to answer this from the approved HR content.',
+  'knowledge.refused.conflicting_sources':
+    'The approved HR content I found does not give one clear answer.',
+  'knowledge.refused.invalid_answer': 'I could not produce a reliable answer with a source.',
+  'knowledge.refused.ai_unavailable': 'Answering questions is unavailable right now.',
+  'knowledge.contactHr': 'Please contact HR directly — they can answer this.',
   'notify.leave.approval_requested':
     'A leave request is waiting for your approval: {id} ({dates}).',
   'notify.leave.submitted': 'We received your leave request{idPart}.',
@@ -224,6 +239,18 @@ const he: Record<StringKey, string> = {
   'violation.insufficient_notice': 'אין מספיק הודעה מראש לסוג חופשה זה.',
   'violation.backdated_too_far': 'מוקדם מדי בעבר כדי לדווח.',
   'violation.overlaps_existing_request': 'כבר קיימת חופשה בחלק מהימים האלה.',
+  'knowledge.title': 'תשובה מתוכן משאבי אנוש מאושר',
+  'knowledge.sources': 'מקורות',
+  'knowledge.citation': '{title} · גרסה {version} · אושר {approvedAt} · בתוקף מ-{validFrom}',
+  'knowledge.sample': 'תוכן לדוגמה עבור ההדגמה — לא מדיניות החברה.',
+  'knowledge.verify':
+    'התשובות מגיעות רק מתוכן משאבי אנוש מאושר. אם זה לא עונה על שאלתך, נא לפנות למשאבי אנוש.',
+  'knowledge.refused.no_approved_source': 'לא מצאתי תוכן משאבי אנוש מאושר שעונה על כך.',
+  'knowledge.refused.low_confidence': 'אינני בטוח מספיק כדי לענות על כך מתוך התוכן המאושר.',
+  'knowledge.refused.conflicting_sources': 'התוכן המאושר שמצאתי אינו נותן תשובה אחת ברורה.',
+  'knowledge.refused.invalid_answer': 'לא הצלחתי להפיק תשובה אמינה עם מקור.',
+  'knowledge.refused.ai_unavailable': 'מענה לשאלות אינו זמין כרגע.',
+  'knowledge.contactHr': 'נא לפנות ישירות למשאבי אנוש — הם יוכלו לענות על כך.',
   'notify.leave.approval_requested': 'בקשת חופשה ממתינה לאישורך: {id} ({dates}).',
   'notify.leave.submitted': 'קיבלנו את בקשת החופשה שלך{idPart}.',
   'notify.leave.auto_approved': 'החופשה {id} ({dates}) נרשמה.',

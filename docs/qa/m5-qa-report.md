@@ -67,4 +67,4 @@ Environment: Node 22.23, PostgreSQL 16 (local server), Mock HRIS, Mock AI. All p
 
 ## 6. Decisions needed
 
-M5-1 to M5-7 in [decisions-and-blockers.md §F](../m0/decisions-and-blockers.md#f-m5-decisions-awaiting-approval). None blocks M6.
+M5-1 to M5-7 in [decisions-and-blockers.md §F](../m0/decisions-and-blockers.md#f-m5-decisions--resolved-2026-12-16). None blocks M6.

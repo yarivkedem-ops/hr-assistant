@@ -9,6 +9,7 @@ import {
   CARD_VERSION,
   decidedCard,
   errorCard,
+  knowledgeCard,
   leaveFormCard,
   menuCard,
   myHrCard,
@@ -95,6 +96,27 @@ const all = (locale: Locale): Record<string, AdaptiveCard> => {
       code: 'RULE_VIOLATION',
       correlationId: 'corr-cards-0005',
       violations: [{ code: 'insufficient_notice' }, { code: 'made_up_code' }],
+    }),
+    knowledgeAnswer: knowledgeCard(c, {
+      status: 'answered',
+      answer: 'Employees may work from home up to 2 days a week in this sample.',
+      citations: [
+        {
+          sourceId: 'KB-003@v3#p2',
+          itemId: 'KB-003',
+          version: 3,
+          title: 'Working from home (sample)',
+          approvedAt: '2026-10-15',
+          validFrom: '2026-10-15',
+          isSample: true,
+        },
+      ],
+      isSample: true,
+    }),
+    knowledgeRefusal: knowledgeCard(c, {
+      status: 'refused',
+      reason: 'no_approved_source',
+      offerHrContact: true,
     }),
     notification: notificationCard(c, {
       eventType: 'leave.approved',

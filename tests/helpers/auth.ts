@@ -1,5 +1,7 @@
 import { hrisRelationships, noRelationships, type RelationshipResolver } from '@hr/authorization';
 import { createHRISProvider, type HRISProvider } from '@hr/hris';
+import { createAIProvider } from '@hr/ai-providers';
+import { KnowledgeService, LocalFixtureKnowledgeSource } from '@hr/knowledge';
 import { LeaveService } from '@hr/leave';
 import { MemoryIdempotencyStore, MemoryWorkflowStore } from './memory-stores';
 import {
@@ -26,6 +28,7 @@ export interface AuthFixture {
   readonly relationships: RelationshipResolver;
   readonly leave: { readonly service: LeaveService; readonly idempotency: MemoryIdempotencyStore };
   readonly workflow: MemoryWorkflowStore;
+  readonly knowledge: KnowledgeService;
 }
 
 let shared: SyntheticIssuer | undefined;
@@ -70,6 +73,12 @@ export function leaveDeps(hris: HRISProvider, now: () => Date = () => MOCK_NOW) 
       }),
       idempotency: new MemoryIdempotencyStore(),
     },
+    knowledge: new KnowledgeService({
+      source: new LocalFixtureKnowledgeSource(),
+      ai: createAIProvider('mock'),
+      now,
+      timeZone: 'Asia/Jerusalem',
+    }),
   };
 }
 

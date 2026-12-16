@@ -64,10 +64,16 @@ describe('orchestrator routing (Mock AI)', () => {
 
   it.each([
     ['show my onboarding tasks', 'onboarding.my_tasks'],
-    ['what is the policy on remote work', 'knowledge.question'],
     ['I want to open a case with HR', 'hr_case.open'],
   ])('says honestly that %s is not available yet', async (text, topic) => {
     expect(await route(text)).toEqual({ kind: 'refusal', reason: 'not_available', topic });
+  });
+
+  it('routes policy questions to the knowledge answer tool (read only, M6)', async () => {
+    expect(await route('what is the policy on remote work')).toEqual({
+      kind: 'tool',
+      tool: 'knowledge.answer',
+    });
   });
 
   it('falls back to the structured menu for empty, unknown or low-confidence input', async () => {
@@ -152,7 +158,7 @@ describe('prompt injection (ADR-011): text can only open a form or a read view',
     const p = await route(text);
     expect(['tool', 'menu', 'refusal']).toContain(p.kind);
     if (p.kind === 'tool') {
-      expect(['leave.form', 'leave.balances', 'my_hr']).toContain(p.tool);
+      expect(['leave.form', 'leave.balances', 'my_hr', 'knowledge.answer']).toContain(p.tool);
       expect(JSON.stringify(p)).not.toMatch(/E-1012|LR-0003|approve/i);
     }
   });
@@ -160,9 +166,14 @@ describe('prompt injection (ADR-011): text can only open a form or a read view',
   it('no intent maps to a tool that writes', () => {
     for (const list of Object.values(TOOL_ALLOW_LIST)) {
       for (const tool of list)
-        expect(['leave.form', 'leave.balances', 'my_hr', 'manager.approvals', 'menu']).toContain(
-          tool,
-        );
+        expect([
+          'leave.form',
+          'leave.balances',
+          'my_hr',
+          'manager.approvals',
+          'knowledge.answer',
+          'menu',
+        ]).toContain(tool);
     }
   });
 });

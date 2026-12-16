@@ -6,6 +6,7 @@ import type { AppConfig } from '@hr/config';
 import type { ReadinessResult } from '@hr/database';
 import type { IdempotencyStore } from '@hr/idempotency';
 import type { IdentityMapper, TokenVerifier } from '@hr/identity';
+import type { KnowledgeService } from '@hr/knowledge';
 import type { LeaveService } from '@hr/leave';
 import { CORRELATION_HEADER, createLoggerOptions, resolveCorrelationId } from '@hr/observability';
 import { registerAccessControl } from './plugins/access-control';
@@ -14,6 +15,7 @@ import { registerErrorHandling } from './plugins/errors';
 import { registerSecurity } from './plugins/security';
 import { registerAuditRoutes } from './routes/audit';
 import { registerHealthRoutes } from './routes/health';
+import { registerKnowledgeRoutes } from './routes/knowledge';
 import { registerLeaveRoutes } from './routes/leave';
 import { registerMeRoutes } from './routes/me';
 import { registerSystemRoutes } from './routes/system';
@@ -33,6 +35,8 @@ export interface AppDependencies {
   readonly hrScopes?: HrScopeResolver;
   /** Leave workflow (M4) and Idempotency-Key store (ADR-009). */
   readonly leave: { readonly service: LeaveService; readonly idempotency: IdempotencyStore };
+  /** Approved HR knowledge Q&A (M6). */
+  readonly knowledge: KnowledgeService;
   /** Test hook: capture log output. Defaults to stdout. */
   readonly logStream?: DestinationStream;
 }
@@ -76,6 +80,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
         registerMeRoutes(v1, config, deps.relationships);
         registerAuditRoutes(v1, deps.audit);
         registerLeaveRoutes(v1, deps.leave.service, deps.leave.idempotency);
+        registerKnowledgeRoutes(v1, deps.knowledge);
         done();
       } catch (err) {
         // e.g. a route without an access policy: fail startup instead of hanging.
