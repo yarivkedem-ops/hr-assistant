@@ -17,7 +17,7 @@ Environment: Node 22.23, PostgreSQL 16 (local server, 4 vCPU and 16 GB RAM), Moc
 | CI rehearsal                                    | Every `ci.yml` step on a freshly created database, with `.env` removed | Pass                                                                                                                 |
 | Load smoke test                                 | `npm run load:smoke` against the built server                          | See §3                                                                                                               |
 
-**GitHub Actions:** to be recorded after the push.
+**GitHub Actions:** run [49825777492](https://github.com/yarivkedem-ops/hr-assistant/actions/runs/49825777492) on commit `ad7c95d` **passed**, with both jobs green, including the new "all deps, critical only" audit step and checkouts without persisted credentials.
 
 ## 2. Security sweep (`tests/unit/security-sweep.test.ts`)
 
