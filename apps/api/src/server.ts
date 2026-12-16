@@ -1,5 +1,8 @@
+import { PostgresAuditStore } from '@hr/audit';
+import { noRelationships } from '@hr/authorization';
 import { ConfigError, loadConfig } from '@hr/config';
 import { checkDatabaseReadiness, createPool } from '@hr/database';
+import { createTokenVerifier, entraKeySource, localKeySourceFromFile } from '@hr/identity';
 import { buildApp } from './app';
 
 async function main(): Promise<void> {
@@ -15,10 +18,31 @@ async function main(): Promise<void> {
   }
 
   const pool = createPool(config.database);
+  const { auth } = config;
+  const verifier = createTokenVerifier({
+    tenantId: auth.tenantId,
+    audience: auth.audience,
+    requiredScope: auth.requiredScope,
+    clockSkewSeconds: auth.clockSkewSeconds,
+    keys:
+      auth.jwksFile === undefined
+        ? entraKeySource(auth.tenantId)
+        : localKeySourceFromFile(auth.jwksFile),
+  });
   const app = await buildApp({
     config,
     readiness: () => checkDatabaseReadiness(pool, config.dataMode),
+    verifier,
+    audit: new PostgresAuditStore(pool),
+    // Fail-safe until the HRIS-backed resolver lands in M3: nobody is anyone's manager.
+    relationships: noRelationships,
   });
+
+  if (auth.jwksFile !== undefined) {
+    app.log.warn(
+      'AUTH_JWKS_FILE is set: accepting tokens signed by a LOCAL key set (dev/test only)',
+    );
+  }
 
   app.log.warn(
     { appEnv: config.appEnv, dataMode: config.dataMode, providers: config.providers },

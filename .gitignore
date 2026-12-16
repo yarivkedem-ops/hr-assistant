@@ -7,3 +7,6 @@ coverage/
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# Local dev signing keys (scripts/dev-token.ts)
+.local/

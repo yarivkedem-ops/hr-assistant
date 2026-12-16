@@ -12,6 +12,10 @@ const aliasMap: Record<string, string> = {
   '@hr/database/migrate': './src/database/migrate.ts',
   '@hr/ai-providers': './src/ai-providers/index.ts',
   '@hr/hris': './src/hris/index.ts',
+  '@hr/identity': './src/identity/index.ts',
+  '@hr/identity/testing': './src/identity/testing/synthetic-tokens.ts',
+  '@hr/authorization': './src/authorization/index.ts',
+  '@hr/audit': './src/audit/index.ts',
 };
 // Exact-match aliases: a plain string key would also prefix-match '@hr/database/migrate'.
 const alias = Object.entries(aliasMap).map(([key, path]) => ({
@@ -26,7 +30,13 @@ export default defineConfig({
       provider: 'v8',
       include: ['apps/**/src/**/*.ts', 'src/**/*.ts'],
       // migrate.ts is exercised by the integration suite, not the unit suite.
-      exclude: ['**/index.ts', 'apps/api/src/server.ts', 'src/database/migrate.ts'],
+      exclude: [
+        '**/index.ts',
+        'apps/api/src/server.ts',
+        'src/database/migrate.ts',
+        // Test-only token minting; exercised by every auth test but not product code.
+        'src/identity/testing/**',
+      ],
       thresholds: { statements: 90, branches: 75, functions: 85, lines: 90 },
     },
     projects: [

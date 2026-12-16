@@ -35,6 +35,29 @@ export const envSchema = z.object({
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(5_000),
   DB_SSL: z.enum(['disable', 'verify-full']).default('disable'),
+  RATE_LIMIT_USER_MAX: z.coerce.number().int().min(1).default(60),
+
+  // --- Identity (ADR-007). Non-secret: identifiers, not credentials. ---------------
+  /** Entra tenant (directory) ID. Only tokens issued by this tenant are accepted. */
+  AUTH_TENANT_ID: z.guid('must be the Entra tenant ID (GUID)').transform((v) => v.toLowerCase()),
+  /** Expected `aud`: the API app registration's client ID (GUID) or its `api://` URI. */
+  AUTH_AUDIENCE: z
+    .string()
+    .regex(
+      /^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|api:\/\/[A-Za-z0-9._/-]{1,200})$/,
+      'must be a client ID (GUID) or an api:// application ID URI',
+    ),
+  /** Delegated scope every user token must carry (`scp`). */
+  AUTH_REQUIRED_SCOPE: z
+    .string()
+    .regex(/^[A-Za-z][A-Za-z0-9._-]{0,63}$/, 'must be a single scope name')
+    .default('access_as_user'),
+  AUTH_CLOCK_SKEW_SECONDS: z.coerce.number().int().min(0).max(300).default(120),
+  /**
+   * Local/dev only: a JSON Web Key Set file whose keys sign synthetic tokens. When unset,
+   * keys come from the tenant's Entra discovery endpoint (derived, not configurable).
+   */
+  AUTH_JWKS_FILE: z.string().min(1).optional(),
 });
 
 export type EnvInput = z.input<typeof envSchema>;

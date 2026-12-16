@@ -3,11 +3,12 @@ import type { AppConfig } from '@hr/config';
 
 export const DEMO_NOTICE = 'DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM';
 
-/** Non-sensitive service metadata. Contains no HR data, so it is served before auth (M2). */
+/** Non-sensitive service metadata. Contains no HR data, so it is public by declaration. */
 export function registerSystemRoutes(app: FastifyInstance, config: AppConfig): void {
   app.get(
     '/system/info',
     {
+      config: { access: { public: true } },
       schema: {
         response: {
           200: {

@@ -41,6 +41,28 @@ npm run dev
 
 The dev server listens on `http://127.0.0.1:3000`. Check it with `GET /healthz`, `GET /readyz` and `GET /api/v1/system/info`.
 
+## 4. Call authenticated endpoints with synthetic tokens
+
+No real tenant is connected. Locally, the API verifies synthetic tokens against a key set you generate. The private key stays in the git-ignored `.local/` folder.
+
+```bash
+npm run dev:token -- init
+```
+
+Keep `AUTH_JWKS_FILE=.local/dev-jwks.json` in `.env` (it is refused unless `APP_ENV` is `dev` or `test`), then restart the API.
+
+```bash
+TOKEN=$(npm run -s dev:token -- mint) && curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:3000/api/v1/me
+```
+
+Options for `mint`: `--role HR|HRAdmin|ITAdmin|Auditor` (repeatable), `--oid <guid>`, `--guest`. For example, an Auditor reading the audit log:
+
+```bash
+TOKEN=$(npm run -s dev:token -- mint --role Auditor) && curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:3000/api/v1/audit/events
+```
+
+Never use `AUTH_JWKS_FILE` outside your machine, and never commit `.local/`.
+
 ## Commands
 
 | Command                    | Purpose                                                                     |
@@ -53,6 +75,7 @@ The dev server listens on `http://127.0.0.1:3000`. Check it with `GET /healthz`,
 | `npm run db:rollback`      | Roll back the last migration (`-- N` for N)                                 |
 | `npm run db:status`        | Applied / pending migrations                                                |
 | `npm run build`            | Bundle the API to `dist/`                                                   |
+| `npm run dev:token`        | Local synthetic tokens (`init`, `mint`)                                     |
 
 ## Adding a migration
 
@@ -60,7 +83,8 @@ The dev server listens on `http://127.0.0.1:3000`. Check it with `GET /healthz`,
 2. Write both `-- Up Migration` and `-- Down Migration` sections. The down section must fully reverse the up section.
 3. Grant `hr_app` only the privileges it needs, per table. Audit tables get `INSERT` and `SELECT` only.
 4. Never store HRIS-owned data (ADR-002).
-5. Run `npm run db:migrate && npm run db:rollback && npm run db:migrate && npm run test:integration`.
+5. Never roll back `20261216130000000_m2-audit-event` outside local development: its down migration drops the audit history.
+6. Run `npm run db:migrate && npm run db:rollback && npm run db:migrate && npm run test:integration`.
 
 ## Secret scanning locally (optional)
 

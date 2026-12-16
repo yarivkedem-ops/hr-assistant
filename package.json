@@ -2,7 +2,7 @@
   "name": "hr-assistant",
   "version": "0.1.0",
   "private": true,
-  "description": "Internal HR operations assistant for Microsoft Teams (single tenant). DEMO DATA ONLY — not connected to any company HR system.",
+  "description": "Internal HR operations assistant for Microsoft Teams (single tenant). DEMO DATA ONLY \u2014 not connected to any company HR system.",
   "license": "UNLICENSED",
   "type": "module",
   "engines": {
@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import tsx --watch apps/api/src/server.ts",
+    "dev:token": "node --env-file-if-exists=.env --import tsx scripts/dev-token.ts",
     "start": "node --env-file-if-exists=.env dist/api/server.js",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
@@ -29,6 +30,7 @@
     "@fastify/helmet": "13.2.1",
     "@fastify/rate-limit": "11.3.0",
     "fastify": "5.12.10",
+    "jose": "6.3.1",
     "node-pg-migrate": "9.0.1",
     "pg": "8.23.1",
     "pino": "10.4.0",

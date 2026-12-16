@@ -27,7 +27,11 @@
       "@hr/database": ["./src/database/index.ts"],
       "@hr/database/migrate": ["./src/database/migrate.ts"],
       "@hr/ai-providers": ["./src/ai-providers/index.ts"],
-      "@hr/hris": ["./src/hris/index.ts"]
+      "@hr/hris": ["./src/hris/index.ts"],
+      "@hr/identity": ["./src/identity/index.ts"],
+      "@hr/identity/testing": ["./src/identity/testing/synthetic-tokens.ts"],
+      "@hr/authorization": ["./src/authorization/index.ts"],
+      "@hr/audit": ["./src/audit/index.ts"]
     }
   },
   "include": ["apps/**/*.ts", "src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "*.config.ts"],

@@ -3,6 +3,7 @@ import type pg from 'pg';
 import { buildApp } from '../../apps/api/src/app';
 import { checkDatabaseReadiness, createPool } from '@hr/database';
 import { runMigrations } from '@hr/database/migrate';
+import { authFixture } from '../helpers/auth';
 import { LogCapture } from '../helpers/log-capture';
 import { testConfig } from '../helpers/test-config';
 import { appUrl, migratorUrl } from './db-env';
@@ -24,6 +25,7 @@ describe('API readiness against PostgreSQL', () => {
   it('is ready on a migrated MOCK database (as runtime role)', async () => {
     const config = testConfig({ DATABASE_URL: appUrl().reveal() });
     const app = await buildApp({
+      ...(await authFixture()),
       config,
       readiness: () => checkDatabaseReadiness(pool, 'MOCK'),
       logStream: new LogCapture(),

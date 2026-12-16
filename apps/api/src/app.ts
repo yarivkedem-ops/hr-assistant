@@ -1,17 +1,29 @@
 import Fastify, { LogController, type FastifyInstance } from 'fastify';
 import type { DestinationStream } from 'pino';
+import type { AuditReader, AuditSink } from '@hr/audit';
+import type { RelationshipResolver } from '@hr/authorization';
 import type { AppConfig } from '@hr/config';
 import type { ReadinessResult } from '@hr/database';
+import type { TokenVerifier } from '@hr/identity';
 import { CORRELATION_HEADER, createLoggerOptions, resolveCorrelationId } from '@hr/observability';
+import { registerAccessControl } from './plugins/access-control';
 import { registerCorrelation } from './plugins/correlation';
 import { registerErrorHandling } from './plugins/errors';
 import { registerSecurity } from './plugins/security';
+import { registerAuditRoutes } from './routes/audit';
 import { registerHealthRoutes } from './routes/health';
+import { registerMeRoutes } from './routes/me';
 import { registerSystemRoutes } from './routes/system';
 
 export interface AppDependencies {
   readonly config: AppConfig;
   readonly readiness: () => Promise<ReadinessResult>;
+  /** Entra access-token validation (ADR-007). */
+  readonly verifier: TokenVerifier;
+  /** Append-only audit log (ADR-009). */
+  readonly audit: AuditSink & AuditReader;
+  /** Reporting-line source for the derived Manager relation (HRIS-backed from M3). */
+  readonly relationships: RelationshipResolver;
   /** Test hook: capture log output. Defaults to stdout. */
   readonly logStream?: DestinationStream;
 }
@@ -41,8 +53,22 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   registerHealthRoutes(app, deps.readiness);
   await app.register(
     (v1, _opts, done) => {
-      registerSystemRoutes(v1, config);
-      done();
+      try {
+        // Must precede route declarations: it rejects any route without an access policy.
+        registerAccessControl(v1, {
+          verifier: deps.verifier,
+          audit: deps.audit,
+          relationships: deps.relationships,
+          userRateLimit: { max: config.rateLimit.userMax, windowMs: config.rateLimit.windowMs },
+        });
+        registerSystemRoutes(v1, config);
+        registerMeRoutes(v1, config, deps.relationships);
+        registerAuditRoutes(v1, deps.audit);
+        done();
+      } catch (err) {
+        // e.g. a route without an access policy: fail startup instead of hanging.
+        done(err as Error);
+      }
     },
     { prefix: API_PREFIX },
   );
