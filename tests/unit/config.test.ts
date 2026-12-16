@@ -1,0 +1,153 @@
+import { inspect } from 'node:util';
+import { describe, expect, it } from 'vitest';
+import { ConfigError, EnvSecretProvider, loadConfig, Secret, SecretConfigError } from '@hr/config';
+import { baseEnv, FAKE_DB_URL } from '../helpers/test-config';
+
+function problemsOf(env: NodeJS.ProcessEnv): string[] {
+  try {
+    loadConfig(env);
+  } catch (err) {
+    if (err instanceof ConfigError) return [...err.problems];
+    throw err;
+  }
+  throw new Error('expected ConfigError');
+}
+
+describe('loadConfig', () => {
+  it('loads a valid configuration with safe defaults', () => {
+    const cfg = loadConfig(baseEnv());
+    expect(cfg.appEnv).toBe('test');
+    expect(cfg.providers).toEqual({ hris: 'mock', ai: 'mock' });
+    expect(cfg.dataMode).toBe('MOCK');
+    expect(cfg.server).toMatchObject({ host: '127.0.0.1', port: 3000, trustProxy: false });
+    expect(cfg.database.ssl).toBe('disable');
+    expect(Object.isFrozen(cfg)).toBe(true);
+    expect(Object.isFrozen(cfg.database)).toBe(true);
+  });
+
+  it('never serializes or inspects the database secret', () => {
+    const cfg = loadConfig(baseEnv());
+    expect(JSON.stringify(cfg)).not.toContain('unit-not-a-real-password');
+    expect(inspect(cfg, { depth: 10 })).not.toContain('unit-not-a-real-password');
+    expect(cfg.database.url.reveal()).toBe(FAKE_DB_URL);
+  });
+
+  it.each([
+    ['HRIS_PROVIDER', 'workday'],
+    ['HRIS_PROVIDER', 'real'],
+    ['AI_PROVIDER', 'openai'],
+    ['AI_PROVIDER', 'azure-openai'],
+  ])('rejects %s=%s — only mock providers are allowed', (name, value) => {
+    const problems = problemsOf(baseEnv({ [name]: value }));
+    expect(problems.some((p) => p.startsWith(`${name}:`) && p.includes('Only "mock"'))).toBe(true);
+  });
+
+  it('requires provider selection explicitly (no silent default)', () => {
+    const problems = problemsOf(baseEnv({ HRIS_PROVIDER: undefined, AI_PROVIDER: undefined }));
+    expect(problems.filter((p) => /^(HRIS|AI)_PROVIDER:/.test(p))).toHaveLength(2);
+  });
+
+  it('refuses APP_ENV=prod (no production without approval)', () => {
+    const problems = problemsOf(baseEnv({ APP_ENV: 'prod' }));
+    expect(problems.join()).toMatch(/APP_ENV: "prod" is not permitted/);
+  });
+
+  it('requires APP_ENV and DATABASE_URL', () => {
+    const problems = problemsOf(baseEnv({ APP_ENV: undefined, DATABASE_URL: undefined }));
+    expect(problems.some((p) => p.startsWith('APP_ENV:'))).toBe(true);
+    expect(problems).toContain('DATABASE_URL: required secret is not set');
+  });
+
+  it('rejects a non-postgres DATABASE_URL without echoing it', () => {
+    const problems = problemsOf(baseEnv({ DATABASE_URL: 'mysql://u:CHANGE_ME_fake_pw@h/db' }));
+    expect(problems).toContain('DATABASE_URL: must be a postgres:// connection string');
+    expect(problems.join()).not.toContain('CHANGE_ME_fake_pw');
+  });
+
+  it('does not echo invalid values in error messages', () => {
+    const err = (() => {
+      try {
+        loadConfig(
+          baseEnv({ PORT: 'not-a-port-xyz', LOG_LEVEL: 'loud-xyz', HRIS_PROVIDER: 'vendor-xyz' }),
+        );
+      } catch (e) {
+        return e as Error;
+      }
+      return undefined;
+    })();
+    expect(err).toBeInstanceOf(ConfigError);
+    expect(err?.message).not.toContain('xyz');
+  });
+
+  it('rejects the insecure "require" TLS mode and accepts verify-full', () => {
+    expect(problemsOf(baseEnv({ DB_SSL: 'require' })).some((p) => p.startsWith('DB_SSL:'))).toBe(
+      true,
+    );
+    expect(loadConfig(baseEnv({ DB_SSL: 'verify-full' })).database.ssl).toBe('verify-full');
+  });
+
+  it('bounds numeric settings', () => {
+    expect(problemsOf(baseEnv({ PORT: '70000' })).some((p) => p.startsWith('PORT:'))).toBe(true);
+    expect(
+      problemsOf(baseEnv({ BODY_LIMIT_BYTES: '99999999' })).some((p) =>
+        p.startsWith('BODY_LIMIT_BYTES:'),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('Secret', () => {
+  it('redacts in every textual form', () => {
+    const s = new Secret('s3cr3t-value');
+    expect(String(s)).toBe('[REDACTED]');
+    expect(s.toString()).toBe('[REDACTED]');
+    expect(JSON.stringify({ s })).toBe('{"s":"[REDACTED]"}');
+    expect(inspect({ s })).not.toContain('s3cr3t');
+    expect(s.reveal()).toBe('s3cr3t-value');
+  });
+
+  it('rejects empty values', () => {
+    expect(() => new Secret('')).toThrow();
+  });
+});
+
+describe('EnvSecretProvider', () => {
+  const files: Record<string, string> = {
+    '/run/secrets/db': '  postgres://from-file  \n',
+    '/run/secrets/empty': '\n',
+  };
+  const readFile = (p: string): string => {
+    const v = files[p];
+    if (v === undefined) throw new Error(`ENOENT ${p}`);
+    return v;
+  };
+
+  it('reads NAME_FILE (trimmed) in preference to plain env', () => {
+    const p = new EnvSecretProvider({ DATABASE_URL_FILE: '/run/secrets/db' }, readFile);
+    expect(p.get('DATABASE_URL')?.reveal()).toBe('postgres://from-file');
+  });
+
+  it('reads plain env vars and treats empty as unset', () => {
+    expect(new EnvSecretProvider({ X: 'v' }).get('X')?.reveal()).toBe('v');
+    expect(new EnvSecretProvider({ X: '' }).get('X')).toBeUndefined();
+    expect(new EnvSecretProvider({}).get('X')).toBeUndefined();
+  });
+
+  it('rejects ambiguous, unreadable or empty secret sources without leaking paths', () => {
+    expect(() =>
+      new EnvSecretProvider({ X: 'a', X_FILE: '/run/secrets/db' }, readFile).get('X'),
+    ).toThrow(SecretConfigError);
+    expect(() => new EnvSecretProvider({ X_FILE: '/nope/secret-path' }, readFile).get('X')).toThrow(
+      /^Could not read secret file for X$/,
+    );
+    expect(() =>
+      new EnvSecretProvider({ X_FILE: '/run/secrets/empty' }, readFile).get('X'),
+    ).toThrow(/empty/);
+  });
+
+  it('surfaces secret-file problems through loadConfig', () => {
+    expect(() =>
+      loadConfig(baseEnv({ DATABASE_URL: undefined, DATABASE_URL_FILE: '/definitely/missing' })),
+    ).toThrow(/Could not read secret file for DATABASE_URL/);
+  });
+});

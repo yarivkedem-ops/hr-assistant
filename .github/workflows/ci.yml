@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build, lint, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # Ephemeral CI database. Trust auth avoids putting any credential in the workflow;
+      # the container is reachable only from this job and destroyed afterwards.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: hr_migrator
+          POSTGRES_DB: hr_assistant_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hr_migrator -d hr_assistant_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      APP_ENV: test
+      NODE_ENV: test
+      HRIS_PROVIDER: mock
+      AI_PROVIDER: mock
+      LOG_LEVEL: silent
+      PGHOST: localhost
+      PGUSER: hr_migrator
+      PGDATABASE: hr_assistant_test
+      DATABASE_URL: postgres://hr_app@localhost:5432/hr_assistant_test
+      MIGRATION_DATABASE_URL: postgres://hr_migrator@localhost:5432/hr_assistant_test
+      TEST_DATABASE_URL: postgres://hr_app@localhost:5432/hr_assistant_test
+      TEST_MIGRATION_DATABASE_URL: postgres://hr_migrator@localhost:5432/hr_assistant_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Provision least-privilege runtime role
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "CREATE ROLE hr_app LOGIN" \
+            -c "REVOKE ALL ON DATABASE hr_assistant_test FROM PUBLIC" \
+            -c "GRANT CONNECT ON DATABASE hr_assistant_test TO hr_app" \
+            -c "REVOKE CREATE ON SCHEMA public FROM PUBLIC"
+      - name: Format check
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+      - name: Unit tests (with coverage)
+        run: npm run test:coverage
+      - name: Migrations — apply, status, rollback, re-apply
+        run: |
+          npm run db:migrate
+          npm run db:status
+          npm run db:rollback
+          npm run db:migrate
+          npm run db:status | tee /tmp/status.txt
+          grep -q ", 0 pending" /tmp/status.txt
+      - name: Integration tests (PostgreSQL)
+        run: npm run test:integration
+      - name: Dependency audit (production deps)
+        run: npm audit --omit=dev --audit-level=high
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+      - name: Install gitleaks (pinned, via Go module proxy checksum database)
+        run: go install github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: Scan git history
+        run: ~/go/bin/gitleaks git . --config .gitleaks.toml --redact --no-banner
+      - name: Scan working tree
+        run: ~/go/bin/gitleaks dir . --config .gitleaks.toml --redact --no-banner

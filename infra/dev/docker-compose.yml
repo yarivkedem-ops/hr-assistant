@@ -1,0 +1,26 @@
+# Local development PostgreSQL. Synthetic data only. Not for any shared or production use.
+# Usage: docker compose --env-file .env -f infra/dev/docker-compose.yml up -d
+name: hr-assistant-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hr_migrator
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: hr_assistant_dev
+      HR_APP_DB_PASSWORD: ${HR_APP_DB_PASSWORD:?Set HR_APP_DB_PASSWORD in .env}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432' # loopback only
+    volumes:
+      - hr-assistant-pgdata:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hr_migrator -d hr_assistant_dev']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  hr-assistant-pgdata:

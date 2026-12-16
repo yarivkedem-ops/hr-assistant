@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "useUnknownInCatchVariables": true,
+    "forceConsistentCasingInFileNames": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@hr/config": ["./src/config/index.ts"],
+      "@hr/observability": ["./src/observability/index.ts"],
+      "@hr/shared": ["./src/shared/index.ts"],
+      "@hr/database": ["./src/database/index.ts"],
+      "@hr/database/migrate": ["./src/database/migrate.ts"],
+      "@hr/ai-providers": ["./src/ai-providers/index.ts"],
+      "@hr/hris": ["./src/hris/index.ts"]
+    }
+  },
+  "include": ["apps/**/*.ts", "src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "*.config.ts"],
+  "exclude": ["node_modules", "dist", "coverage"]
+}

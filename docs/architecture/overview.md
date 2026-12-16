@@ -49,13 +49,13 @@ flowchart TB
 
 ## 3. Trust boundaries
 
-| # | Boundary | Control |
-|---|---|---|
-| TB1 | Teams client → API | Entra JWT validation; tenant allow-list (exactly one tenant); guest/external block |
-| TB2 | API → AI provider | Data minimization and redaction; no secrets or PII in prompts; output treated as untrusted; tools limited by intent and role |
-| TB3 | API → HRIS | Adapter is the only caller; service account with least privilege; read-only first |
-| TB4 | Knowledge content → Orchestrator | Document text is data, never instructions; only approved and published items are indexed |
-| TB5 | API → DB | Only business services hold DB access; audit table is append-only for application roles |
+| #   | Boundary                         | Control                                                                                                                      |
+| --- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| TB1 | Teams client → API               | Entra JWT validation; tenant allow-list (exactly one tenant); guest/external block                                           |
+| TB2 | API → AI provider                | Data minimization and redaction; no secrets or PII in prompts; output treated as untrusted; tools limited by intent and role |
+| TB3 | API → HRIS                       | Adapter is the only caller; service account with least privilege; read-only first                                            |
+| TB4 | Knowledge content → Orchestrator | Document text is data, never instructions; only approved and published items are indexed                                     |
+| TB5 | API → DB                         | Only business services hold DB access; audit table is append-only for application roles                                      |
 
 ## 4. Request flow (leave, MVP)
 

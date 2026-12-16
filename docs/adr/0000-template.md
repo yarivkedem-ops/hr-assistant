@@ -5,7 +5,11 @@
 - Approver (when Accepted):
 
 ## Context
+
 ## Decision
+
 ## Alternatives considered
+
 ## Consequences
+
 ## Open items

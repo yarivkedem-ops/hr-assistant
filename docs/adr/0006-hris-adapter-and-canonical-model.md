@@ -5,9 +5,11 @@
 - Approver: —
 
 ## Context
+
 An HRIS exists, but its vendor and API are unknown. Endpoints, field names and capabilities must not be invented (addendum §7).
 
 ## Decision (proposed)
+
 - A **canonical model** with the minimum fields needed: `Employee`, `ManagerRelation`, `EmploymentStatus`, `LeaveType`, `LeaveBalance`, `LeaveRequest`, `Approval` and `OnboardingCase/Task`. Each object carries `externalSystemId` and `externalRecordId`.
 - An **`IHRISProvider`** grouped by capability. Guide §5 lists the methods: identity mapping, employee, manager, status, balances, policies, calendar, and create, get and cancel for leave requests, plus onboarding.
 - **`getCapabilities()`** returns a Capability Matrix (`supported | notSupported | requiresHumanInHRIS`, with an optional `deepLink`). Services check it before acting.
@@ -18,4 +20,5 @@ An HRIS exists, but its vendor and API are unknown. Endpoints, field names and c
 - Real-adapter rules for later: retries with backoff, rate-limit handling, pagination, dead-letter handling, reconciliation, read-only first.
 
 ## Consequences
+
 Business modules depend only on the interface and the canonical model.

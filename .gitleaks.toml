@@ -1,0 +1,17 @@
+# Secret scanning config (ADR-010). Extends the default gitleaks ruleset.
+title = "hr-assistant gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "db-connection-string-with-password"
+description = "Database connection string with an embedded password"
+regex = '''(?i)\b(?:postgres(?:ql)?|mysql|mssql|sqlserver|mongodb(?:\+srv)?|redis)://[^:\s/@'"]+:([^@\s'"]{6,})@'''
+secretGroup = 1
+keywords = ["postgres", "mysql", "mssql", "sqlserver", "mongodb", "redis"]
+
+  # Deliberately fake, non-functional values used by unit tests and docs.
+  [[rules.allowlists]]
+  regexTarget = "secret"
+  regexes = ['''^(?:CHANGE_ME[A-Za-z_]*|unit-not-a-real-password|nothing|\$\{[A-Z_]+\})$''']

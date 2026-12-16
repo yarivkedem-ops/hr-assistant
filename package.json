@@ -1,0 +1,52 @@
+{
+  "name": "hr-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Internal HR operations assistant for Microsoft Teams (single tenant). DEMO DATA ONLY — not connected to any company HR system.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import tsx --watch apps/api/src/server.ts",
+    "start": "node --env-file-if-exists=.env dist/api/server.js",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --project unit",
+    "test:integration": "node --env-file-if-exists=.env ./node_modules/vitest/vitest.mjs run --project integration",
+    "test:all": "npm run test && npm run test:integration",
+    "test:coverage": "vitest run --project unit --coverage",
+    "db:migrate": "node --env-file-if-exists=.env --import tsx scripts/db-migrate.ts up",
+    "db:rollback": "node --env-file-if-exists=.env --import tsx scripts/db-migrate.ts down",
+    "db:status": "node --env-file-if-exists=.env --import tsx scripts/db-migrate.ts status",
+    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm run test:all"
+  },
+  "dependencies": {
+    "@fastify/helmet": "13.2.1",
+    "@fastify/rate-limit": "11.3.0",
+    "fastify": "5.12.10",
+    "node-pg-migrate": "9.0.1",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "pino-pretty": "13.2.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

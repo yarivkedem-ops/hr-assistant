@@ -5,9 +5,11 @@
 - Approver: —
 
 ## Context
+
 Guide §8 describes a simulated manager approval in the MVP. Addendum §3.8 forbids a competing approval system once a real HRIS handles approvals.
 
 ## Decision (proposed)
+
 - The approval path is selected by **HRIS capability**:
   1. The HRIS supports approve/reject through the API: Teams cards call the adapter, the HRIS records the decision, and HR Assistant audits it.
   2. The HRIS requires human action in its own UI: Teams shows a **deep link** and stores no local decision.

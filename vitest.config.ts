@@ -1,0 +1,50 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vitest/config';
+
+const r = (p: string): string => fileURLToPath(new URL(p, import.meta.url));
+
+// Keep in sync with tsconfig.json "paths".
+const aliasMap: Record<string, string> = {
+  '@hr/config': './src/config/index.ts',
+  '@hr/observability': './src/observability/index.ts',
+  '@hr/shared': './src/shared/index.ts',
+  '@hr/database': './src/database/index.ts',
+  '@hr/database/migrate': './src/database/migrate.ts',
+  '@hr/ai-providers': './src/ai-providers/index.ts',
+  '@hr/hris': './src/hris/index.ts',
+};
+// Exact-match aliases: a plain string key would also prefix-match '@hr/database/migrate'.
+const alias = Object.entries(aliasMap).map(([key, path]) => ({
+  find: new RegExp(`^${key.replaceAll('/', '\\/')}$`),
+  replacement: r(path),
+}));
+
+export default defineConfig({
+  resolve: { alias },
+  test: {
+    coverage: {
+      provider: 'v8',
+      include: ['apps/**/src/**/*.ts', 'src/**/*.ts'],
+      // migrate.ts is exercised by the integration suite, not the unit suite.
+      exclude: ['**/index.ts', 'apps/api/src/server.ts', 'src/database/migrate.ts'],
+      thresholds: { statements: 90, branches: 75, functions: 85, lines: 90 },
+    },
+    projects: [
+      {
+        resolve: { alias },
+        test: { name: 'unit', include: ['tests/unit/**/*.test.ts'], environment: 'node' },
+      },
+      {
+        resolve: { alias },
+        test: {
+          name: 'integration',
+          include: ['tests/integration/**/*.test.ts'],
+          environment: 'node',
+          fileParallelism: false,
+          testTimeout: 20_000,
+          hookTimeout: 20_000,
+        },
+      },
+    ],
+  },
+});

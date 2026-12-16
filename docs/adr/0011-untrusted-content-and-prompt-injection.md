@@ -5,6 +5,7 @@
 - Approver: —
 
 ## Decision (proposed)
+
 - Knowledge documents, user messages and HRIS free text are **data**. Prompts keep separate, labeled channels for system instructions, retrieved passages and user input.
 - The model cannot trigger actions directly. Tool proposals are checked against an intent-specific allow-list and the user's authorization, then require explicit user confirmation.
 - Only knowledge items with `status=published`, an approver and a valid date range are indexed.
