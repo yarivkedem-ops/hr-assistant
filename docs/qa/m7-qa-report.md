@@ -23,7 +23,7 @@ Environment: Node 22.23, PostgreSQL 16 (local server), Mock HRIS. **SAMPLE templ
 - Within one 10-second scan the server logged "onboarding reminders queued" with reminded 2 and overdue 1.
 - The dispatcher delivered 2 `case_opened`, 2 `task_due_soon` and 1 `task_overdue` notifications.
 
-**GitHub Actions:** to be recorded after the push.
+**GitHub Actions:** run [49822348047](https://github.com/yarivkedem-ops/hr-assistant/actions/runs/49822348047) on commit `b7d240b` **passed**, with both jobs green: "Build, lint, test" (4 migrations round-tripped, 49 PostgreSQL integration tests) and "Secret scan (gitleaks)".
 
 ## 2. Plan items
 
