@@ -20,7 +20,7 @@ Environment: Node 22.23, PostgreSQL 16 (local server). All HR data is synthetic:
 
 **Smoke test on the built server:** E-1011's token → `/me` linked as `E-1011` with roles `[Employee]`. The head of Operations' token → linked as `E-1002` with roles `[Employee, Manager]` (derived from the HRIS). A tenant member the HRIS does not know → authenticated, `employeeLink: not_found`. A terminated employee → 403, audited as `auth.identity.link` / `employee_terminated`. No "(demo)" name appeared in the server log.
 
-**GitHub Actions:** to be recorded after the push.
+**GitHub Actions:** run [49791497040](https://github.com/yarivkedem-ops/hr-assistant/actions/runs/49791497040) on commit `de3cacb` **passed**, with both jobs green: "Build, lint, test" (including the migration round-trip and the PostgreSQL integration tests) and "Secret scan (gitleaks)".
 
 ## 2. What the tests cover
 
