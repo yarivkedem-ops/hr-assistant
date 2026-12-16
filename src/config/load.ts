@@ -35,6 +35,13 @@ export interface AppConfig {
     /** Local JWKS file (dev/test only). Undefined → Entra discovery keys for the tenant. */
     readonly jwksFile: string | undefined;
   };
+  readonly leave: {
+    readonly businessTimeZone: string;
+    readonly draftTtlMinutes: number;
+    readonly outboxPollMs: number;
+    /** Demo-only HR scopes (dev/test); empty means HR has no record access (M2-4). */
+    readonly hrScopesDemo: readonly string[];
+  };
 }
 
 export class ConfigError extends Error {
@@ -97,6 +104,12 @@ export function loadConfig(
     }
   }
 
+  if (parsed.success && parsed.data.HR_SCOPES_DEMO !== undefined) {
+    if (parsed.data.APP_ENV !== 'dev' && parsed.data.APP_ENV !== 'test') {
+      problems.push('HR_SCOPES_DEMO: demo HR scopes are permitted only in dev and test');
+    }
+  }
+
   if (problems.length > 0 || !parsed.success || dbUrl === undefined) {
     throw new ConfigError(problems);
   }
@@ -131,6 +144,14 @@ export function loadConfig(
       requiredScope: e.AUTH_REQUIRED_SCOPE,
       clockSkewSeconds: e.AUTH_CLOCK_SKEW_SECONDS,
       jwksFile: e.AUTH_JWKS_FILE,
+    }),
+    leave: Object.freeze({
+      businessTimeZone: e.BUSINESS_TIME_ZONE,
+      draftTtlMinutes: e.LEAVE_DRAFT_TTL_MINUTES,
+      outboxPollMs: e.OUTBOX_POLL_MS,
+      hrScopesDemo: Object.freeze(
+        e.HR_SCOPES_DEMO === undefined ? [] : e.HR_SCOPES_DEMO.split(','),
+      ),
     }),
   });
 }

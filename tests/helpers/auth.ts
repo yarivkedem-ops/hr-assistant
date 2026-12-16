@@ -1,5 +1,7 @@
 import { hrisRelationships, noRelationships, type RelationshipResolver } from '@hr/authorization';
 import { createHRISProvider, type HRISProvider } from '@hr/hris';
+import { LeaveService } from '@hr/leave';
+import { MemoryIdempotencyStore, MemoryWorkflowStore } from './memory-stores';
 import {
   createHrisIdentityMapper,
   createTokenVerifier,
@@ -13,12 +15,17 @@ import { TEST_AUDIENCE, TEST_TENANT_ID } from './test-config';
 
 export const TEST_SCOPE = 'access_as_user';
 
+/** The test date the Mock HRIS seed is written against. */
+export const MOCK_NOW = new Date('2026-12-16T10:00:00Z');
+
 export interface AuthFixture {
   readonly issuer: SyntheticIssuer;
   readonly verifier: TokenVerifier;
   readonly identity: IdentityMapper;
   readonly audit: MemoryAuditStore;
   readonly relationships: RelationshipResolver;
+  readonly leave: { readonly service: LeaveService; readonly idempotency: MemoryIdempotencyStore };
+  readonly workflow: MemoryWorkflowStore;
 }
 
 let shared: SyntheticIssuer | undefined;
@@ -44,11 +51,27 @@ export async function authFixture(
     identity: noIdentityLink,
     audit: new MemoryAuditStore(),
     relationships,
+    ...leaveDeps(createHRISProvider('mock', { now: () => MOCK_NOW })),
   };
 }
 
-/** The test date the Mock HRIS seed is written against. */
-export const MOCK_NOW = new Date('2026-12-16T10:00:00Z');
+/** Leave service over the given HRIS with in-memory workflow and idempotency stores. */
+export function leaveDeps(hris: HRISProvider, now: () => Date = () => MOCK_NOW) {
+  const workflow = new MemoryWorkflowStore();
+  return {
+    workflow,
+    leave: {
+      service: new LeaveService({
+        hris,
+        store: workflow,
+        now,
+        timeZone: 'Asia/Jerusalem',
+        draftTtlMinutes: 30,
+      }),
+      idempotency: new MemoryIdempotencyStore(),
+    },
+  };
+}
 
 /** Auth fixture wired to a fresh Mock HRIS: real identity mapping and reporting lines. */
 export async function hrisAuthFixture(
@@ -57,6 +80,7 @@ export async function hrisAuthFixture(
   const base = await authFixture();
   return {
     ...base,
+    ...leaveDeps(hris),
     hris,
     identity: createHrisIdentityMapper(hris),
     relationships: hrisRelationships(hris),

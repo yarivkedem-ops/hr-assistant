@@ -69,6 +69,30 @@ TOKEN=$(npm run -s dev:token -- mint --role Auditor) && curl -s -H "Authorizatio
 
 Never use `AUTH_JWKS_FILE` outside your machine, and never commit `.local/`.
 
+## 5. Try the leave flow (M4)
+
+Every write needs a fresh `Idempotency-Key`. Run these one after another in the same shell:
+
+```bash
+NOA=$(npm run -s dev:token -- mint) && EITAN=$(npm run -s dev:token -- mint --oid 77777777-7777-4777-8777-777777777777)
+```
+
+```bash
+DRAFT=$(curl -s -X POST http://127.0.0.1:3000/api/v1/leave-requests -H "Authorization: Bearer $NOA" -H "Idempotency-Key: $(uuidgen)" -H 'content-type: application/json' -d '{"leaveTypeId":"vacation","startDate":"2027-01-17","endDate":"2027-01-19"}' | python3 -c 'import sys,json; print(json.load(sys.stdin)["draft"]["draftId"])')
+```
+
+```bash
+curl -s -X POST http://127.0.0.1:3000/api/v1/leave-requests/drafts/$DRAFT/confirm -H "Authorization: Bearer $NOA" -H "Idempotency-Key: $(uuidgen)" -H 'content-type: application/json' -d '{}'
+```
+
+```bash
+curl -s http://127.0.0.1:3000/api/v1/manager/approvals -H "Authorization: Bearer $EITAN"
+```
+
+Then approve it with `POST /api/v1/approvals/<leaveRequestId>/decision` and the body `{"decision":"approve"}`. Notifications appear in the API log as `notification (log sink)`. To try the HR exception queue, set `HR_SCOPES_DEMO=dept-ops` in `.env`, file a request longer than the balance, and mint the HR token with `--oid 22222222-2222-4222-8222-222222222222 --role HR`.
+
+The Mock HRIS lives in memory and resets when the API restarts. Drafts and outbox rows in PostgreSQL remain.
+
 ## Commands
 
 | Command                    | Purpose                                                                     |
@@ -89,7 +113,7 @@ Never use `AUTH_JWKS_FILE` outside your machine, and never commit `.local/`.
 2. Write both `-- Up Migration` and `-- Down Migration` sections. The down section must fully reverse the up section.
 3. Grant `hr_app` only the privileges it needs, per table. Audit tables get `INSERT` and `SELECT` only.
 4. Never store HRIS-owned data (ADR-002).
-5. Never roll back `20261216130000000_m2-audit-event` outside local development: its down migration drops the audit history.
+5. Never roll back `20261216130000000_m2-audit-event` (or `…140000000_m4-leave-workflow`) outside local development: their down migrations drop audit history and workflow state.
 6. Run `npm run db:migrate && npm run db:rollback && npm run db:migrate && npm run test:integration`.
 
 ## Secret scanning locally (optional)

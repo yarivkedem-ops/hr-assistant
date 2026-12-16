@@ -378,12 +378,18 @@ export class MockHRISProvider implements HRISProvider {
   getLeaveBalances(
     employeeId: EmployeeId,
     ctx: HrisCallContext,
+    options: { readonly asOf?: string } = {},
   ): Promise<HrisResult<readonly LeaveBalance[]>> {
     const gated = this.#gate<readonly LeaveBalance[]>('getLeaveBalances', ctx);
     if (gated) return Promise.resolve(gated);
+    if (options.asOf !== undefined && !isoDateSchema.safeParse(options.asOf).success) {
+      return Promise.resolve(this.#fail('rejected', 'invalid_input'));
+    }
     const x = this.#employees.get(employeeId);
     if (x === undefined) return Promise.resolve(this.#fail('not_found'));
-    const year = this.#now().getUTCFullYear();
+    // Sample balance period: the calendar year (decision M3-3).
+    const year =
+      options.asOf === undefined ? this.#now().getUTCFullYear() : Number(options.asOf.slice(0, 4));
     const periodStart = `${year}-01-01`;
     const periodEnd = `${year}-12-31`;
     const inPeriod = [...this.#requests.values()].filter(

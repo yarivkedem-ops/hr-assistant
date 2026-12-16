@@ -77,7 +77,10 @@ describe('policy invariants (ADR-008)', () => {
   });
 
   it('personal HR records are never granted with relation "any"', () => {
-    for (const a of actions.filter((x) => x.startsWith('leave.') || x.startsWith('onboarding.'))) {
+    const personal = actions.filter(
+      (x) => (x.startsWith('leave.') || x.startsWith('onboarding.')) && x !== 'leave.policy.read',
+    );
+    for (const a of personal) {
       expect(
         POLICY[a].grants.some((g) => g.relation === 'any'),
         a,
@@ -307,6 +310,7 @@ describe('capabilitiesOf', () => {
     expect(await names(employee)).toEqual([
       'profile.read:self',
       'leave.balance.read:self',
+      'leave.policy.read:any',
       'leave.request.read:self',
       'leave.request.create:self',
       'leave.request.cancel:self',
@@ -330,6 +334,7 @@ describe('capabilitiesOf', () => {
         (c) =>
           /:(any|hrScope|directReport)/.test(c) &&
           !c.startsWith('knowledge.read') &&
+          !c.startsWith('leave.policy.read') &&
           !c.startsWith('ops.'),
       ),
     ).toEqual([]);

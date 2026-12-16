@@ -7,10 +7,12 @@ import type { Role } from '@hr/identity';
 export const actions = [
   'profile.read',
   'leave.balance.read',
+  'leave.policy.read',
   'leave.request.read',
   'leave.request.create',
   'leave.request.cancel',
   'leave.request.decide',
+  'leave.exception.read',
   'leave.exception.decide',
   'knowledge.read',
   'knowledge.manage',
@@ -66,6 +68,18 @@ export const POLICY: Readonly<Record<Action, ActionPolicy>> = {
     write: false,
     hrContent: true,
     auditAllowed: false,
+  },
+  'leave.policy.read': {
+    grants: [g('Employee', 'any')],
+    write: false,
+    hrContent: true,
+    auditAllowed: false,
+  },
+  'leave.exception.read': {
+    grants: [g('HR', 'hrScope')],
+    write: false,
+    hrContent: true,
+    auditAllowed: true,
   },
   'leave.request.read': {
     grants: [g('Employee', 'self'), g('Employee', 'directReport'), g('HR', 'hrScope')],

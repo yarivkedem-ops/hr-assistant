@@ -25,7 +25,7 @@ Business modules depend only on the interface and the canonical model.
 
 ## Implementation (M3, 2026-12-16)
 
-Implemented in `src/hris`. The model, capability matrix and mock dataset are documented in [hris-canonical-model.md](../architecture/hris-canonical-model.md). The status stays **Proposed** until the product owner approves; decisions M3-1 to M3-5 are in [decisions-and-blockers.md §D](../m0/decisions-and-blockers.md#d-m3-decisions-awaiting-approval).
+Implemented in `src/hris`. The model, capability matrix and mock dataset are documented in [hris-canonical-model.md](../architecture/hris-canonical-model.md). The status stays **Proposed** until the product owner approves; decisions M3-1 to M3-5 are in [decisions-and-blockers.md §D](../m0/decisions-and-blockers.md#d-m3-decisions--resolved-2026-12-16).
 
 - The canonical model is defined as Zod schemas. Email is not a field, let alone a key.
 - `HRISProvider` covers the Guide §5 operations, plus `listDirectReports` (needed to derive Manager) and `decideLeaveRequest` (ADR-012 case 1). Failures are results with machine codes; nothing is thrown for expected outcomes.

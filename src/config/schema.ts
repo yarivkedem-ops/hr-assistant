@@ -58,6 +58,32 @@ export const envSchema = z.object({
    * keys come from the tenant's Entra discovery endpoint (derived, not configurable).
    */
   AUTH_JWKS_FILE: z.string().min(1).optional(),
+
+  // --- Leave workflow (M4) -----------------------------------------------------------
+  /** Time zone that defines "today" for notice and retroactive-date rules. */
+  BUSINESS_TIME_ZONE: z
+    .string()
+    .refine((tz) => {
+      try {
+        new Intl.DateTimeFormat('en-CA', { timeZone: tz });
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'must be an IANA time zone')
+    .default('Asia/Jerusalem'),
+  /** How long an unconfirmed leave draft stays confirmable. */
+  LEAVE_DRAFT_TTL_MINUTES: z.coerce.number().int().min(1).max(1_440).default(30),
+  /** Outbox dispatcher poll interval. */
+  OUTBOX_POLL_MS: z.coerce.number().int().min(200).max(60_000).default(5_000),
+  /**
+   * DEMO ONLY (dev/test): department IDs granted to every HR-role holder, so the HR
+   * exception queue can be exercised with synthetic data. Approved default (M2-4) is none.
+   */
+  HR_SCOPES_DEMO: z
+    .string()
+    .regex(/^[a-z0-9-]+(,[a-z0-9-]+)*$/, 'must be a comma-separated list of department IDs')
+    .optional(),
 });
 
 export type EnvInput = z.input<typeof envSchema>;

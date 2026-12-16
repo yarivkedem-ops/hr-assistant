@@ -11,8 +11,9 @@ An internal operational HR assistant for Microsoft Teams. It handles leave reque
 | M0 Discovery & ADRs            | Approved (ADR-001, ADR-002 accepted) |
 | M1 Project foundation          | Approved (go-ahead for M2)           |
 | M2 Entra identity & RBAC       | Approved (decisions M2-1…9 accepted) |
-| M3 Mock HRIS & canonical model | **Delivered, awaiting approval**     |
-| M4 Leave MVP … M8              | Not started                          |
+| M3 Mock HRIS & canonical model | Approved (decisions M3-1…5 accepted) |
+| M4 Leave MVP (API)             | **Delivered, awaiting approval**     |
+| M5 Teams UX … M8               | Not started                          |
 
 ## Quick start
 
@@ -30,7 +31,7 @@ docker compose --env-file .env -f infra/dev/docker-compose.yml up -d --wait
 npm ci && npm run db:migrate && npm run dev
 ```
 
-## Repository layout (M3)
+## Repository layout (M4)
 
 ```
 apps/api/src/            Fastify composition root, plugins (correlation, security, errors), routes
@@ -43,6 +44,9 @@ src/hris/                Canonical model (Zod), HRISProvider + capability matrix
 src/identity/            Entra v2 token validation, Identity Mapper (oid → employee); synthetic tokens in testing/
 src/authorization/       Permission matrix, authorize() (default deny), HRIS-derived Manager relation
 src/audit/               Append-only audit model, metadata redaction, PostgreSQL store
+src/leave/               Leave rules engine, leave service (draft → confirm → HRIS / HR review), workflow store
+src/idempotency/         Idempotency-Key store (reference to the result, never the body)
+src/notifications/       Transactional outbox, dispatcher, sinks (log; Teams in M5)
 database/migrations/     Version-controlled SQL migrations (up + down)
 infra/dev/               Local PostgreSQL (Docker Compose) + role provisioning
 scripts/                 Build, migration and local dev-token CLIs
@@ -54,7 +58,7 @@ docs/                    ADRs, architecture, runbooks, QA reports, traceability
 
 Folders for later milestones (`apps/teams-app`, `src/workflows`, …) are created when they are implemented.
 
-## API (M3)
+## API (M4)
 
 | Endpoint                   | Who                        | Returns                                        |
 | -------------------------- | -------------------------- | ---------------------------------------------- |
@@ -63,14 +67,16 @@ Folders for later milestones (`apps/teams-app`, `src/workflows`, …) are create
 | `GET /api/v1/me`           | any internal tenant member | `oid`, roles, capabilities. No HR data         |
 | `GET /api/v1/audit/events` | `Auditor` only             | Audit log, newest first (each read is audited) |
 
-All `/api/v1` routes except `system/info` require an Entra v2 access token from the configured tenant. See the [permission matrix](docs/architecture/permission-matrix.md).
+| Leave (M4) | employees, managers, HR | `leave-types`, `me/leave-balances`, `me/leave-requests`, `leave-requests` (draft → `drafts/{id}/confirm`), `leave-requests/{id}`, `…/cancel`, `manager/approvals`, `approvals/{id}/decision`, `hr/leave-exceptions` |
+
+Every write requires an `Idempotency-Key` header. All `/api/v1` routes except `system/info` require an Entra v2 access token from the configured tenant. See the [permission matrix](docs/architecture/permission-matrix.md).
 
 ## Key documents
 
 - [Architecture overview](docs/architecture/overview.md) · [Threat model](docs/architecture/threat-model.md) · [ADRs](docs/adr/README.md)
 - [Implementation plan](docs/m0/implementation-plan.md) · [Decisions & blockers](docs/m0/decisions-and-blockers.md)
 - [Permission matrix](docs/architecture/permission-matrix.md) · [HRIS canonical model & mock dataset](docs/architecture/hris-canonical-model.md)
-- [Traceability matrix](docs/qa/traceability.md) · [M3 QA report](docs/qa/m3-qa-report.md) · [M2 QA report](docs/qa/m2-qa-report.md) · [M1 QA report](docs/qa/m1-qa-report.md) · [M0 QA report](docs/qa/m0-qa-report.md)
+- [Traceability matrix](docs/qa/traceability.md) · [M4 QA report](docs/qa/m4-qa-report.md) · [M3 QA report](docs/qa/m3-qa-report.md) · [M2 QA report](docs/qa/m2-qa-report.md) · [M1 QA report](docs/qa/m1-qa-report.md) · [M0 QA report](docs/qa/m0-qa-report.md)
 
 ## Non-negotiables
 

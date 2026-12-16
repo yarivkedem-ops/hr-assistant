@@ -5,6 +5,7 @@ export {
   type ErrorCode,
   type FieldIssue,
   type ProblemDetails,
+  type RuleViolation,
 } from './errors';
 export {
   DEFAULT_PAGE_SIZE,

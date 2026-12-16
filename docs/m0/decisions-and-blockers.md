@@ -39,18 +39,34 @@ The product owner approved the defaults below together with M2. M2 implemented e
 | M2-8 ✔ | Unauthenticated requests (no header) are logged but not audited, to keep floods out of the audit table; presented-but-invalid tokens are audited | As stated                                                                                                                 | Security       |
 | M2-9 ✔ | Allow-list of client applications (`azp`), e.g. only the Teams clients                                                                           | Not enforced yet. Recommended once the Teams app registration exists (M5)                                                 | IT / Security  |
 
-## D. M3 decisions awaiting approval
+## D. M3 decisions — RESOLVED 2026-12-16
 
-Implemented with the safest reasonable default. None blocks M4.
+The product owner approved the defaults below together with M3.
 
-| #    | Decision                                                                  | M3 default (implemented)                                                                                                                              | Owner         |
-| ---- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| M3-1 | A person the HRIS reports as `terminated` still holds a valid Entra token | Refused with 403 at authentication and audited (`auth.identity.link`, `employee_terminated`). Disabling the Entra account remains the primary control | HR + Security |
-| M3-2 | Pre-hires who already have an Entra account                               | Linked (they need their own onboarding tasks in M7). The HRIS refuses leave requests for them (`employee_inactive`)                                   | HR            |
-| M3-3 | Balance period                                                            | Calendar year (sample). The real period comes from the HRIS (B6)                                                                                      | HR            |
-| M3-4 | Employee free-text comments on leave requests                             | Passed through to the HRIS (max 500 characters), redacted from logs, never stored or audited here                                                     | Privacy / DPO |
-| M3-5 | HRIS unavailable while resolving identity                                 | The request continues with the actor unlinked (`employeeLink: unavailable`), so every record check denies. `/me` still answers                        | IT / Security |
+| #      | Decision                                                                  | M3 default (implemented)                                                                                                                              | Owner         |
+| ------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| M3-1 ✔ | A person the HRIS reports as `terminated` still holds a valid Entra token | Refused with 403 at authentication and audited (`auth.identity.link`, `employee_terminated`). Disabling the Entra account remains the primary control | HR + Security |
+| M3-2 ✔ | Pre-hires who already have an Entra account                               | Linked (they need their own onboarding tasks in M7). The HRIS refuses leave requests for them (`employee_inactive`)                                   | HR            |
+| M3-3 ✔ | Balance period                                                            | Calendar year (sample). The real period comes from the HRIS (B6)                                                                                      | HR            |
+| M3-4 ✔ | Employee free-text comments on leave requests                             | Passed through to the HRIS (max 500 characters), redacted from logs, never stored or audited here                                                     | Privacy / DPO |
+| M3-5 ✔ | HRIS unavailable while resolving identity                                 | The request continues with the actor unlinked (`employeeLink: unavailable`), so every record check denies. `/me` still answers                        | IT / Security |
 
-## E. Never without explicit approval (Guide §13)
+## E. M4 decisions awaiting approval
+
+Implemented with the safest reasonable default. None blocks M5.
+
+| #    | Decision                                 | M4 default (implemented)                                                                                                                                                                                                                                      | Owner          |
+| ---- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| M4-1 | Confirmation step (PRD §6, LV-03)        | Two calls: `POST /leave-requests` validates and returns a **draft** with its summary; `POST …/drafts/{id}/confirm` submits it. Drafts expire after 30 minutes (`LEAVE_DRAFT_TTL_MINUTES`)                                                                     | Product owner  |
+| M4-2 | Where exceptions go (LV-07, ADR-012)     | Over-balance, retroactive, unknown-balance and no-approver requests go to **HR review before the HRIS**. HR approval only releases the request into the normal manager approval; HR rejection closes it locally. Neither HR nor the system approves the leave | HR             |
+| M4-3 | Employee comment on an exception         | Held in the workflow table only while the request waits for HR, then cleared when it is submitted or rejected (refines M3-4)                                                                                                                                  | Privacy / DPO  |
+| M4-4 | Sample rule parameters                   | Notice and maximum length come from the HRIS leave type. App-level samples: start at most 365 days ahead; leave without approval (sick) may be reported up to 14 days back. A request spanning two balance periods is charged to the start date's period      | HR (B6)        |
+| M4-5 | Idempotency record content and retention | A reference to the result plus a request hash (no response body). A replay returns the resource's **current** state. A failed write releases the key. Keys are per caller. No cleanup job yet (retention B9)                                                  | Security / DPO |
+| M4-6 | Notifications                            | Transactional outbox, delivered at least once, with IDs and event type only. A log sink until the Teams sink (M5)                                                                                                                                             | IT             |
+| M4-7 | Demo HR scopes                           | `HR_SCOPES_DEMO` (dev/test only) grants listed departments to HR-role holders, so the HR queue can be demonstrated. The production default stays "none" (M2-4)                                                                                                | HR + Security  |
+| M4-8 | 403 vs 404 on records                    | 404 when the caller may not read the record (no existence leak); 403 when they may read it but not act on it (for example, a manager deciding on their own request)                                                                                           | Security       |
+| M4-9 | Re-validation at confirmation            | Rules are re-checked against the HRIS at confirm time. A draft that became invalid is discarded and the caller gets the 422                                                                                                                                   | Product owner  |
+
+## F. Never without explicit approval (Guide §13)
 
 Selecting an AI vendor · requesting broad Graph permissions · connecting a real HRIS · writing to an HRIS · inventing leave policy · handling sensitive data · any deployment, especially production.

@@ -1,16 +1,16 @@
-# Threat Model — Revised (M3)
+# Threat Model — Revised (M4)
 
-Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-boundaries). Revised in M2 (identity, authorization, audit) and M3 (HRIS seam). Next revisions: M6 and M8.
+Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-boundaries). Revised in M2 (identity, authorization, audit), M3 (HRIS seam) and M4 (leave workflow). Next revisions: M6 and M8.
 
 | #   | Threat                                                             | STRIDE | Boundary | Mitigation (ADR)                                               | Verified in                                                                    |
 | --- | ------------------------------------------------------------------ | ------ | -------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | T1  | Token from another tenant or a guest accepted                      | S      | TB1      | tid/iss allow-list, guest claim check (007)                    | M2 ✔ verified (synthetic tenant; real tenant pending B1)                       |
 | T2  | Forged or expired token                                            | S      | TB1      | JWKS signature, exp/nbf, aud (007)                             | M2 ✔ verified                                                                  |
-| T3  | Employee reads a peer's request by ID (IDOR)                       | I      | API      | per-record authorize() (008)                                   | M2 ✔ policy; per-record use in M4                                              |
-| T4  | Manager approves a non-report or their own request                 | E      | API      | relation check from HRIS, self-approval block (008, 012)       | M3 ✔ relation + self-decision (authorize and HRIS); endpoint in M4             |
+| T3  | Employee reads a peer's request by ID (IDOR)                       | I      | API      | per-record authorize() (008)                                   | M4 ✔ per-record gate on every leave endpoint; IDOR tests                       |
+| T4  | Manager approves a non-report or their own request                 | E      | API      | relation check from HRIS, self-approval block (008, 012)       | M4 ✔ HTTP tests: non-report 404, skip-level 404, self 403                      |
 | T5  | Prompt injection via a document or user message triggers an action | E/T    | TB2, TB4 | tool allow-list, confirmation, channel separation (005, 011)   | M5/M6                                                                          |
 | T6  | PII sent to an AI vendor                                           | I      | TB2      | redaction, mock-only config (005, 010)                         | M5                                                                             |
-| T7  | Duplicate submissions on retry                                     | T      | API→HRIS | idempotency keys (009)                                         | M4                                                                             |
+| T7  | Duplicate submissions on retry                                     | T      | API→HRIS | idempotency keys (009)                                         | M4 ✔ Idempotency-Key + derived HRIS keys; replay/conflict/concurrency tests    |
 | T8  | Audit tampering                                                    | R/T    | TB5      | append-only grants (009)                                       | M2 ✔ verified (grants + triggers; external store M8)                           |
 | T9  | Secrets leaked in repo or logs                                     | I      | —        | gitleaks, log redaction (010)                                  | M1 ✔ verified                                                                  |
 | T10 | Sensitive data shown in group or channel context                   | I      | Teams    | personal scope only (004)                                      | M5                                                                             |
@@ -39,3 +39,14 @@ Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-bo
 | T23 | HRIS outage makes the app guess relations (fail open)                      | E      | API→HRIS   | `unavailable`/`timeout` → actor unlinked or `relationship_lookup_failed` → deny | M3 ✔        |
 | T24 | A provider fakes success for an unsupported operation                      | T      | API→HRIS   | Contract suite: `not_supported` required; mutation-checked                      | M3 ✔        |
 | T25 | Caller mutates provider results and corrupts the system of record          | T      | in-process | Providers return deep copies; contract test                                     | M3 ✔        |
+
+## M4 additions
+
+| #   | Threat                                                                          | STRIDE | Boundary | Mitigation                                                                                                 | Verified in |
+| --- | ------------------------------------------------------------------------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------- | ----------- |
+| T26 | Client sets the request owner (filing leave for someone else)                   | S/E    | API      | Owner always from the authenticated, HRIS-linked actor; strict body schema refuses `employeeId`            | M4 ✔        |
+| T27 | Summary shown, then data changes before confirmation (TOCTOU)                   | T      | API→HRIS | Rules re-checked at confirm against current HRIS state; invalid draft discarded                            | M4 ✔        |
+| T28 | Idempotency key reused to replay another body or another user's result          | T/I    | API      | Keys scoped per caller; request hash compared; only a result reference stored, re-read under authorization | M4 ✔        |
+| T29 | Notifications leak HR content                                                   | I      | outbox   | Outbox rows hold IDs and event type only; sinks render content later under authorization (M5)              | M4 ✔        |
+| T30 | Lost or duplicated notifications                                                | R      | outbox   | Same-transaction outbox; at-least-once with stable event IDs; SKIP LOCKED; retry with backoff              | M4 ✔        |
+| T31 | Over-balance or retroactive request approved by the system or the manager alone | E      | API      | Routed to HR review before the HRIS; HR can only release it to the manager                                 | M4 ✔        |

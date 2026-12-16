@@ -31,7 +31,10 @@
       "@hr/identity": ["./src/identity/index.ts"],
       "@hr/identity/testing": ["./src/identity/testing/synthetic-tokens.ts"],
       "@hr/authorization": ["./src/authorization/index.ts"],
-      "@hr/audit": ["./src/audit/index.ts"]
+      "@hr/audit": ["./src/audit/index.ts"],
+      "@hr/leave": ["./src/leave/index.ts"],
+      "@hr/idempotency": ["./src/idempotency/index.ts"],
+      "@hr/notifications": ["./src/notifications/index.ts"]
     }
   },
   "include": ["apps/**/*.ts", "src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "*.config.ts"],

@@ -18,3 +18,4 @@ export {
 } from './policy';
 export { noRelationships, type RelationshipResolver } from './relationships';
 export { hrisRelationships } from './hris-relationships';
+export { demoHrScopes, noHrScopes, type HrScopeResolver } from './hr-scopes';

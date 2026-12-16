@@ -227,6 +227,24 @@ export function describeHrisContract(name: string, setup: () => ContractSetup): 
         parses(leaveCalendarSchema, ok(await p.getLeaveCalendar(f.calendarRange, ctx())));
       });
 
+      it('returns balances for the period containing a given date, and rejects a bad date', async () => {
+        const later = ok(
+          await p.getLeaveBalances(f.employee.employeeId, ctx(), { asOf: f.bookable.startDate }),
+        );
+        for (const b of later) {
+          parses(leaveBalanceSchema, b);
+          expect(b.periodStart <= f.bookable.startDate && f.bookable.startDate <= b.periodEnd).toBe(
+            true,
+          );
+        }
+        expect(
+          await p.getLeaveBalances(f.employee.employeeId, ctx(), { asOf: '2027-13-01' }),
+        ).toMatchObject({
+          ok: false,
+          error: 'rejected',
+        });
+      });
+
       it('rejects an inverted calendar range', async () => {
         const res = await p.getLeaveCalendar(
           { from: f.calendarRange.to, to: f.calendarRange.from },

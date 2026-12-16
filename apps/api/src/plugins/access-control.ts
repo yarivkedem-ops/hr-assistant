@@ -4,6 +4,7 @@ import {
   authorize,
   POLICY,
   type Action,
+  type HrScopeResolver,
   type RelationshipResolver,
   type Resource,
 } from '@hr/authorization';
@@ -23,11 +24,21 @@ import { AppError } from '@hr/shared';
  */
 export type RouteAccess =
   | { readonly public: true }
+  /**
+   * Record-level routes: authenticate here; the handler authorizes every record it loads
+   * through `request.gate` (the named action documents the route's primary permission).
+   */
+  | { readonly perRecord: Action; readonly requiresEmployee?: boolean }
   | {
       readonly action: Action;
       readonly resource: (request: FastifyRequest, actor: AuthenticatedActor) => Resource;
       /** 404 where revealing that a record exists would leak information. Default 403. */
       readonly denyAs?: 403 | 404;
+      /**
+       * The route works on the caller's HRIS employee record. When the HRIS could not be
+       * reached to link the caller, answer 503 (retry later) instead of a misleading 403.
+       */
+      readonly requiresEmployee?: boolean;
     };
 
 declare module 'fastify' {
@@ -37,7 +48,21 @@ declare module 'fastify' {
   interface FastifyRequest {
     /** Set by the access-control hook for authenticated routes; null on public routes. */
     actor: AuthenticatedActor | null;
+    /** Per-record authorization + audit for this request (authenticated routes only). */
+    gate: RecordGate | null;
   }
+}
+
+export type RecordGate = (
+  action: Action,
+  resource: Resource,
+  options?: { denyAs?: 403 | 404 },
+) => Promise<void>;
+
+/** The request's record gate. Throws if called on a public route. */
+export function gateOf(request: FastifyRequest): RecordGate {
+  if (request.gate === null) throw new AppError('UNAUTHENTICATED');
+  return request.gate;
 }
 
 export interface AccessControlDeps {
@@ -46,6 +71,8 @@ export interface AccessControlDeps {
   readonly identity: IdentityMapper;
   readonly audit: AuditSink;
   readonly relationships: RelationshipResolver;
+  /** HR record scopes (M2-4: none by default). */
+  readonly hrScopes: HrScopeResolver;
   readonly userRateLimit: { readonly max: number; readonly windowMs: number };
 }
 
@@ -134,6 +161,7 @@ function unauthenticated(reply: FastifyReply, error?: 'invalid_token'): AppError
  */
 export function registerAccessControl(scope: FastifyInstance, deps: AccessControlDeps): void {
   if (!scope.hasRequestDecorator('actor')) scope.decorateRequest('actor', null);
+  if (!scope.hasRequestDecorator('gate')) scope.decorateRequest('gate', null);
 
   const userLimiter = scope.createRateLimit({
     max: deps.userRateLimit.max,
@@ -199,7 +227,12 @@ export function registerAccessControl(scope: FastifyInstance, deps: AccessContro
       request.log.info({ reason: 'employee_terminated' }, 'identity refused');
       throw new AppError('FORBIDDEN');
     }
-    request.actor = linked.actor;
+    const hrScopes = linked.actor.roles.includes('HR')
+      ? await deps.hrScopes.scopesFor(linked.actor)
+      : [];
+    const actor: AuthenticatedActor =
+      hrScopes.length === 0 ? linked.actor : Object.freeze({ ...linked.actor, hrScopes });
+    request.actor = actor;
 
     const limit = await userLimiter(request);
     if (!limit.isAllowed && limit.isExceeded) {
@@ -207,11 +240,19 @@ export function registerAccessControl(scope: FastifyInstance, deps: AccessContro
       throw new AppError('RATE_LIMITED');
     }
 
+    request.gate = (action, resource, options) =>
+      enforceAccess(request, deps, action, resource, options?.denyAs);
+
+    if (access.requiresEmployee === true && actor.employeeLink === 'unavailable') {
+      throw new AppError('DEPENDENCY_UNAVAILABLE', { reason: 'hris_unavailable' });
+    }
+    if ('perRecord' in access) return;
+
     await enforceAccess(
       request,
       deps,
       access.action,
-      access.resource(request, linked.actor),
+      access.resource(request, actor),
       access.denyAs,
     );
   };

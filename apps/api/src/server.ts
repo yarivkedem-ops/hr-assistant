@@ -1,8 +1,11 @@
 import { PostgresAuditStore } from '@hr/audit';
-import { hrisRelationships } from '@hr/authorization';
+import { demoHrScopes, hrisRelationships, noHrScopes } from '@hr/authorization';
 import { ConfigError, loadConfig } from '@hr/config';
 import { checkDatabaseReadiness, createPool } from '@hr/database';
 import { createHRISProvider } from '@hr/hris';
+import { PostgresIdempotencyStore } from '@hr/idempotency';
+import { LeaveService, PostgresLeaveWorkflowStore } from '@hr/leave';
+import { LoggingNotificationSink, OutboxDispatcher, PostgresOutboxStore } from '@hr/notifications';
 import {
   createHrisIdentityMapper,
   createTokenVerifier,
@@ -44,7 +47,35 @@ async function main(): Promise<void> {
     identity: createHrisIdentityMapper(hris),
     audit: new PostgresAuditStore(pool),
     relationships: hrisRelationships(hris),
+    hrScopes:
+      config.leave.hrScopesDemo.length > 0 ? demoHrScopes(config.leave.hrScopesDemo) : noHrScopes,
+    leave: {
+      service: new LeaveService({
+        hris,
+        store: new PostgresLeaveWorkflowStore(pool),
+        now: () => new Date(),
+        timeZone: config.leave.businessTimeZone,
+        draftTtlMinutes: config.leave.draftTtlMinutes,
+      }),
+      idempotency: new PostgresIdempotencyStore(pool),
+    },
   });
+
+  // Notifications: transactional outbox → log sink until the Teams sink exists (M5).
+  const dispatcherLog = app.log.child({ component: 'outbox' });
+  const dispatcher = new OutboxDispatcher({
+    store: new PostgresOutboxStore(pool),
+    sink: new LoggingNotificationSink(dispatcherLog),
+    log: dispatcherLog,
+    pollMs: config.leave.outboxPollMs,
+  });
+
+  if (config.leave.hrScopesDemo.length > 0) {
+    app.log.warn(
+      { departments: config.leave.hrScopesDemo },
+      'HR_SCOPES_DEMO is set: HR-role holders get demo record scopes (dev/test only)',
+    );
+  }
 
   if (auth.jwksFile !== undefined) {
     app.log.warn(
@@ -64,8 +95,9 @@ async function main(): Promise<void> {
     app.log.info({ signal }, 'shutting down');
     const timer = setTimeout(() => process.exit(1), 10_000);
     timer.unref();
-    void app
-      .close()
+    void dispatcher
+      .stop()
+      .then(() => app.close())
       .then(() => pool.end())
       .then(() => process.exit(0))
       .catch((closeErr: unknown) => {
@@ -81,6 +113,7 @@ async function main(): Promise<void> {
   });
 
   await app.listen({ host: config.server.host, port: config.server.port });
+  dispatcher.start();
 }
 
 main().catch((err: unknown) => {

@@ -117,9 +117,14 @@ export interface HRISProvider {
     ctx: HrisCallContext,
   ): Promise<HrisResult<EmploymentStatusInfo>>;
 
+  /**
+   * Balances for the balance period containing `options.asOf` (YYYY-MM-DD), or the current
+   * period when omitted. An invalid date is `rejected`.
+   */
   getLeaveBalances(
     employeeId: EmployeeId,
     ctx: HrisCallContext,
+    options?: { readonly asOf?: string },
   ): Promise<HrisResult<readonly LeaveBalance[]>>;
   getLeavePolicies(ctx: HrisCallContext): Promise<HrisResult<readonly LeaveType[]>>;
   getLeaveCalendar(

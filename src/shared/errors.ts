@@ -4,6 +4,7 @@
  */
 export type ErrorCode =
   | 'VALIDATION_FAILED'
+  | 'RULE_VIOLATION'
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
@@ -21,6 +22,12 @@ export interface FieldIssue {
   readonly message: string;
 }
 
+/** A business rule a request broke (machine code, optional field path). Never free text. */
+export interface RuleViolation {
+  readonly code: string;
+  readonly path?: string;
+}
+
 export interface ProblemDetails {
   readonly type: string;
   readonly title: string;
@@ -29,10 +36,16 @@ export interface ProblemDetails {
   readonly detail?: string;
   readonly correlationId: string;
   readonly errors?: readonly FieldIssue[];
+  /** Machine-readable cause for clients (e.g. `draft_expired`, `idempotency_key_reused`). */
+  readonly reason?: string;
+  readonly violations?: readonly RuleViolation[];
+  /** Where to complete the action in the HRIS's own UI (ADR-012 case 2). */
+  readonly deepLink?: string;
 }
 
 const TITLES: Record<ErrorCode, [status: number, title: string]> = {
   VALIDATION_FAILED: [400, 'Request validation failed'],
+  RULE_VIOLATION: [422, 'The request breaks a business rule'],
   UNAUTHENTICATED: [401, 'Authentication required'],
   FORBIDDEN: [403, 'Access denied'],
   NOT_FOUND: [404, 'Resource not found'],
@@ -53,10 +66,20 @@ export class AppError extends Error {
   /** Safe, user-facing detail. Must not contain personal data or internals. */
   readonly publicDetail: string | undefined;
   readonly fieldIssues: readonly FieldIssue[] | undefined;
+  readonly reason: string | undefined;
+  readonly violations: readonly RuleViolation[] | undefined;
+  readonly deepLink: string | undefined;
 
   constructor(
     code: ErrorCode,
-    options: { detail?: string; errors?: readonly FieldIssue[]; cause?: unknown } = {},
+    options: {
+      detail?: string;
+      errors?: readonly FieldIssue[];
+      reason?: string;
+      violations?: readonly RuleViolation[];
+      deepLink?: string;
+      cause?: unknown;
+    } = {},
   ) {
     const [status, title] = TITLES[code];
     super(
@@ -69,6 +92,9 @@ export class AppError extends Error {
     this.title = title;
     this.publicDetail = options.detail;
     this.fieldIssues = options.errors;
+    this.reason = options.reason;
+    this.violations = options.violations;
+    this.deepLink = options.deepLink;
   }
 }
 
@@ -81,6 +107,9 @@ export function toProblem(error: AppError, correlationId: string): ProblemDetail
     ...(error.publicDetail === undefined ? {} : { detail: error.publicDetail }),
     correlationId,
     ...(error.fieldIssues === undefined ? {} : { errors: error.fieldIssues }),
+    ...(error.reason === undefined ? {} : { reason: error.reason }),
+    ...(error.violations === undefined ? {} : { violations: error.violations }),
+    ...(error.deepLink === undefined ? {} : { deepLink: error.deepLink }),
   };
 }
 

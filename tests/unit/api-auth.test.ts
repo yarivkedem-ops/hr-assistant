@@ -1,7 +1,7 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { RelationshipResolver } from '@hr/authorization';
+import { noHrScopes, type RelationshipResolver } from '@hr/authorization';
 import { createTokenVerifier } from '@hr/identity';
 import { SYNTHETIC_OIDS } from '@hr/identity/testing';
 import { buildApp } from '../../apps/api/src/app';
@@ -459,7 +459,11 @@ describe('default deny for route declarations', () => {
     const registered = bare.register(
       (v1, _o, done) => {
         try {
-          registerAccessControl(v1, { ...fx, userRateLimit: { max: 10, windowMs: 60_000 } });
+          registerAccessControl(v1, {
+            ...fx,
+            hrScopes: noHrScopes,
+            userRateLimit: { max: 10, windowMs: 60_000 },
+          });
           v1.get('/forgotten', () => ({ leaked: true }));
           done();
         } catch (err) {

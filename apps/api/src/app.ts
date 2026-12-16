@@ -1,10 +1,12 @@
 import Fastify, { LogController, type FastifyInstance } from 'fastify';
 import type { DestinationStream } from 'pino';
 import type { AuditReader, AuditSink } from '@hr/audit';
-import type { RelationshipResolver } from '@hr/authorization';
+import { noHrScopes, type HrScopeResolver, type RelationshipResolver } from '@hr/authorization';
 import type { AppConfig } from '@hr/config';
 import type { ReadinessResult } from '@hr/database';
+import type { IdempotencyStore } from '@hr/idempotency';
 import type { IdentityMapper, TokenVerifier } from '@hr/identity';
+import type { LeaveService } from '@hr/leave';
 import { CORRELATION_HEADER, createLoggerOptions, resolveCorrelationId } from '@hr/observability';
 import { registerAccessControl } from './plugins/access-control';
 import { registerCorrelation } from './plugins/correlation';
@@ -12,6 +14,7 @@ import { registerErrorHandling } from './plugins/errors';
 import { registerSecurity } from './plugins/security';
 import { registerAuditRoutes } from './routes/audit';
 import { registerHealthRoutes } from './routes/health';
+import { registerLeaveRoutes } from './routes/leave';
 import { registerMeRoutes } from './routes/me';
 import { registerSystemRoutes } from './routes/system';
 
@@ -26,6 +29,10 @@ export interface AppDependencies {
   readonly audit: AuditSink & AuditReader;
   /** Reporting-line source for the derived Manager relation (HRIS-backed from M3). */
   readonly relationships: RelationshipResolver;
+  /** HR record scopes. Default: none (decision M2-4). */
+  readonly hrScopes?: HrScopeResolver;
+  /** Leave workflow (M4) and Idempotency-Key store (ADR-009). */
+  readonly leave: { readonly service: LeaveService; readonly idempotency: IdempotencyStore };
   /** Test hook: capture log output. Defaults to stdout. */
   readonly logStream?: DestinationStream;
 }
@@ -62,11 +69,13 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
           identity: deps.identity,
           audit: deps.audit,
           relationships: deps.relationships,
+          hrScopes: deps.hrScopes ?? noHrScopes,
           userRateLimit: { max: config.rateLimit.userMax, windowMs: config.rateLimit.windowMs },
         });
         registerSystemRoutes(v1, config);
         registerMeRoutes(v1, config, deps.relationships);
         registerAuditRoutes(v1, deps.audit);
+        registerLeaveRoutes(v1, deps.leave.service, deps.leave.idempotency);
         done();
       } catch (err) {
         // e.g. a route without an access policy: fail startup instead of hanging.

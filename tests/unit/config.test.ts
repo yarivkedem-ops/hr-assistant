@@ -204,3 +204,34 @@ describe('identity configuration (ADR-007)', () => {
     expect(problems.some((p) => p.startsWith('AUTH_JWKS_FILE:'))).toBe(true);
   });
 });
+
+describe('leave workflow configuration (M4)', () => {
+  it('has safe defaults', () => {
+    expect(loadConfig(baseEnv()).leave).toEqual({
+      businessTimeZone: 'Asia/Jerusalem',
+      draftTtlMinutes: 30,
+      outboxPollMs: 5_000,
+      hrScopesDemo: [],
+    });
+  });
+
+  it.each([
+    ['BUSINESS_TIME_ZONE', 'Mars/Olympus'],
+    ['LEAVE_DRAFT_TTL_MINUTES', '0'],
+    ['OUTBOX_POLL_MS', '10'],
+    ['HR_SCOPES_DEMO', 'Dept Ops'],
+  ])('rejects %s=%s', (name, value) => {
+    expect(problemsOf(baseEnv({ [name]: value })).some((p) => p.startsWith(`${name}:`))).toBe(true);
+  });
+
+  it('accepts demo HR scopes only in dev and test', () => {
+    expect(loadConfig(baseEnv({ HR_SCOPES_DEMO: 'dept-ops,dept-fin' })).leave.hrScopesDemo).toEqual(
+      ['dept-ops', 'dept-fin'],
+    );
+    expect(
+      problemsOf(baseEnv({ APP_ENV: 'prod', HR_SCOPES_DEMO: 'dept-ops' })).some((p) =>
+        p.startsWith('HR_SCOPES_DEMO:'),
+      ),
+    ).toBe(true);
+  });
+});

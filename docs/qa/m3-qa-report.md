@@ -44,4 +44,4 @@ Environment: Node 22.23, PostgreSQL 16 (local server). All HR data is synthetic:
 
 ## 4. Decisions needed
 
-M3-1 to M3-5 in [decisions-and-blockers.md §D](../m0/decisions-and-blockers.md#d-m3-decisions-awaiting-approval). None blocks M4.
+M3-1 to M3-5 in [decisions-and-blockers.md §D](../m0/decisions-and-blockers.md#d-m3-decisions--resolved-2026-12-16). None blocks M4.
