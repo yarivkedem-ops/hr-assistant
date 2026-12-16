@@ -1,23 +1,23 @@
-# Threat Model — Revised (M4)
+# Threat Model — Revised (M5)
 
-Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-boundaries). Revised in M2 (identity, authorization, audit), M3 (HRIS seam) and M4 (leave workflow). Next revisions: M6 and M8.
+Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-boundaries). Revised in M2 (identity, authorization, audit), M3 (HRIS seam), M4 (leave workflow) and M5 (Teams surface, orchestrator). Next revisions: M6 and M8.
 
-| #   | Threat                                                             | STRIDE | Boundary | Mitigation (ADR)                                               | Verified in                                                                    |
-| --- | ------------------------------------------------------------------ | ------ | -------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| T1  | Token from another tenant or a guest accepted                      | S      | TB1      | tid/iss allow-list, guest claim check (007)                    | M2 ✔ verified (synthetic tenant; real tenant pending B1)                       |
-| T2  | Forged or expired token                                            | S      | TB1      | JWKS signature, exp/nbf, aud (007)                             | M2 ✔ verified                                                                  |
-| T3  | Employee reads a peer's request by ID (IDOR)                       | I      | API      | per-record authorize() (008)                                   | M4 ✔ per-record gate on every leave endpoint; IDOR tests                       |
-| T4  | Manager approves a non-report or their own request                 | E      | API      | relation check from HRIS, self-approval block (008, 012)       | M4 ✔ HTTP tests: non-report 404, skip-level 404, self 403                      |
-| T5  | Prompt injection via a document or user message triggers an action | E/T    | TB2, TB4 | tool allow-list, confirmation, channel separation (005, 011)   | M5/M6                                                                          |
-| T6  | PII sent to an AI vendor                                           | I      | TB2      | redaction, mock-only config (005, 010)                         | M5                                                                             |
-| T7  | Duplicate submissions on retry                                     | T      | API→HRIS | idempotency keys (009)                                         | M4 ✔ Idempotency-Key + derived HRIS keys; replay/conflict/concurrency tests    |
-| T8  | Audit tampering                                                    | R/T    | TB5      | append-only grants (009)                                       | M2 ✔ verified (grants + triggers; external store M8)                           |
-| T9  | Secrets leaked in repo or logs                                     | I      | —        | gitleaks, log redaction (010)                                  | M1 ✔ verified                                                                  |
-| T10 | Sensitive data shown in group or channel context                   | I      | Teams    | personal scope only (004)                                      | M5                                                                             |
-| T11 | ITAdmin reads HR content                                           | E      | API      | no implicit role grant (008)                                   | M2 ✔ verified                                                                  |
-| T12 | Mock data mistaken for real data                                   | —      | UI       | is_mock, banner, header (006); DB marker + readiness gate (M1) | M3 ✔ `isMock` on every HRIS record, "(demo)" names, sample flags; banner in M5 |
-| T13 | Request flooding or abuse                                          | D      | TB1      | rate limiting (FND-03)                                         | M2 ✔ verified (per IP before auth, per user after)                             |
-| T14 | Hallucinated policy answer                                         | —      | TB2      | mandatory citation or refusal (011)                            | M6                                                                             |
+| #   | Threat                                                             | STRIDE | Boundary | Mitigation (ADR)                                               | Verified in                                                                              |
+| --- | ------------------------------------------------------------------ | ------ | -------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| T1  | Token from another tenant or a guest accepted                      | S      | TB1      | tid/iss allow-list, guest claim check (007)                    | M2 ✔ verified (synthetic tenant; real tenant pending B1)                                 |
+| T2  | Forged or expired token                                            | S      | TB1      | JWKS signature, exp/nbf, aud (007)                             | M2 ✔ verified                                                                            |
+| T3  | Employee reads a peer's request by ID (IDOR)                       | I      | API      | per-record authorize() (008)                                   | M4 ✔ per-record gate on every leave endpoint; IDOR tests                                 |
+| T4  | Manager approves a non-report or their own request                 | E      | API      | relation check from HRIS, self-approval block (008, 012)       | M4 ✔ HTTP tests: non-report 404, skip-level 404, self 403                                |
+| T5  | Prompt injection via a document or user message triggers an action | E/T    | TB2, TB4 | tool allow-list, confirmation, channel separation (005, 011)   | M5 ✔ for user messages (allow-list, no write tools, injection fixtures); documents in M6 |
+| T6  | PII sent to an AI vendor                                           | I      | TB2      | redaction, mock-only config (005, 010)                         | M5 ✔ redaction before every provider call; mock-only config                              |
+| T7  | Duplicate submissions on retry                                     | T      | API→HRIS | idempotency keys (009)                                         | M4 ✔ Idempotency-Key + derived HRIS keys; replay/conflict/concurrency tests              |
+| T8  | Audit tampering                                                    | R/T    | TB5      | append-only grants (009)                                       | M2 ✔ verified (grants + triggers; external store M8)                                     |
+| T9  | Secrets leaked in repo or logs                                     | I      | —        | gitleaks, log redaction (010)                                  | M1 ✔ verified                                                                            |
+| T10 | Sensitive data shown in group or channel context                   | I      | Teams    | personal scope only (004)                                      | M5 ✔ personal scope only (manifest + bot refuses group/channel)                          |
+| T11 | ITAdmin reads HR content                                           | E      | API      | no implicit role grant (008)                                   | M2 ✔ verified                                                                            |
+| T12 | Mock data mistaken for real data                                   | —      | UI       | is_mock, banner, header (006); DB marker + readiness gate (M1) | M5 ✔ banner on every card, DEMO in app name, `isMock`, "(demo)" names                    |
+| T13 | Request flooding or abuse                                          | D      | TB1      | rate limiting (FND-03)                                         | M2 ✔ verified (per IP before auth, per user after)                                       |
+| T14 | Hallucinated policy answer                                         | —      | TB2      | mandatory citation or refusal (011)                            | M6                                                                                       |
 
 ## M2 additions
 
@@ -50,3 +50,13 @@ Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-bo
 | T29 | Notifications leak HR content                                                   | I      | outbox   | Outbox rows hold IDs and event type only; sinks render content later under authorization (M5)              | M4 ✔        |
 | T30 | Lost or duplicated notifications                                                | R      | outbox   | Same-transaction outbox; at-least-once with stable event IDs; SKIP LOCKED; retry with backoff              | M4 ✔        |
 | T31 | Over-balance or retroactive request approved by the system or the manager alone | E      | API      | Routed to HR review before the HRIS; HR can only release it to the manager                                 | M4 ✔        |
+
+## M5 additions
+
+| #   | Threat                                                                     | STRIDE | Boundary  | Mitigation                                                                                                        | Verified in               |
+| --- | -------------------------------------------------------------------------- | ------ | --------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| T32 | Forged Adaptive Card action data (another user's request ID, extra fields) | T/E    | Teams→bot | Per-verb schema validation; every click re-authenticated and re-authorized through the same gate; 404/403 audited | M5 ✔                      |
+| T33 | Bot trusts Teams-provided user ID without validation                       | S      | Teams→bot | Bot requires the user's SSO token for this API and validates it with the API verifier (M5-2)                      | M5 ✔ (adapter pending B4) |
+| T34 | Duplicate click / retried invoke acts twice                                | T      | Teams→bot | Per-card actionId as Idempotency-Key; confirm idempotent by draft state; derived HRIS keys                        | M5 ✔                      |
+| T35 | Malicious deep link rendered in a card                                     | T      | bot→user  | Only https deep links from the HRIS capability matrix are rendered                                                | M5 ✔                      |
+| T36 | Prompt change silently alters model behavior                               | T      | TB2       | Versioned prompt files pinned by SHA-256; test fails on change without new version                                | M5 ✔                      |

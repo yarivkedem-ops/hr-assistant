@@ -52,4 +52,4 @@ IDOR (read, cancel or decide a peer's request → 404, audited, HRIS unchanged);
 
 ## 6. Decisions needed
 
-M4-1 to M4-9 in [decisions-and-blockers.md §E](../m0/decisions-and-blockers.md#e-m4-decisions-awaiting-approval). None blocks M5.
+M4-1 to M4-9 in [decisions-and-blockers.md §E](../m0/decisions-and-blockers.md#e-m4-decisions--resolved-2026-12-16). None blocks M5.

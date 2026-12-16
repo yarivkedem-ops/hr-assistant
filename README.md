@@ -12,8 +12,9 @@ An internal operational HR assistant for Microsoft Teams. It handles leave reque
 | M1 Project foundation          | Approved (go-ahead for M2)           |
 | M2 Entra identity & RBAC       | Approved (decisions M2-1…9 accepted) |
 | M3 Mock HRIS & canonical model | Approved (decisions M3-1…5 accepted) |
-| M4 Leave MVP (API)             | **Delivered, awaiting approval**     |
-| M5 Teams UX … M8               | Not started                          |
+| M4 Leave MVP (API)             | Approved (decisions M4-1…9 accepted) |
+| M5 Teams UX                    | **Delivered, awaiting approval**     |
+| M6 Knowledge … M8              | Not started                          |
 
 ## Quick start
 
@@ -31,10 +32,11 @@ docker compose --env-file .env -f infra/dev/docker-compose.yml up -d --wait
 npm ci && npm run db:migrate && npm run dev
 ```
 
-## Repository layout (M4)
+## Repository layout (M5)
 
 ```
-apps/api/src/            Fastify composition root, plugins (correlation, security, errors), routes
+apps/api/src/            Fastify composition root, plugins (correlation, security, errors, access, idempotency), routes
+apps/teams-app/          Teams bot core (SDK-agnostic), Adaptive Cards, he/en strings, manifest, emulator
 src/config/              Validated config, Secret wrapper, SecretProvider (env / *_FILE)
 src/observability/       Structured logger with redaction, correlation context (AsyncLocalStorage)
 src/shared/              Problem-details errors, validation, pagination
@@ -46,7 +48,9 @@ src/authorization/       Permission matrix, authorize() (default deny), HRIS-der
 src/audit/               Append-only audit model, metadata redaction, PostgreSQL store
 src/leave/               Leave rules engine, leave service (draft → confirm → HRIS / HR review), workflow store
 src/idempotency/         Idempotency-Key store (reference to the result, never the body)
-src/notifications/       Transactional outbox, dispatcher, sinks (log; Teams in M5)
+src/notifications/       Transactional outbox, dispatcher, sinks (log, recording; Teams sink in apps/teams-app)
+src/access/              Shared authentication + per-record gate (API and bot use the same path)
+src/agent-orchestrator/  Intent routing over the AI provider, tool allow-list, versioned prompts
 database/migrations/     Version-controlled SQL migrations (up + down)
 infra/dev/               Local PostgreSQL (Docker Compose) + role provisioning
 scripts/                 Build, migration and local dev-token CLIs
@@ -56,7 +60,11 @@ docs/                    ADRs, architecture, runbooks, QA reports, traceability
 .github/workflows/ci.yml CI: format, lint, typecheck, build, tests, migrations, audit, gitleaks
 ```
 
-Folders for later milestones (`apps/teams-app`, `src/workflows`, …) are created when they are implemented.
+Folders for later milestones (`src/knowledge`, `src/onboarding`, …) are created when they are implemented.
+
+## Try the Teams experience locally
+
+No Teams tenant is needed: `npm run teams:emulate` plays a personal chat with the bot core (synthetic people, Mock HRIS, Mock AI). Type `menu`, or something like `I want vacation from 2027-01-17 to 2027-01-19`; `/as eitan` switches to the manager, and `/lang he` switches to Hebrew.
 
 ## API (M4)
 
@@ -76,7 +84,7 @@ Every write requires an `Idempotency-Key` header. All `/api/v1` routes except `s
 - [Architecture overview](docs/architecture/overview.md) · [Threat model](docs/architecture/threat-model.md) · [ADRs](docs/adr/README.md)
 - [Implementation plan](docs/m0/implementation-plan.md) · [Decisions & blockers](docs/m0/decisions-and-blockers.md)
 - [Permission matrix](docs/architecture/permission-matrix.md) · [HRIS canonical model & mock dataset](docs/architecture/hris-canonical-model.md)
-- [Traceability matrix](docs/qa/traceability.md) · [M4 QA report](docs/qa/m4-qa-report.md) · [M3 QA report](docs/qa/m3-qa-report.md) · [M2 QA report](docs/qa/m2-qa-report.md) · [M1 QA report](docs/qa/m1-qa-report.md) · [M0 QA report](docs/qa/m0-qa-report.md)
+- [Traceability matrix](docs/qa/traceability.md) · [M5 QA report](docs/qa/m5-qa-report.md) · [M4 QA report](docs/qa/m4-qa-report.md) · [M3 QA report](docs/qa/m3-qa-report.md) · [M2 QA report](docs/qa/m2-qa-report.md) · [M1 QA report](docs/qa/m1-qa-report.md) · [M0 QA report](docs/qa/m0-qa-report.md)
 
 ## Non-negotiables
 

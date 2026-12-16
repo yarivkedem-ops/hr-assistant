@@ -1,13 +1,12 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest, RouteOptions } from 'fastify';
-import type { AuditEvent, AuditSink } from '@hr/audit';
 import {
-  authorize,
-  POLICY,
-  type Action,
-  type HrScopeResolver,
-  type RelationshipResolver,
-  type Resource,
-} from '@hr/authorization';
+  authenticateToken,
+  createRecordGate,
+  type AccessChannel,
+  type RecordGate,
+} from '@hr/access';
+import type { AuditSink } from '@hr/audit';
+import type { Action, HrScopeResolver, RelationshipResolver, Resource } from '@hr/authorization';
 import {
   parseBearer,
   type AuthenticatedActor,
@@ -53,11 +52,7 @@ declare module 'fastify' {
   }
 }
 
-export type RecordGate = (
-  action: Action,
-  resource: Resource,
-  options?: { denyAs?: 403 | 404 },
-) => Promise<void>;
+export type { RecordGate } from '@hr/access';
 
 /** The request's record gate. Throws if called on a public route. */
 export function gateOf(request: FastifyRequest): RecordGate {
@@ -89,22 +84,9 @@ export function actorOf(request: FastifyRequest): AuthenticatedActor {
 
 const routeTemplate = (request: FastifyRequest): string => request.routeOptions.url ?? 'unknown';
 
-/**
- * Writes an audit event. Denials are still denied if the audit write fails (logged as an
- * error); successful audited actions fail closed with 503 (see {@link enforceAccess}).
- */
-async function writeAudit(
-  request: FastifyRequest,
-  audit: AuditSink,
-  event: Omit<AuditEvent, 'correlationId'>,
-): Promise<boolean> {
-  try {
-    await audit.record({ ...event, correlationId: request.id });
-    return true;
-  } catch (err) {
-    request.log.error({ err, auditAction: event.action }, 'audit write failed');
-    return false;
-  }
+/** This request as an access channel (correlation ID, route template, request logger). */
+function channelOf(request: FastifyRequest): AccessChannel {
+  return { correlationId: request.id, channel: routeTemplate(request), log: request.log };
 }
 
 /**
@@ -118,32 +100,7 @@ export async function enforceAccess(
   resource: Resource,
   denyAs: 403 | 404 = 403,
 ): Promise<void> {
-  const actor = actorOf(request);
-  const decision = await authorize(actor, action, resource, { relationships: deps.relationships });
-  const base = {
-    actorId: actor.oid,
-    actorType: 'user' as const,
-    action,
-    entityType: resource.type,
-    entityId: resource.id ?? null,
-  };
-  if (!decision.allowed) {
-    await writeAudit(request, deps.audit, {
-      ...base,
-      result: 'denied',
-      metadata: { reason: decision.reason, route: routeTemplate(request) },
-    });
-    request.log.info({ action, reason: decision.reason }, 'access denied');
-    throw new AppError(denyAs === 404 ? 'NOT_FOUND' : 'FORBIDDEN');
-  }
-  if (POLICY[action].auditAllowed) {
-    const ok = await writeAudit(request, deps.audit, {
-      ...base,
-      result: 'allowed',
-      metadata: { relation: decision.via.relation, route: routeTemplate(request) },
-    });
-    if (!ok) throw new AppError('DEPENDENCY_UNAVAILABLE');
-  }
+  await createRecordGate(actorOf(request), deps, channelOf(request))(action, resource, { denyAs });
 }
 
 function unauthenticated(reply: FastifyReply, error?: 'invalid_token'): AppError {
@@ -183,25 +140,15 @@ export function registerAccessControl(scope: FastifyInstance, deps: AccessContro
       // Not audited (no credential presented); the per-IP limiter bounds this path.
       throw unauthenticated(reply);
     }
-    const verification =
-      parsed.kind === 'token'
-        ? await deps.verifier.verify(parsed.token)
-        : ({ ok: false, reason: 'malformed', status: 401, subjectOid: null } as const);
-
-    if (!verification.ok) {
-      await writeAudit(request, deps.audit, {
-        actorId: verification.subjectOid,
-        actorType: verification.subjectOid === null ? 'anonymous' : 'user',
-        action: 'auth.token.validate',
-        entityType: 'api_route',
-        entityId: null,
-        result: 'rejected',
-        metadata: { reason: verification.reason, route: routeTemplate(request) },
-      });
-      request.log.info({ reason: verification.reason }, 'token rejected');
-      if (verification.status === 503) throw new AppError('DEPENDENCY_UNAVAILABLE');
-      if (verification.status === 403) {
-        if (verification.reason === 'missing_scope') {
+    const outcome = await authenticateToken(
+      parsed.kind === 'token' ? parsed.token : null,
+      deps,
+      channelOf(request),
+    );
+    if (!outcome.ok) {
+      if (outcome.status === 503) throw new AppError('DEPENDENCY_UNAVAILABLE');
+      if (outcome.status === 403) {
+        if (outcome.reason === 'missing_scope') {
           void reply.header(
             'www-authenticate',
             `Bearer realm="${REALM}", error="insufficient_scope"`,
@@ -211,27 +158,7 @@ export function registerAccessControl(scope: FastifyInstance, deps: AccessContro
       }
       throw unauthenticated(reply, 'invalid_token');
     }
-
-    const linked = await deps.identity.link(verification.actor);
-    if (linked.kind === 'terminated') {
-      // The HRIS says this person has left (decision M3-1): refuse, even with a valid token.
-      await writeAudit(request, deps.audit, {
-        actorId: verification.actor.oid,
-        actorType: 'user',
-        action: 'auth.identity.link',
-        entityType: 'api_route',
-        entityId: null,
-        result: 'rejected',
-        metadata: { reason: 'employee_terminated', route: routeTemplate(request) },
-      });
-      request.log.info({ reason: 'employee_terminated' }, 'identity refused');
-      throw new AppError('FORBIDDEN');
-    }
-    const hrScopes = linked.actor.roles.includes('HR')
-      ? await deps.hrScopes.scopesFor(linked.actor)
-      : [];
-    const actor: AuthenticatedActor =
-      hrScopes.length === 0 ? linked.actor : Object.freeze({ ...linked.actor, hrScopes });
+    const { actor } = outcome;
     request.actor = actor;
 
     const limit = await userLimiter(request);

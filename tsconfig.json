@@ -34,7 +34,10 @@
       "@hr/audit": ["./src/audit/index.ts"],
       "@hr/leave": ["./src/leave/index.ts"],
       "@hr/idempotency": ["./src/idempotency/index.ts"],
-      "@hr/notifications": ["./src/notifications/index.ts"]
+      "@hr/notifications": ["./src/notifications/index.ts"],
+      "@hr/access": ["./src/access/index.ts"],
+      "@hr/orchestrator": ["./src/agent-orchestrator/index.ts"],
+      "@hr/teams-app": ["./apps/teams-app/src/index.ts"]
     }
   },
   "include": ["apps/**/*.ts", "src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "*.config.ts"],

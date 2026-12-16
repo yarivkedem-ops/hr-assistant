@@ -19,6 +19,9 @@ const aliasMap: Record<string, string> = {
   '@hr/leave': './src/leave/index.ts',
   '@hr/idempotency': './src/idempotency/index.ts',
   '@hr/notifications': './src/notifications/index.ts',
+  '@hr/access': './src/access/index.ts',
+  '@hr/orchestrator': './src/agent-orchestrator/index.ts',
+  '@hr/teams-app': './apps/teams-app/src/index.ts',
 };
 // Exact-match aliases: a plain string key would also prefix-match '@hr/database/migrate'.
 const alias = Object.entries(aliasMap).map(([key, path]) => ({

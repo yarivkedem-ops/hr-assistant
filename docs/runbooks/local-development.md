@@ -91,6 +91,18 @@ curl -s http://127.0.0.1:3000/api/v1/manager/approvals -H "Authorization: Bearer
 
 Then approve it with `POST /api/v1/approvals/<leaveRequestId>/decision` and the body `{"decision":"approve"}`. Notifications appear in the API log as `notification (log sink)`. To try the HR exception queue, set `HR_SCOPES_DEMO=dept-ops` in `.env`, file a request longer than the balance, and mint the HR token with `--oid 22222222-2222-4222-8222-222222222222 --role HR`.
 
+## 6. Try the Teams experience (M5)
+
+No Teams tenant is needed. The emulator plays a personal chat with the bot core in the terminal (synthetic people, Mock HRIS, Mock AI, in-memory stores):
+
+```bash
+npm run teams:emulate
+```
+
+Type `menu`, or a sentence such as `I want vacation from 2027-01-17 to 2027-01-19`. `/click <n> field=value …` clicks button _n_ of the last card with input values. Other commands: `/as eitan` (manager), `/as maya` (HR, demo scope dept-ops), `/lang he`, `/group` (shows the group-chat refusal), `/notify` (delivers pending notifications), `/quit`.
+
+To render the Teams app manifest for sideloading (only once real IDs exist, blocker B4), set `TEAMS_APP_ID`, `BOT_ID`, `AAD_APP_CLIENT_ID`, `API_DOMAIN` and the `DEVELOPER_*` values, then run `npm run teams:manifest`. It writes `dist/teams-app/`.
+
 The Mock HRIS lives in memory and resets when the API restarts. Drafts and outbox rows in PostgreSQL remain.
 
 ## Commands
@@ -106,6 +118,8 @@ The Mock HRIS lives in memory and resets when the API restarts. Drafts and outbo
 | `npm run db:status`        | Applied / pending migrations                                                |
 | `npm run build`            | Bundle the API to `dist/`                                                   |
 | `npm run dev:token`        | Local synthetic tokens (`init`, `mint`)                                     |
+| `npm run teams:emulate`    | Teams chat emulator in the terminal (synthetic data)                        |
+| `npm run teams:manifest`   | Render the Teams manifest to `dist/teams-app/` from real IDs                |
 
 ## Adding a migration
 

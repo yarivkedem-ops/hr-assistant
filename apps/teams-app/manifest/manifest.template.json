@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.31/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.31",
+  "version": "0.5.0",
+  "id": "${{TEAMS_APP_ID}}",
+  "developer": {
+    "name": "${{DEVELOPER_NAME}}",
+    "websiteUrl": "${{DEVELOPER_WEBSITE_URL}}",
+    "privacyUrl": "${{DEVELOPER_PRIVACY_URL}}",
+    "termsOfUseUrl": "${{DEVELOPER_TERMS_URL}}"
+  },
+  "name": {
+    "short": "HR Assistant (DEMO)",
+    "full": "HR Assistant — DEMO DATA, not connected to the company HR system"
+  },
+  "description": {
+    "short": "Leave requests, approvals and My HR. DEMO DATA ONLY.",
+    "full": "Internal HR operations assistant for leave requests, manager approvals and My HR. This build uses synthetic demo data only and is not connected to the company HR system. It is an automated assistant: HR decisions are made by people."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#5B5FC7",
+  "localizationInfo": {
+    "defaultLanguageTag": "en-us",
+    "additionalLanguages": [{ "languageTag": "he-il", "file": "he-il.json" }]
+  },
+  "bots": [
+    {
+      "botId": "${{BOT_ID}}",
+      "scopes": ["personal"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["personal"],
+          "commands": [
+            { "title": "menu", "description": "Show what I can do" },
+            { "title": "leave", "description": "Request leave" },
+            { "title": "balance", "description": "Show my leave balances" }
+          ]
+        }
+      ]
+    }
+  ],
+  "validDomains": ["${{API_DOMAIN}}"],
+  "webApplicationInfo": {
+    "id": "${{AAD_APP_CLIENT_ID}}",
+    "resource": "api://${{API_DOMAIN}}/${{AAD_APP_CLIENT_ID}}"
+  }
+}

@@ -11,6 +11,8 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import tsx --watch apps/api/src/server.ts",
     "dev:token": "node --env-file-if-exists=.env --import tsx scripts/dev-token.ts",
+    "teams:emulate": "node --env-file-if-exists=.env --import tsx scripts/teams-emulator.ts",
+    "teams:manifest": "node --import tsx scripts/teams-manifest.ts",
     "start": "node --env-file-if-exists=.env dist/api/server.js",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
