@@ -22,7 +22,7 @@ Environment: Node 22.23, PostgreSQL 16 (local server), jose 6.3.1. All identitie
 
 **Smoke test on the built server:** no token → 401 with `WWW-Authenticate: Bearer realm="hr-assistant"`. Employee token → 200 `/me` with identity and capabilities only. Guest token → 403. ITAdmin on `/audit/events` → 403. Auditor on `/audit/events` → 200, showing the guest rejection, the ITAdmin denial and the read itself. `/healthz`, `/readyz` and `/system/info` → 200. The startup log warns that a local key set is in use. No token appeared in the server log, and SIGTERM shut the server down cleanly.
 
-**GitHub Actions:** to be recorded after the push (see the commit that follows this report).
+**GitHub Actions:** run [49787900535](https://github.com/yarivkedem-ops/hr-assistant/actions/runs/49787900535) on commit `8f0f899` **passed**. The job "Build, lint, test" took 47s, with all 18 steps green, including the migration round-trip and the PostgreSQL integration tests. The job "Secret scan (gitleaks)" took 36s, with all 9 steps green.
 
 ## 2. Negative tests required by the plan
 
