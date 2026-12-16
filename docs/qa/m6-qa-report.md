@@ -17,7 +17,7 @@ Environment: Node 22.23, PostgreSQL 16 (local server), Mock AI, **SAMPLE knowled
 | Server smoke test                               | Built server, `dev:token`                                              | `GET /knowledge/items` returns KB-001, KB-002, KB-003, KB-009. `POST /knowledge/answers` ("can I work from home?") returns an answer citing KB-003@v3#p2. The question's marker word appeared nowhere in the server log |
 | Emulator smoke test                             | `npm run teams:emulate`                                                | EN: cited answer card with the SAMPLE notice. "parental leave policy": refusal and "contact HR directly"; the draft's 52 weeks is not shown. HE: Hebrew cited answer with Hebrew dates, right-to-left                   |
 
-**GitHub Actions:** to be recorded after the push.
+**GitHub Actions:** run [49816673076](https://github.com/yarivkedem-ops/hr-assistant/actions/runs/49816673076) on commit `3743188` **passed**, with both jobs green: "Build, lint, test" and "Secret scan (gitleaks)".
 
 ## 2. Plan items
 
