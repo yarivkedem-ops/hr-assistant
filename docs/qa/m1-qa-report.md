@@ -22,7 +22,9 @@ Environment: Node 22.23, PostgreSQL 16 (local server, plus a `postgres:16-alpine
 | Unsafe startup refused                                        | `APP_ENV=prod`, `AI_PROVIDER=openai`, `HRIS_PROVIDER=workday`, missing `DATABASE_URL` | All exit 1 with a clear message that echoes no value                                                                    |
 | Module-boundary lint rules                                    | Probe files importing `@hr/database` from `src/ai-providers`, and a mock from `apps/` | Both rejected by ESLint (probe files deleted)                                                                           |
 
-The first GitHub Actions run result is recorded in the M1 delivery summary, because it runs after this report is committed.
+**GitHub Actions:** run [49784413276](https://github.com/yarivkedem-ops/hr-assistant/actions/runs/49784413276) on commit `e4e204a` **passed**. Job "Build, lint, test" took 44s, with all 12 steps green, including the PostgreSQL service, the migration round-trip and the integration tests. Job "Secret scan (gitleaks)" took 33s, with history and tree scans green.
+
+**Dependabot:** enabling `dependabot.yml` immediately opened PRs #1–#4. #1–#3 move `actions/checkout`, `setup-node` and `setup-go` to v7. #4 moves `@types/node` to v26. #4 conflicts with the Node 22 runtime, so `@types/node` major bumps are now ignored. All four PRs are left open for the product owner, and none were merged.
 
 ## 2. What the tests cover
 
