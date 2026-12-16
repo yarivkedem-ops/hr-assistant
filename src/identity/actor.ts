@@ -11,6 +11,15 @@ export type Role = (typeof roles)[number];
 export const assignableRoles = ['HR', 'HRAdmin', 'ITAdmin', 'Auditor'] as const;
 export type AssignableRole = (typeof assignableRoles)[number];
 
+/**
+ * - `not_checked`: token validated, mapper not run (only in tests and tools).
+ * - `linked`: the HRIS knows this person (active, on leave or pre-hire).
+ * - `not_found`: no HRIS record for this oid (e.g. a contractor or service owner).
+ * - `unavailable`: the HRIS could not answer; record access is denied, not guessed.
+ * Terminated people never reach an actor: they are refused at authentication.
+ */
+export type EmployeeLink = 'not_checked' | 'linked' | 'not_found' | 'unavailable';
+
 /** A validated, internal (non-guest) tenant member. Built fresh for every request. */
 export interface AuthenticatedActor {
   readonly kind: 'user';
@@ -21,10 +30,12 @@ export interface AuthenticatedActor {
   readonly roles: readonly Role[];
   readonly scopes: readonly string[];
   /**
-   * HRIS employee ID from the Identity Mapper (oid → employee). Null until the mapper is
-   * wired to the HRIS in M3; record-level `self` checks on employee data then deny.
+   * HRIS employee ID from the Identity Mapper (oid → employee). Null when the person is not
+   * linked; record-level checks on employee data then deny.
    */
   readonly employeeId: EmployeeId | null;
+  /** Outcome of the oid → employee lookup (see identity-mapper.ts). */
+  readonly employeeLink: EmployeeLink;
   /**
    * Record scopes granted to HR staff (e.g. departments). Empty until a scope source is
    * approved, so HR has no record access by default.

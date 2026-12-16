@@ -5,6 +5,7 @@ export {
   rolesFromClaim,
   type AssignableRole,
   type AuthenticatedActor,
+  type EmployeeLink,
   type Role,
 } from './actor';
 export { MAX_TOKEN_LENGTH, parseBearer, type BearerParseResult } from './bearer';
@@ -21,3 +22,9 @@ export {
   type TokenVerifier,
   type TokenVerifierOptions,
 } from './token-verifier';
+export {
+  createHrisIdentityMapper,
+  noIdentityLink,
+  type IdentityMapper,
+  type LinkOutcome,
+} from './identity-mapper';

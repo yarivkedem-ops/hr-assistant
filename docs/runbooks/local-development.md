@@ -55,7 +55,13 @@ Keep `AUTH_JWKS_FILE=.local/dev-jwks.json` in `.env` (it is refused unless `APP_
 TOKEN=$(npm run -s dev:token -- mint) && curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:3000/api/v1/me
 ```
 
-Options for `mint`: `--role HR|HRAdmin|ITAdmin|Auditor` (repeatable), `--oid <guid>`, `--guest`. For example, an Auditor reading the audit log:
+Options for `mint`: `--role HR|HRAdmin|ITAdmin|Auditor` (repeatable), `--oid <guid>`, `--guest`. The default oid is the Mock HRIS employee E-1011. Other fictional people in the [mock dataset](../architecture/hris-canonical-model.md#3-mock-dataset):
+
+| Who                                  | `--oid`                                                  |
+| ------------------------------------ | -------------------------------------------------------- |
+| E-1002, head of Operations (Manager) | `77777777-7777-4777-8777-777777777777`                   |
+| E-1031, HR business partner          | `22222222-2222-4222-8222-222222222222` (add `--role HR`) |
+| E-1052, terminated (refused)         | `88888888-8888-4888-8888-888888888888`                   | For example, an Auditor reading the audit log: |
 
 ```bash
 TOKEN=$(npm run -s dev:token -- mint --role Auditor) && curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:3000/api/v1/audit/events

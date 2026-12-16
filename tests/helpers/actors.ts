@@ -17,6 +17,7 @@ export function actor(
     employeeId: null,
     hrScopes: [],
     ...extra,
+    employeeLink: extra.employeeLink ?? (extra.employeeId ? 'linked' : 'not_checked'),
     roles: ['Employee', ...(extra.roles ?? [])],
   };
 }

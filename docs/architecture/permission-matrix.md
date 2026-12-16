@@ -74,7 +74,7 @@ Source of truth: [`src/authorization/policy.ts`](../../src/authorization/policy.
 | Entra signing keys unreachable                                                                                                   | 503    | Yes                                                | Generic 503                                     |
 | Valid token, action not granted                                                                                                  | 403    | Yes, `<action>` / `denied`                         | Generic 403                                     |
 
-## Open items (need approval, see [decisions](../m0/decisions-and-blockers.md#c-m2-decisions-awaiting-approval))
+## Approved defaults (decisions M2-2, M2-4, M2-5; see [decisions](../m0/decisions-and-blockers.md#c-m2-decisions--resolved-2026-12-16))
 
 - The source of HR record scopes (`hrScope`). Until it is decided, HR staff have no record access.
 - Whether `HRAdmin` should also have record access, or stay configuration and knowledge only (the current setting).

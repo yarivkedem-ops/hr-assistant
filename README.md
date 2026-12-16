@@ -6,12 +6,13 @@ An internal operational HR assistant for Microsoft Teams. It handles leave reque
 
 ## Status
 
-| Milestone                | State                                |
-| ------------------------ | ------------------------------------ |
-| M0 Discovery & ADRs      | Approved (ADR-001, ADR-002 accepted) |
-| M1 Project foundation    | Approved (go-ahead for M2)           |
-| M2 Entra identity & RBAC | **Delivered, awaiting approval**     |
-| M3 Mock HRIS … M8        | Not started                          |
+| Milestone                      | State                                |
+| ------------------------------ | ------------------------------------ |
+| M0 Discovery & ADRs            | Approved (ADR-001, ADR-002 accepted) |
+| M1 Project foundation          | Approved (go-ahead for M2)           |
+| M2 Entra identity & RBAC       | Approved (decisions M2-1…9 accepted) |
+| M3 Mock HRIS & canonical model | **Delivered, awaiting approval**     |
+| M4 Leave MVP … M8              | Not started                          |
 
 ## Quick start
 
@@ -29,7 +30,7 @@ docker compose --env-file .env -f infra/dev/docker-compose.yml up -d --wait
 npm ci && npm run db:migrate && npm run dev
 ```
 
-## Repository layout (M2)
+## Repository layout (M3)
 
 ```
 apps/api/src/            Fastify composition root, plugins (correlation, security, errors), routes
@@ -38,21 +39,22 @@ src/observability/       Structured logger with redaction, correlation context (
 src/shared/              Problem-details errors, validation, pagination
 src/database/            Pool, readiness check, migration runner (@hr/database/migrate)
 src/ai-providers/        AIProvider interface, redaction, deterministic MockAIProvider, factory
-src/hris/                HRISProvider contract skeleton + capability matrix (mock lands in M3)
-src/identity/            Entra v2 token validation (tenant, guest, scope); synthetic tokens in testing/
-src/authorization/       Permission matrix, authorize() (default deny), derived-manager seam
+src/hris/                Canonical model (Zod), HRISProvider + capability matrix, Mock HRIS, factory
+src/identity/            Entra v2 token validation, Identity Mapper (oid → employee); synthetic tokens in testing/
+src/authorization/       Permission matrix, authorize() (default deny), HRIS-derived Manager relation
 src/audit/               Append-only audit model, metadata redaction, PostgreSQL store
 database/migrations/     Version-controlled SQL migrations (up + down)
 infra/dev/               Local PostgreSQL (Docker Compose) + role provisioning
 scripts/                 Build, migration and local dev-token CLIs
 tests/unit|integration/  Vitest suites (integration requires PostgreSQL)
+tests/contract/          Provider-agnostic HRIS contract suite (run against the mock)
 docs/                    ADRs, architecture, runbooks, QA reports, traceability
 .github/workflows/ci.yml CI: format, lint, typecheck, build, tests, migrations, audit, gitleaks
 ```
 
 Folders for later milestones (`apps/teams-app`, `src/workflows`, …) are created when they are implemented.
 
-## API (M2)
+## API (M3)
 
 | Endpoint                   | Who                        | Returns                                        |
 | -------------------------- | -------------------------- | ---------------------------------------------- |
@@ -67,8 +69,8 @@ All `/api/v1` routes except `system/info` require an Entra v2 access token from 
 
 - [Architecture overview](docs/architecture/overview.md) · [Threat model](docs/architecture/threat-model.md) · [ADRs](docs/adr/README.md)
 - [Implementation plan](docs/m0/implementation-plan.md) · [Decisions & blockers](docs/m0/decisions-and-blockers.md)
-- [Permission matrix](docs/architecture/permission-matrix.md)
-- [Traceability matrix](docs/qa/traceability.md) · [M2 QA report](docs/qa/m2-qa-report.md) · [M1 QA report](docs/qa/m1-qa-report.md) · [M0 QA report](docs/qa/m0-qa-report.md)
+- [Permission matrix](docs/architecture/permission-matrix.md) · [HRIS canonical model & mock dataset](docs/architecture/hris-canonical-model.md)
+- [Traceability matrix](docs/qa/traceability.md) · [M3 QA report](docs/qa/m3-qa-report.md) · [M2 QA report](docs/qa/m2-qa-report.md) · [M1 QA report](docs/qa/m1-qa-report.md) · [M0 QA report](docs/qa/m0-qa-report.md)
 
 ## Non-negotiables
 

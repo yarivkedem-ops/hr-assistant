@@ -23,22 +23,34 @@
 | B9  | Data retention periods, DPIA                                                         | Production                       | DPO/Legal           |
 | B10 | Sources of approved HR knowledge (SharePoint site/library)                           | M6 real content                  | HR + IT             |
 
-## C. M2 decisions awaiting approval
+## C. M2 decisions — RESOLVED 2026-12-16
 
-M2 implements these with the most restrictive reasonable default. Each can be changed in one place (`src/authorization/policy.ts` or `src/identity`) once decided.
+The product owner approved the defaults below together with M2. M2 implemented each with the most restrictive reasonable default. Each can still be changed in one place (`src/authorization/policy.ts` or `src/identity`). M2-2, M2-3 and M2-6 still need the tenant admin to configure Entra to match (B1/B2).
 
-| #    | Decision                                                                                                                                         | M2 default (implemented)                                                                                                  | Owner          |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| M2-1 | Is every validated internal tenant member an `Employee`, or only users assigned an app role (Entra "assignment required")?                       | Every member is `Employee` (self-service on own records only). We recommend also enabling assignment in Entra.            | IT + HR        |
-| M2-2 | App-role values in the Entra app registration                                                                                                    | `HR`, `HRAdmin`, `ITAdmin`, `Auditor`. Any other value is ignored, and `Manager` is never read from the token             | Tenant admin   |
-| M2-3 | Guest detection: the `acct` optional claim (requires token configuration) and/or `idp`                                                           | Both are checked. A token is rejected if `acct=1` or `idp` names another issuer (part of B2)                              | IT / Security  |
-| M2-4 | Source of HR record scopes (`hrScope`: department, sensitivity level…)                                                                           | None, so HR staff have **no record access** until a source is approved                                                    | HR + Security  |
-| M2-5 | Does `HRAdmin` get record access?                                                                                                                | No. Configuration and knowledge only; a person needing both holds `HR` as well                                            | HR             |
-| M2-6 | Delegated scope name and token version                                                                                                           | `access_as_user`, v2.0 tokens only (`accessTokenAcceptedVersion: 2`)                                                      | Tenant admin   |
-| M2-7 | Audit failure behaviour                                                                                                                          | A denial stays denied even if the audit write fails (the failure is logged). Audited allowed actions fail closed with 503 | Security / DPO |
-| M2-8 | Unauthenticated requests (no header) are logged but not audited, to keep floods out of the audit table; presented-but-invalid tokens are audited | As stated                                                                                                                 | Security       |
-| M2-9 | Allow-list of client applications (`azp`), e.g. only the Teams clients                                                                           | Not enforced yet. Recommended once the Teams app registration exists (M5)                                                 | IT / Security  |
+| #      | Decision                                                                                                                                         | M2 default (implemented)                                                                                                  | Owner          |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| M2-1 ✔ | Is every validated internal tenant member an `Employee`, or only users assigned an app role (Entra "assignment required")?                       | Every member is `Employee` (self-service on own records only). We recommend also enabling assignment in Entra.            | IT + HR        |
+| M2-2 ✔ | App-role values in the Entra app registration                                                                                                    | `HR`, `HRAdmin`, `ITAdmin`, `Auditor`. Any other value is ignored, and `Manager` is never read from the token             | Tenant admin   |
+| M2-3 ✔ | Guest detection: the `acct` optional claim (requires token configuration) and/or `idp`                                                           | Both are checked. A token is rejected if `acct=1` or `idp` names another issuer (part of B2)                              | IT / Security  |
+| M2-4 ✔ | Source of HR record scopes (`hrScope`: department, sensitivity level…)                                                                           | None, so HR staff have **no record access** until a source is approved                                                    | HR + Security  |
+| M2-5 ✔ | Does `HRAdmin` get record access?                                                                                                                | No. Configuration and knowledge only; a person needing both holds `HR` as well                                            | HR             |
+| M2-6 ✔ | Delegated scope name and token version                                                                                                           | `access_as_user`, v2.0 tokens only (`accessTokenAcceptedVersion: 2`)                                                      | Tenant admin   |
+| M2-7 ✔ | Audit failure behaviour                                                                                                                          | A denial stays denied even if the audit write fails (the failure is logged). Audited allowed actions fail closed with 503 | Security / DPO |
+| M2-8 ✔ | Unauthenticated requests (no header) are logged but not audited, to keep floods out of the audit table; presented-but-invalid tokens are audited | As stated                                                                                                                 | Security       |
+| M2-9 ✔ | Allow-list of client applications (`azp`), e.g. only the Teams clients                                                                           | Not enforced yet. Recommended once the Teams app registration exists (M5)                                                 | IT / Security  |
 
-## D. Never without explicit approval (Guide §13)
+## D. M3 decisions awaiting approval
+
+Implemented with the safest reasonable default. None blocks M4.
+
+| #    | Decision                                                                  | M3 default (implemented)                                                                                                                              | Owner         |
+| ---- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| M3-1 | A person the HRIS reports as `terminated` still holds a valid Entra token | Refused with 403 at authentication and audited (`auth.identity.link`, `employee_terminated`). Disabling the Entra account remains the primary control | HR + Security |
+| M3-2 | Pre-hires who already have an Entra account                               | Linked (they need their own onboarding tasks in M7). The HRIS refuses leave requests for them (`employee_inactive`)                                   | HR            |
+| M3-3 | Balance period                                                            | Calendar year (sample). The real period comes from the HRIS (B6)                                                                                      | HR            |
+| M3-4 | Employee free-text comments on leave requests                             | Passed through to the HRIS (max 500 characters), redacted from logs, never stored or audited here                                                     | Privacy / DPO |
+| M3-5 | HRIS unavailable while resolving identity                                 | The request continues with the actor unlinked (`employeeLink: unavailable`), so every record check denies. `/me` still answers                        | IT / Security |
+
+## E. Never without explicit approval (Guide §13)
 
 Selecting an AI vendor · requesting broad Graph permissions · connecting a real HRIS · writing to an HRIS · inventing leave policy · handling sensitive data · any deployment, especially production.

@@ -22,6 +22,8 @@ export const REDACT_PATHS: readonly string[] = [
   '*.databaseUrl',
   '*.email',
   '*.displayName',
+  '*.comment',
+  '*.jobTitle',
   '*.body',
 ];
 

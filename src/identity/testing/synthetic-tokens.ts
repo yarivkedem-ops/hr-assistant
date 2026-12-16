@@ -49,7 +49,10 @@ export interface SyntheticIssuer {
   exportPrivateJwk(): Promise<JWK>;
 }
 
-/** Synthetic object IDs for the fictional people used in tests. */
+/**
+ * Synthetic object IDs for the fictional people used in tests. All but `guest` exist in the
+ * Mock HRIS seed (MOCK_OIDS in src/hris/mock/seed.ts; a unit test keeps them in sync).
+ */
 export const SYNTHETIC_OIDS = {
   employee: '11111111-1111-4111-8111-111111111111',
   hr: '22222222-2222-4222-8222-222222222222',
@@ -57,6 +60,8 @@ export const SYNTHETIC_OIDS = {
   itAdmin: '44444444-4444-4444-8444-444444444444',
   auditor: '55555555-5555-4555-8555-555555555555',
   guest: '66666666-6666-4666-8666-666666666666',
+  manager: '77777777-7777-4777-8777-777777777777',
+  terminated: '88888888-8888-4888-8888-888888888888',
 } as const;
 
 const KID = 'synthetic-test-key-1';

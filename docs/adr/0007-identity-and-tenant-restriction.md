@@ -18,7 +18,7 @@ Tenant ID, app registration, required scopes, whether Conditional Access/MFA is 
 
 ## Implementation (M2, 2026-12-16)
 
-Implemented in `src/identity` and enforced for every `/api/v1` route by `apps/api/src/plugins/access-control.ts`. The status stays **Proposed** until IT/Security approve; open choices are listed in [decisions M2-1…M2-9](../m0/decisions-and-blockers.md#c-m2-decisions-awaiting-approval).
+Implemented in `src/identity` and enforced for every `/api/v1` route by `apps/api/src/plugins/access-control.ts`. The status stays **Proposed** until IT/Security approve; open choices are listed in [decisions M2-1…M2-9](../m0/decisions-and-blockers.md#c-m2-decisions--resolved-2026-12-16).
 
 - Library: `jose` (pinned). RS256 only; `none`, HMAC and other algorithms are refused.
 - Checks: signature against the tenant's JWKS, `iss` = `https://login.microsoftonline.com/{tid}/v2.0`, `tid`, `aud`, `ver` = `2.0`, `exp`/`nbf` with configurable skew (default 120 s, max 300 s), `iat` no older than 24 h, `oid` is a GUID, and the required delegated scope in `scp`.

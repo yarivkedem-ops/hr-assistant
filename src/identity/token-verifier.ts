@@ -237,6 +237,7 @@ export function createTokenVerifier(options: TokenVerifierOptions): TokenVerifie
           roles: Object.freeze(rolesFromClaim(claims['roles'])),
           scopes: Object.freeze(scopes),
           employeeId: null,
+          employeeLink: 'not_checked',
           hrScopes: Object.freeze([]),
         }),
       };

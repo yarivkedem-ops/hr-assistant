@@ -54,6 +54,7 @@ describe('logger', () => {
           displayName: 'Synthetic User',
           token: 'tok-123',
         },
+        leaveRequest: { comment: 'my private medical note', jobTitle: 'Synthetic Title' },
         db: { databaseUrl: 'postgres://u:p@h/d', password: 'pw-123' },
       },
       'hello',
@@ -67,6 +68,8 @@ describe('logger', () => {
       'postgres://u:p',
       'pw-123',
       'email=a',
+      'private medical note',
+      'Synthetic Title',
     ]) {
       expect(text).not.toContain(leaked);
     }

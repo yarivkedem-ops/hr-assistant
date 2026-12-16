@@ -7,7 +7,12 @@ import {
   type RelationshipResolver,
   type Resource,
 } from '@hr/authorization';
-import { parseBearer, type AuthenticatedActor, type TokenVerifier } from '@hr/identity';
+import {
+  parseBearer,
+  type AuthenticatedActor,
+  type IdentityMapper,
+  type TokenVerifier,
+} from '@hr/identity';
 import { AppError } from '@hr/shared';
 
 /**
@@ -37,6 +42,8 @@ declare module 'fastify' {
 
 export interface AccessControlDeps {
   readonly verifier: TokenVerifier;
+  /** oid → HRIS employee (ADR-006). */
+  readonly identity: IdentityMapper;
   readonly audit: AuditSink;
   readonly relationships: RelationshipResolver;
   readonly userRateLimit: { readonly max: number; readonly windowMs: number };
@@ -177,7 +184,22 @@ export function registerAccessControl(scope: FastifyInstance, deps: AccessContro
       throw unauthenticated(reply, 'invalid_token');
     }
 
-    request.actor = verification.actor;
+    const linked = await deps.identity.link(verification.actor);
+    if (linked.kind === 'terminated') {
+      // The HRIS says this person has left (decision M3-1): refuse, even with a valid token.
+      await writeAudit(request, deps.audit, {
+        actorId: verification.actor.oid,
+        actorType: 'user',
+        action: 'auth.identity.link',
+        entityType: 'api_route',
+        entityId: null,
+        result: 'rejected',
+        metadata: { reason: 'employee_terminated', route: routeTemplate(request) },
+      });
+      request.log.info({ reason: 'employee_terminated' }, 'identity refused');
+      throw new AppError('FORBIDDEN');
+    }
+    request.actor = linked.actor;
 
     const limit = await userLimiter(request);
     if (!limit.isAllowed && limit.isExceeded) {
@@ -189,7 +211,7 @@ export function registerAccessControl(scope: FastifyInstance, deps: AccessContro
       request,
       deps,
       access.action,
-      access.resource(request, verification.actor),
+      access.resource(request, linked.actor),
       access.denyAs,
     );
   };

@@ -12,8 +12,8 @@ export interface RelationshipResolver {
 }
 
 /**
- * Used until the HRIS-backed resolver exists (M3): nobody manages anyone, so every
- * `directReport` grant is denied. This is the fail-safe default, not a mock.
+ * Nobody manages anyone, so every `directReport` grant is denied. A fail-safe for tests
+ * and tools; the API uses {@link hrisRelationships} (M3).
  */
 export const noRelationships: RelationshipResolver = Object.freeze({
   isDirectManagerOf: () => Promise.resolve(false),

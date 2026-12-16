@@ -1,8 +1,14 @@
 import { PostgresAuditStore } from '@hr/audit';
-import { noRelationships } from '@hr/authorization';
+import { hrisRelationships } from '@hr/authorization';
 import { ConfigError, loadConfig } from '@hr/config';
 import { checkDatabaseReadiness, createPool } from '@hr/database';
-import { createTokenVerifier, entraKeySource, localKeySourceFromFile } from '@hr/identity';
+import { createHRISProvider } from '@hr/hris';
+import {
+  createHrisIdentityMapper,
+  createTokenVerifier,
+  entraKeySource,
+  localKeySourceFromFile,
+} from '@hr/identity';
 import { buildApp } from './app';
 
 async function main(): Promise<void> {
@@ -19,6 +25,8 @@ async function main(): Promise<void> {
 
   const pool = createPool(config.database);
   const { auth } = config;
+  // Only the mock exists (config refuses anything else): synthetic data, marked isMock.
+  const hris = createHRISProvider(config.providers.hris);
   const verifier = createTokenVerifier({
     tenantId: auth.tenantId,
     audience: auth.audience,
@@ -33,9 +41,9 @@ async function main(): Promise<void> {
     config,
     readiness: () => checkDatabaseReadiness(pool, config.dataMode),
     verifier,
+    identity: createHrisIdentityMapper(hris),
     audit: new PostgresAuditStore(pool),
-    // Fail-safe until the HRIS-backed resolver lands in M3: nobody is anyone's manager.
-    relationships: noRelationships,
+    relationships: hrisRelationships(hris),
   });
 
   if (auth.jwksFile !== undefined) {

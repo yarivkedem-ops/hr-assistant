@@ -5,8 +5,9 @@ import { actorOf } from '../plugins/access-control';
 import { DEMO_NOTICE } from './system';
 
 /**
- * GET /api/v1/me — who the caller is and what they may do. Identity and capabilities
- * only: no HR data (no name, email, department, manager or balances).
+ * GET /api/v1/me — who the caller is and what they may do: identity, HRIS link and
+ * capabilities. No HR data (no name, email, department, manager or balances); those come
+ * from the My HR endpoints in M4/M5.
  */
 export function registerMeRoutes(
   app: FastifyInstance,
@@ -32,8 +33,13 @@ export function registerMeRoutes(
               user: {
                 type: 'object',
                 additionalProperties: false,
-                required: ['oid', 'employeeLinked'],
-                properties: { oid: { type: 'string' }, employeeLinked: { type: 'boolean' } },
+                required: ['oid', 'employeeId', 'employeeLinked', 'employeeLink'],
+                properties: {
+                  oid: { type: 'string' },
+                  employeeId: { type: ['string', 'null'] },
+                  employeeLinked: { type: 'boolean' },
+                  employeeLink: { type: 'string' },
+                },
               },
               roles: { type: 'array', items: { type: 'string' } },
               capabilities: {
@@ -59,7 +65,12 @@ export function registerMeRoutes(
       const actor = actorOf(request);
       const { isManager, capabilities } = await capabilitiesOf(actor, { relationships });
       return {
-        user: { oid: actor.oid, employeeLinked: actor.employeeId !== null },
+        user: {
+          oid: actor.oid,
+          employeeId: actor.employeeId,
+          employeeLinked: actor.employeeId !== null,
+          employeeLink: actor.employeeLink,
+        },
         roles: isManager ? [...actor.roles, 'Manager'] : actor.roles,
         capabilities,
         dataMode: config.dataMode,

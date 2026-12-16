@@ -17,3 +17,4 @@ export {
   type Relation,
 } from './policy';
 export { noRelationships, type RelationshipResolver } from './relationships';
+export { hrisRelationships } from './hris-relationships';

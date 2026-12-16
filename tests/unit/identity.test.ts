@@ -90,6 +90,7 @@ describe('token verification — accepted', () => {
         roles: ['Employee', 'HR'],
         scopes: [SCOPE],
         employeeId: null,
+        employeeLink: 'not_checked',
         hrScopes: [],
       },
     });

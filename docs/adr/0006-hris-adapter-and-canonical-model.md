@@ -22,3 +22,15 @@ An HRIS exists, but its vendor and API are unknown. Endpoints, field names and c
 ## Consequences
 
 Business modules depend only on the interface and the canonical model.
+
+## Implementation (M3, 2026-12-16)
+
+Implemented in `src/hris`. The model, capability matrix and mock dataset are documented in [hris-canonical-model.md](../architecture/hris-canonical-model.md). The status stays **Proposed** until the product owner approves; decisions M3-1 to M3-5 are in [decisions-and-blockers.md §D](../m0/decisions-and-blockers.md#d-m3-decisions-awaiting-approval).
+
+- The canonical model is defined as Zod schemas. Email is not a field, let alone a key.
+- `HRISProvider` covers the Guide §5 operations, plus `listDirectReports` (needed to derive Manager) and `decideLeaveRequest` (ADR-012 case 1). Failures are results with machine codes; nothing is thrown for expected outcomes.
+- `MockHRISProvider` holds in-memory synthetic data: a private copy per instance, deep-copied results, `isMock: true` everywhere, writes that require idempotency keys, an append-only history, a state machine, and the quantity of working days computed from the sample calendar. Test hooks: clock, capability overrides, fault injection.
+- `createHRISProvider` is the only place that knows concrete providers. Configuration accepts `mock` only.
+- **Identity Mapper** (`src/identity/identity-mapper.ts`) maps oid → employee on every request, with no cache. An HRIS outage leaves the actor unlinked (`unavailable`), so record access is denied rather than guessed. A terminated person is refused (decision M3-1).
+- **Derived Manager:** `hrisRelationships()` answers `directReport` from `getManager` and `listDirectReports`. `unavailable` or `timeout` makes `authorize()` deny; `not_found` or `not_supported` means "no relation".
+- **Contract suite** (`tests/contract/hris-contract.ts`) is provider-agnostic. A real adapter supplies a fixture and must pass the same suite. Mutation checks confirmed that it catches broken idempotency and self-approval.

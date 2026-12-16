@@ -61,4 +61,4 @@ Additional cases: `alg=none`, HS256 algorithm confusion, RS512, forged key, unkn
 
 ## 5. Decisions needed
 
-See [decisions-and-blockers.md §C](../m0/decisions-and-blockers.md#c-m2-decisions-awaiting-approval): M2-1 to M2-9. None of them blocks M3.
+See [decisions-and-blockers.md §C](../m0/decisions-and-blockers.md#c-m2-decisions--resolved-2026-12-16): M2-1 to M2-9. None of them blocks M3.
