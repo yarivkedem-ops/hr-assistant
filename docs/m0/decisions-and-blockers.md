@@ -10,18 +10,18 @@
 
 ## B. Needed later (not blocking M1–M5 with mocks)
 
-| #   | Item                                                                                 | Blocks                           | Owner               |
-| --- | ------------------------------------------------------------------------------------ | -------------------------------- | ------------------- |
-| B1  | Entra tenant ID, single-tenant app registration, scopes, app roles                   | Real-tenant auth test (after M2) | Tenant admin        |
-| B2  | Guest-detection claim confirmation, Conditional Access/MFA policy                    | M2 finalization                  | IT/Security         |
-| B3  | Azure subscription, region, networking, egress allow-list (ADR-003)                  | Any deployment                   | IT                  |
-| B4  | Teams custom-app policy and org-catalog publishing                                   | Real Teams test (after M5)       | Teams admin         |
-| B5  | HRIS vendor, API docs, sandbox, service account, modules (leave/approval/onboarding) | Real adapter                     | HRIS owner          |
-| B6  | Approved leave types, accrual, holidays, approval routes                             | Real rules (mock uses samples)   | HR                  |
-| B7  | Approved onboarding templates and task owners                                        | Real templates                   | HR                  |
-| B8  | AI vendor selection (privacy, region, retention, cost)                               | Real AI provider                 | IT/Security/Privacy |
-| B9  | Data retention periods, DPIA                                                         | Production                       | DPO/Legal           |
-| B10 | Sources of approved HR knowledge (SharePoint site/library)                           | M6 real content                  | HR + IT             |
+| #   | Item                                                                                                                                                                   | Blocks                           | Owner               |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------- |
+| B1  | Entra tenant ID, single-tenant app registration, scopes, app roles                                                                                                     | Real-tenant auth test (after M2) | Tenant admin        |
+| B2  | Guest-detection claim confirmation, Conditional Access/MFA policy                                                                                                      | M2 finalization                  | IT/Security         |
+| B3  | Azure subscription, region, networking, egress allow-list (ADR-003)                                                                                                    | Any deployment                   | IT                  |
+| B4  | Teams custom-app policy and org-catalog publishing                                                                                                                     | Real Teams test (after M5)       | Teams admin         |
+| B5  | HRIS: **Talexio** (identified 2026-12-18, see [§J](#j-b5--hris-vendor-talexio)). Still needed: API docs, sandbox, service account, modules (leave/approval/onboarding) | Real adapter                     | HRIS owner          |
+| B6  | Approved leave types, accrual, holidays, approval routes                                                                                                               | Real rules (mock uses samples)   | HR                  |
+| B7  | Approved onboarding templates and task owners                                                                                                                          | Real templates                   | HR                  |
+| B8  | AI vendor selection (privacy, region, retention, cost)                                                                                                                 | Real AI provider                 | IT/Security/Privacy |
+| B9  | Data retention periods, DPIA                                                                                                                                           | Production                       | DPO/Legal           |
+| B10 | Sources of approved HR knowledge (SharePoint site/library)                                                                                                             | M6 real content                  | HR + IT             |
 
 ## C. M2 decisions — RESOLVED 2026-12-16
 
@@ -112,3 +112,36 @@ The product owner approved the defaults below together with M7.
 ## I. Never without explicit approval (Guide §13)
 
 Selecting an AI vendor · requesting broad Graph permissions · connecting a real HRIS · writing to an HRIS · inventing leave policy · handling sensitive data · any deployment, especially production.
+
+## J. B5 — HRIS vendor: Talexio
+
+The product owner stated on 2026-12-18 that the organization's HR system is **Talexio**. No integration work has started. Connecting a real HRIS still needs explicit approval (§I).
+
+### What public sources say (not verified against technical docs)
+
+- Talexio's [integrations page](https://talexio.com/talexio-integrations) says it has an API that is open and at no extra cost. No public API reference, base URL or authentication method was found.
+- A [Zapier app](https://zapier.com/apps/talexio/integrations) exists, with a "New Employee Added" trigger. The Zapier connection uses the Talexio domain and a user sign-in ([support article](https://support.talexio.com/hc/en-us/articles/4404067494546-Zapier-API-Integration)).
+- Talexio supports [Azure AD (Entra) single sign-on](https://support.talexio.com/hc/en-us/articles/360013635659-Azure-Active-Directory-Single-Sign-On-SSO-integration-setup), so employees may already sign in to it with their organizational account.
+- Leave in Talexio is booked by the employee and approved by the responsible person, who is notified by email ([support article](https://support.talexio.com/hc/en-us/articles/360011408500)).
+- A web search also returned a GraphQL leave API at `developer.roubler.com`. Its link to Talexio is **not confirmed**; do not rely on it.
+
+The session that recorded this could not open Talexio's or Roubler's sites (blocked by its network policy), so every point above comes from search results only.
+
+### How it fits the design
+
+A Talexio adapter is one more implementation of `HRISProvider` (ADR-006). It must pass the same provider contract suite as the mock, and its capability matrix decides where leave approval lives (ADR-012: in the app if the API can approve, otherwise a deep link into Talexio). Nothing else in the code changes.
+
+### Questions for Talexio (owner: HRIS owner)
+
+| #    | Question                                                                                                 | Why it matters                                                                                                 |
+| ---- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| T-1  | API reference: REST or GraphQL, base URL, versioning, rate limits                                        | Adapter design                                                                                                 |
+| T-2  | Authentication: API key, OAuth client credentials or service account; can it be scoped and rotated?      | Least privilege; secrets via `*_FILE` (ADR-010)                                                                |
+| T-3  | A sandbox tenant with synthetic data                                                                     | Contract suite and pilot without real employee data                                                            |
+| T-4  | Leave: read balances, leave types and the holiday calendar; create a request; cancel a request           | Methods `getLeaveBalances`, `getLeavePolicies`, `getLeaveCalendar`, `createLeaveRequest`, `cancelLeaveRequest` |
+| T-5  | Can a manager's approve/reject be done through the API, or only in Talexio?                              | `decideLeaveRequest`; ADR-012 case 1 (in app) or case 2 (deep link)                                            |
+| T-6  | Org structure: each employee's direct manager, department, job title, employment status, start date      | Derived `Manager` relation, onboarding templates, terminated-user check                                        |
+| T-7  | Does Talexio store each employee's Entra object ID (`oid`)? If not, which stable ID can be mapped to it? | Identity mapping is by `oid` only, never by email (M3)                                                         |
+| T-8  | Change notifications (webhooks) for leave status and new employees                                       | Notifications without polling                                                                                  |
+| T-9  | Does Talexio have an onboarding module with an API?                                                      | Whether onboarding stays in the app (M7-1)                                                                     |
+| T-10 | Where is the data hosted, and what does the API log or retain?                                           | DPIA (B9)                                                                                                      |

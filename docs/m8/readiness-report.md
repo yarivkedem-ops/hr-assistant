@@ -41,7 +41,7 @@ Totals at M8: 560 unit/contract/emulation tests and 49 PostgreSQL integration te
 | B2  | Guest claim confirmation; Conditional Access/MFA         | Finalizing identity                                | IT / Security           |
 | B3  | Hosting: subscription, region, network, egress (ADR-003) | Any deployment                                     | IT                      |
 | B4  | Teams bot registration, custom-app policy, org catalog   | The Teams adapter; a real Teams test               | Teams admin             |
-| B5  | HRIS vendor, API, sandbox, service account               | A real HRIS adapter (must pass the contract suite) | HRIS owner              |
+| B5  | HRIS is Talexio; API docs, sandbox, service account      | A real HRIS adapter (must pass the contract suite) | HRIS owner              |
 | B6  | Leave policy (types, accrual, holidays, routes)          | Real leave rules                                   | HR                      |
 | B7  | Onboarding templates and owners                          | Real templates                                     | HR                      |
 | B8  | AI vendor (privacy, region, retention)                   | A real AI provider                                 | IT / Security / Privacy |
