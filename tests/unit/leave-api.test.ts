@@ -834,7 +834,7 @@ describe('lifecycle and HRIS capability branches', () => {
       await env.hris.decideLeaveRequest(
         id,
         { decision: 'approve', deciderId: 'E-1002' },
-        { correlationId: 'corr-hris-ui-0001', idempotencyKey: 'hris-ui-approve-0001' },
+        { correlationId: 'corr-hris-ui-0001', idempotencyKey: 'in-hris-0001' },
       );
       expect(approvedFor(env, id)).toHaveLength(0);
       await syncFor(env).run();
