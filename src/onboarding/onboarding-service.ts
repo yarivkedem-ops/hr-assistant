@@ -7,6 +7,7 @@ import type { OutboxEventInput, Recipient } from '@hr/notifications';
 import { currentCorrelationId } from '@hr/observability';
 import { AppError, parseOrThrow } from '@hr/shared';
 import {
+  cancelReasons,
   OpenCaseExistsError,
   type OnboardingCase,
   type OnboardingStore,
@@ -55,6 +56,8 @@ export interface DashboardRow {
   readonly progress: CaseView['progress'];
   readonly overdueTasks: readonly TaskView[];
 }
+
+export const cancelCaseInputSchema = z.strictObject({ reason: z.enum(cancelReasons) });
 
 export const openCaseInputSchema = z.strictObject({
   employeeId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/),
@@ -266,6 +269,43 @@ export class OnboardingService {
     );
     if (loaded === null) throw new AppError('NOT_FOUND');
     return this.#caseView(loaded.c, loaded.tasks, relation);
+  }
+
+  /**
+   * HR cancels an open case (opened by mistake, hire withdrawn, duplicate, other). The
+   * reason is a code, never free text. Tasks stay as they are and get no more reminders;
+   * the new hire and their manager are told. A case HR may not manage is 404.
+   */
+  async cancelCase(
+    actor: AuthenticatedActor,
+    caseId: string,
+    input: unknown,
+    gate: Gate,
+  ): Promise<CaseView> {
+    const { reason } = parseOrThrow(cancelCaseInputSchema, input);
+    return this.#d.store.transaction(async (tx) => {
+      const c = await tx.getCase(caseId, { lock: true });
+      await gate(
+        'onboarding.case.manage',
+        c === null ? { type: 'onboarding_case', id: caseId } : OnboardingService.#caseResource(c),
+        { denyAs: 404 },
+      );
+      if (c === null) throw new AppError('NOT_FOUND');
+      if (c.status !== 'open') throw new AppError('CONFLICT', { reason: 'case_closed' });
+      const cancelled = await tx.cancelCase(caseId, actor.oid, reason);
+      const tasks = await tx.listTasks(caseId);
+      const managers = new Set(
+        tasks
+          .filter((t) => t.ownerKind === 'manager' && t.ownerEmployeeId !== null)
+          .map((t) => t.ownerEmployeeId as EmployeeId),
+      );
+      await tx.enqueue(
+        [c.employeeId, ...managers].map((employeeId) =>
+          this.#event('onboarding.case_cancelled', { kind: 'employee', employeeId }, { caseId }),
+        ),
+      );
+      return this.#caseView(cancelled, tasks, 'hrScope');
+    });
   }
 
   /** "My onboarding": my own case as a new hire, and my direct reports' cases as a manager. */

@@ -11,6 +11,16 @@ Code: [`src/onboarding`](../../src/onboarding). Decisions: M7-1 to M7-7 in [deci
 3. **Owners complete tasks** (`POST /onboarding/tasks/{id}/complete`). Completion uses a different action per owner kind: `complete_own` (the new hire or HR), `complete_as_manager` (the direct manager from the HRIS, or HR), and `complete_hr` (HR only, also for IT checklist steps). The last task closes the case.
 4. **Reminders and overdue notices** come from a scan every hour: one "due soon" reminder (within 2 days) and one overdue notice per task, through the outbox. The HR dashboard (`GET /onboarding/cases`) lists open cases in scope, with progress and overdue tasks.
 
+## Cancelling a case
+
+HR in the case's scope can cancel an open case (`POST /api/v1/onboarding/cases/{id}/cancel`, or the "Cancel case" button on each row of the HR card in Teams), with a reason code: `opened_by_mistake`, `hire_withdrawn`, `duplicate` or `other`. There is no free-text field, so no personal detail is stored with it.
+
+- The case records who cancelled it, when and why (`cancelled_by_oid`, `cancelled_at`, `cancel_reason`); the database refuses a cancelled case without all three.
+- Its tasks stay as they were. They get no more reminders or overdue notices, and they can no longer be completed (409 `case_closed`).
+- The new hire and their manager receive "An onboarding plan was cancelled by HR".
+- The case leaves the dashboard and "my onboarding", and a new case can then be opened for the same person.
+- Anyone else, including HR outside the scope, gets 404 and nothing changes. A second cancel gets 409.
+
 ## In Teams (HR)
 
 HR role holders see "Onboarding (HR)" in the menu (Hebrew: "קליטה (משאבי אנוש)"). The card lists the open cases in their scope, with progress and the number of overdue tasks, and has a form with the employee's HRIS ID and an optional start date (empty = the HRIS hire date).

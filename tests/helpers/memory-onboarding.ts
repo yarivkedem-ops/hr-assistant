@@ -35,6 +35,8 @@ export class MemoryOnboardingStore implements OnboardingStore {
             status: 'open',
             createdAt: now(),
             completedAt: null,
+            cancelledAt: null,
+            cancelReason: null,
           };
           cases.set(row.caseId, row);
           return Promise.resolve(row);
@@ -86,6 +88,18 @@ export class MemoryOnboardingStore implements OnboardingStore {
             ...(cases.get(id) as OnboardingCase),
             status: 'completed' as const,
             completedAt: now(),
+          };
+          cases.set(id, c);
+          return Promise.resolve(c);
+        },
+        cancelCase: (id, _byOid, reason) => {
+          const cur = cases.get(id);
+          if (cur?.status !== 'open') return Promise.reject(new Error('case not open'));
+          const c = {
+            ...cur,
+            status: 'cancelled' as const,
+            cancelledAt: now(),
+            cancelReason: reason,
           };
           cases.set(id, c);
           return Promise.resolve(c);

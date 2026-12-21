@@ -16,6 +16,7 @@ export const outboxEventTypes = [
   'onboarding.task_due_soon',
   'onboarding.task_overdue',
   'onboarding.case_completed',
+  'onboarding.case_cancelled',
 ] as const;
 export type OutboxEventType = (typeof outboxEventTypes)[number];
 

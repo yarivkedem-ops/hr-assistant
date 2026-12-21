@@ -22,6 +22,7 @@ import {
   decidedCard,
   errorCard,
   knowledgeCard,
+  caseCancelledCard,
   caseOpenedCard,
   hrOnboardingCard,
   onboardingCard,
@@ -97,6 +98,10 @@ const verbs = {
     startDate: z.string().max(10).optional(),
   }),
   'onboarding.complete': z.object({ actionId: actionIdSchema, taskId: z.uuid() }),
+  // The reason arrives as the card input `reason_<caseId>`.
+  'onboarding.cancel': z
+    .object({ actionId: actionIdSchema, caseId: z.uuid() })
+    .catchall(z.unknown()),
   'leave.draft': z.object({
     actionId: actionIdSchema,
     leaveTypeId: z.string().max(32),
@@ -304,6 +309,18 @@ export class TeamsBot {
           this.#d.onboarding.openCase(actor, input, gate),
         );
         return caseOpenedCard(c(), opened);
+      }
+      case 'onboarding.cancel': {
+        const caseId = data['caseId'] as string;
+        const input = { reason: data[`reason_${caseId}`] };
+        const cancelled = await this.#once(
+          actor,
+          data.actionId,
+          'teams.onboarding.cancel',
+          { caseId, ...input },
+          () => this.#d.onboarding.cancelCase(actor, caseId, input, gate),
+        );
+        return caseCancelledCard(c(), cancelled);
       }
       case 'onboarding.complete': {
         const taskId = data['taskId'] as string;

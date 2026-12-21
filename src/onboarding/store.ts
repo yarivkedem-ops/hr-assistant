@@ -2,6 +2,10 @@ import type { EmployeeId } from '@hr/hris';
 import type { OutboxEventInput } from '@hr/notifications';
 import type { OwnerKind, Visibility } from './templates';
 
+/** Why HR cancelled a case: a fixed code, never free text. */
+export const cancelReasons = ['opened_by_mistake', 'hire_withdrawn', 'duplicate', 'other'] as const;
+export type CancelReason = (typeof cancelReasons)[number];
+
 export interface OnboardingCase {
   readonly caseId: string;
   readonly employeeId: EmployeeId;
@@ -13,6 +17,8 @@ export interface OnboardingCase {
   readonly createdByOid: string;
   readonly createdAt: string;
   readonly completedAt: string | null;
+  readonly cancelledAt: string | null;
+  readonly cancelReason: CancelReason | null;
 }
 
 export interface OnboardingTask {
@@ -64,6 +70,8 @@ export interface OnboardingTx {
   ): Promise<OnboardingCase[]>;
   completeTask(taskId: string, byOid: string): Promise<OnboardingTask>;
   completeCase(caseId: string): Promise<OnboardingCase>;
+  /** Cancels an open case. Its tasks stay as they are and get no more reminders. */
+  cancelCase(caseId: string, byOid: string, reason: CancelReason): Promise<OnboardingCase>;
   /** Open tasks of open cases due on or before `until` that still need a reminder or overdue notice. */
   tasksNeedingNotice(
     today: string,

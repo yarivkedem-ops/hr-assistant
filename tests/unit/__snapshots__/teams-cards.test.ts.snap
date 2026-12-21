@@ -815,10 +815,56 @@ exports[`Adaptive Card snapshots (EN + HE) > en: hrOnboarding 1`] = `
       "wrap": true,
     },
     {
-      "color": "Attention",
-      "text": "Keren Dagan (demo) · starts 17 Jan 2027 · 2 of 9 done · 1 overdue",
-      "type": "TextBlock",
-      "wrap": true,
+      "items": [
+        {
+          "color": "Attention",
+          "text": "Keren Dagan (demo) · starts 17 Jan 2027 · 2 of 9 done · 1 overdue",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "choices": [
+            {
+              "title": "Opened by mistake",
+              "value": "opened_by_mistake",
+            },
+            {
+              "title": "Hire did not go ahead",
+              "value": "hire_withdrawn",
+            },
+            {
+              "title": "Duplicate case",
+              "value": "duplicate",
+            },
+            {
+              "title": "Other",
+              "value": "other",
+            },
+          ],
+          "id": "reason_00000000-0000-4000-8000-0000000000c1",
+          "label": "Reason for cancelling",
+          "style": "compact",
+          "type": "Input.ChoiceSet",
+          "value": "opened_by_mistake",
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:00000000-0000-4000-8000-0000000000c1:cancel",
+                "caseId": "00000000-0000-4000-8000-0000000000c1",
+              },
+              "style": "destructive",
+              "title": "Cancel case",
+              "type": "Action.Execute",
+              "verb": "onboarding.cancel",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
     },
     {
       "separator": true,
@@ -2562,10 +2608,56 @@ exports[`Adaptive Card snapshots (EN + HE) > he: hrOnboarding 1`] = `
       "wrap": true,
     },
     {
-      "color": "Attention",
-      "text": "Keren Dagan (demo) · מתחיל/ה 17/01/2027 · 2 מתוך 9 הושלמו · 1 באיחור",
-      "type": "TextBlock",
-      "wrap": true,
+      "items": [
+        {
+          "color": "Attention",
+          "text": "Keren Dagan (demo) · מתחיל/ה 17/01/2027 · 2 מתוך 9 הושלמו · 1 באיחור",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "choices": [
+            {
+              "title": "נפתח בטעות",
+              "value": "opened_by_mistake",
+            },
+            {
+              "title": "הגיוס לא יצא לפועל",
+              "value": "hire_withdrawn",
+            },
+            {
+              "title": "תיק כפול",
+              "value": "duplicate",
+            },
+            {
+              "title": "אחר",
+              "value": "other",
+            },
+          ],
+          "id": "reason_00000000-0000-4000-8000-0000000000c1",
+          "label": "סיבת הביטול",
+          "style": "compact",
+          "type": "Input.ChoiceSet",
+          "value": "opened_by_mistake",
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:00000000-0000-4000-8000-0000000000c1:cancel",
+                "caseId": "00000000-0000-4000-8000-0000000000c1",
+              },
+              "style": "destructive",
+              "title": "ביטול התיק",
+              "type": "Action.Execute",
+              "verb": "onboarding.cancel",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
     },
     {
       "separator": true,

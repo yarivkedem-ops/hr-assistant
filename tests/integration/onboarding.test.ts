@@ -63,6 +63,48 @@ describe('onboarding persistence (PostgreSQL)', () => {
     await pool.end();
   });
 
+  it('cancels a case: reason, who and when recorded; reminders skip it; a new case can be opened', async () => {
+    const c = await service.openCase(
+      hrActor,
+      { employeeId: 'E-1015', startDate: '2026-12-20' },
+      allow,
+    );
+    const cancelled = await service.cancelCase(hrActor, c.caseId, { reason: 'duplicate' }, allow);
+    expect(cancelled.status).toBe('cancelled');
+    const row: unknown = (
+      await asOwner(
+        `SELECT status, cancel_reason, cancelled_by_oid, cancelled_at IS NOT NULL AS has_time
+           FROM hr.onboarding_case WHERE case_id = '${c.caseId}'`,
+      )
+    ).rows[0];
+    expect(row).toEqual({
+      status: 'cancelled',
+      cancel_reason: 'duplicate',
+      cancelled_by_oid: SYNTHETIC_OIDS.hr,
+      has_time: true,
+    });
+    const events: unknown = (
+      await asOwner(
+        `SELECT recipient_ref FROM hr.outbox_event WHERE event_type = 'onboarding.case_cancelled' ORDER BY seq`,
+      )
+    ).rows;
+    expect(events).toEqual([{ recipient_ref: 'E-1015' }, { recipient_ref: 'E-1002' }]);
+    expect(await service.runReminders()).toEqual({ reminded: 0, overdue: 0 });
+    await expect(
+      service.cancelCase(hrActor, c.caseId, { reason: 'other' }, allow),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(
+      service.openCase(hrActor, { employeeId: 'E-1015', startDate: '2026-12-27' }, allow),
+    ).resolves.toMatchObject({ status: 'open' });
+  });
+
+  it('the database refuses a cancelled case without a reason', async () => {
+    const c = await service.openCase(hrActor, { employeeId: 'E-1051' }, allow);
+    await expect(
+      asOwner(`UPDATE hr.onboarding_case SET status = 'cancelled' WHERE case_id = '${c.caseId}'`),
+    ).rejects.toThrow(/onboarding_case_cancelled/);
+  });
+
   it('opens a case with tasks and outbox events in one transaction (runtime role)', async () => {
     const c = await service.openCase(hrActor, { employeeId: 'E-1051' }, allow);
     expect(c).toMatchObject({

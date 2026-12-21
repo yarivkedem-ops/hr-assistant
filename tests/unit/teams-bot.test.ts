@@ -461,3 +461,53 @@ describe('Teams emulation — HR opens an onboarding case (ON-01)', () => {
     expect(h.onboardingStore.cases.size).toBe(0);
   });
 });
+
+describe('Teams emulation — HR cancels an onboarding case', () => {
+  it('HR picks a reason in Hebrew and cancels; the case leaves the list', async () => {
+    const h = await teamsHarness({ hrScopes: ['dept-ops'] });
+    const maya = h.emulator('maya', 'he-IL');
+    await maya.say('תפריט');
+    await maya.click('menu.hrOnboarding');
+    await maya.click('onboarding.open', { employeeId: 'E-1051' });
+    const list = await maya.click('menu.hrOnboarding');
+    const caseId = [...h.onboardingStore.cases.keys()][0] ?? '';
+    expect(verbs(list)).toContain('onboarding.cancel');
+    const res = await maya.click('onboarding.cancel', {
+      [`reason_${caseId}`]: 'opened_by_mistake',
+    });
+    expect(maya.text(res)).toContain('תיק הקליטה של E-1051 בוטל.');
+    expect(h.onboardingStore.cases.get(caseId)).toMatchObject({
+      status: 'cancelled',
+      cancelReason: 'opened_by_mistake',
+    });
+    expect(maya.text(await maya.click('menu.hrOnboarding'))).toContain(
+      'אין תיקי קליטה פתוחים בתחום שלך.',
+    );
+  });
+
+  it('a forged cancel from a non-HR user is refused and changes nothing', async () => {
+    const h = await teamsHarness({ hrScopes: ['dept-ops'] });
+    const maya = h.emulator('maya');
+    await maya.say('menu');
+    await maya.click('menu.hrOnboarding');
+    await maya.click('onboarding.open', { employeeId: 'E-1051' });
+    const caseId = [...h.onboardingStore.cases.keys()][0] ?? '';
+    const forged = await h.bot.handle({
+      activity: {
+        type: 'invoke',
+        name: 'adaptiveCard/action',
+        conversationType: 'personal',
+        action: {
+          verb: 'onboarding.cancel',
+          data: { actionId: 'forged-cancel-0001', caseId, [`reason_${caseId}`]: 'other' },
+        },
+      },
+      userToken: await h.tokenFor('eitan'),
+      correlationId: 'corr-forged-cancel',
+    });
+    expect(cardToText(forged.cards[0] as AdaptiveCard).lines.join('\n')).toContain(
+      'This item was not found or is not available to you.',
+    );
+    expect(h.onboardingStore.cases.get(caseId)?.status).toBe('open');
+  });
+});

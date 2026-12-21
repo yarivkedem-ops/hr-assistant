@@ -673,27 +673,54 @@ export function hrOnboardingCard(
   c: CardContext,
   v: { readonly items: readonly DashboardRow[] },
 ): AdaptiveCard {
+  const reasons = ['opened_by_mistake', 'hire_withdrawn', 'duplicate', 'other'] as const;
   const rows: CardElement[] =
     v.items.length === 0
       ? [text(t(c.locale, 'hrOnboarding.none'))]
-      : v.items.slice(0, 20).map((r) =>
-          text(
-            [
-              t(c.locale, 'hrOnboarding.row', {
-                name: r.employeeDisplayName,
-                date: formatDate(r.startDate, c.locale),
-                progress: t(c.locale, 'onboarding.progress', {
-                  done: r.progress.done,
-                  total: r.progress.total,
+      : v.items.slice(0, 20).map((r) => ({
+          type: 'Container',
+          separator: true,
+          items: [
+            text(
+              [
+                t(c.locale, 'hrOnboarding.row', {
+                  name: r.employeeDisplayName,
+                  date: formatDate(r.startDate, c.locale),
+                  progress: t(c.locale, 'onboarding.progress', {
+                    done: r.progress.done,
+                    total: r.progress.total,
+                  }),
                 }),
-              }),
-              ...(r.progress.overdue > 0
-                ? [t(c.locale, 'hrOnboarding.overdueCount', { count: r.progress.overdue })]
-                : []),
-            ].join(' · '),
-            r.progress.overdue > 0 ? { color: 'Attention' } : {},
-          ),
-        );
+                ...(r.progress.overdue > 0
+                  ? [t(c.locale, 'hrOnboarding.overdueCount', { count: r.progress.overdue })]
+                  : []),
+              ].join(' · '),
+              r.progress.overdue > 0 ? { color: 'Attention' } : {},
+            ),
+            {
+              type: 'Input.ChoiceSet',
+              id: `reason_${r.caseId}`,
+              label: t(c.locale, 'hrOnboarding.reason'),
+              style: 'compact',
+              value: 'opened_by_mistake',
+              choices: reasons.map((value) => ({
+                title: t(c.locale, `hrOnboarding.reason.${value}`),
+                value,
+              })),
+            },
+            {
+              type: 'ActionSet',
+              actions: [
+                execute(
+                  t(c.locale, 'hrOnboarding.cancel'),
+                  'onboarding.cancel',
+                  { actionId: `${c.actionId}:${r.caseId}:cancel`, caseId: r.caseId },
+                  'destructive',
+                ),
+              ],
+            },
+          ],
+        }));
   return card(
     c.locale,
     [
@@ -716,6 +743,14 @@ export function hrOnboardingCard(
       execute(t(c.locale, 'hrOnboarding.submit'), 'onboarding.open', { actionId: c.actionId }),
       execute(t(c.locale, 'menu.title'), 'menu.show', { actionId: c.actionId }),
     ],
+  );
+}
+
+export function caseCancelledCard(c: CardContext, v: CaseView): AdaptiveCard {
+  return card(
+    c.locale,
+    [text(t(c.locale, 'hrOnboarding.cancelled', { id: v.employeeId }), { weight: 'Bolder' })],
+    [execute(t(c.locale, 'menu.hrOnboarding'), 'menu.hrOnboarding', { actionId: c.actionId })],
   );
 }
 

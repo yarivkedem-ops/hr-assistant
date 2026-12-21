@@ -66,6 +66,7 @@ function bodyOf(r: RouteCatalogEntry): unknown {
   if (r.url.endsWith('/decision')) return { decision: 'approve' };
   if (r.url.endsWith('/confirm')) return { comment: COMMENT_MARKER };
   if (r.url.endsWith('/onboarding/cases')) return { employeeId: 'E-1051' };
+  if (r.url.endsWith('/cancel') && r.url.includes('/onboarding/')) return { reason: 'other' };
   if (r.url.endsWith('/knowledge/answers'))
     return { question: `how do I request leave ${QUESTION_MARKER}` };
   return {};
