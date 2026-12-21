@@ -2,7 +2,7 @@ import { PostgresAuditStore } from '@hr/audit';
 import { demoHrScopes, hrisRelationships, noHrScopes } from '@hr/authorization';
 import { ConfigError, loadConfig } from '@hr/config';
 import { checkDatabaseReadiness, createPool } from '@hr/database';
-import { createHRISProvider } from '@hr/hris';
+import { buildHRISProvider, hrisCallBudgetMs } from '@hr/hris';
 import { PostgresIdempotencyStore } from '@hr/idempotency';
 import { KnowledgeService, LocalFixtureKnowledgeSource } from '@hr/knowledge';
 import { LeaveService, PostgresLeaveWorkflowStore } from '@hr/leave';
@@ -32,7 +32,18 @@ async function main(): Promise<void> {
   const pool = createPool(config.database);
   const { auth } = config;
   // Only the mock exists (config refuses anything else): synthetic data, marked isMock.
-  const hris = createHRISProvider(config.providers.hris);
+  // Every call goes through the resilience layer (time limit, read retries, breaker).
+  // The app's logger exists only after buildApp; the provider is built before it.
+  const hrisLog: { current?: { warn: (obj: object, msg: string) => void } } = {};
+  const hris = buildHRISProvider(config, {
+    onCall: (event) => {
+      const outage = event.error === 'unavailable' || event.error === 'timeout';
+      if (outage || event.attempts > 1) hrisLog.current?.warn(event, 'HRIS call degraded');
+    },
+  });
+  // Backstop for R6: a transaction left idle longer than one HRIS call can take (plus a
+  // margin) is ended by PostgreSQL, which releases its row locks.
+  const txGuards = { idleInTransactionTimeoutMs: hrisCallBudgetMs(config.hrisResilience) + 5_000 };
   const verifier = createTokenVerifier({
     tenantId: auth.tenantId,
     audience: auth.audience,
@@ -45,7 +56,7 @@ async function main(): Promise<void> {
   });
   const onboarding = new OnboardingService({
     hris,
-    store: new PostgresOnboardingStore(pool),
+    store: new PostgresOnboardingStore(pool, txGuards),
     now: () => new Date(),
     timeZone: config.leave.businessTimeZone,
   });
@@ -61,7 +72,7 @@ async function main(): Promise<void> {
     leave: {
       service: new LeaveService({
         hris,
-        store: new PostgresLeaveWorkflowStore(pool),
+        store: new PostgresLeaveWorkflowStore(pool, txGuards),
         now: () => new Date(),
         timeZone: config.leave.businessTimeZone,
         draftTtlMinutes: config.leave.draftTtlMinutes,
@@ -77,6 +88,8 @@ async function main(): Promise<void> {
       timeZone: config.leave.businessTimeZone,
     }),
   });
+
+  hrisLog.current = app.log.child({ component: 'hris' });
 
   // Notifications: transactional outbox → log sink until the Teams sink exists (M5).
   const dispatcherLog = app.log.child({ component: 'outbox' });

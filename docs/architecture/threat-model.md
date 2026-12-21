@@ -85,15 +85,27 @@ Method: STRIDE over the trust boundaries in [overview.md](overview.md#3-trust-bo
 - **Dependencies:** 0 known vulnerabilities (production and development); production licenses are all permissive (MIT, ISC, BSD-3-Clause, BlueOak-1.0.0); CI audits production at _high_ and everything at _critical_.
 - **CI:** checkout without persisted credentials, `contents: read` permissions, and gitleaks over history and tree.
 
+## HRIS call resilience (R6, partly closed 2026-12-21)
+
+Every HRIS call goes through `ResilientHRISProvider`, which the application always builds (`buildHRISProvider`):
+
+- **Time limit** per attempt (`HRIS_TIMEOUT_MS`, default 5 s), enforced even if an adapter ignores its abort signal.
+- **Retries for reads only** (`HRIS_READ_ATTEMPTS`, default 2), with jittered exponential backoff. Writes get one attempt: a timed-out write has an unknown outcome and is retried by the caller with the same idempotency key.
+- **Circuit breaker:** after `HRIS_BREAKER_THRESHOLD` (5) consecutive outages, calls fail fast with `unavailable` for `HRIS_BREAKER_COOLDOWN_MS` (30 s), then one probe is let through.
+- **An adapter that throws** is reported as `unavailable`; the error text is never logged.
+- **Row locks:** leave and onboarding transactions set `idle_in_transaction_session_timeout` to the longest one HRIS call can take plus 5 s (15.2 s by default). If a transaction sits idle longer, PostgreSQL ends it, its writes roll back and its locks are released; the connection is destroyed, not reused.
+
+What remains for R6 needs a real adapter: vendor pagination, rate limits and error mapping, and a load test against the vendor sandbox.
+
 ## Residual risks (accepted for the MVP, open before production)
 
-| #   | Risk                                                                                                       | Why it remains                                 | Needed before production                                                        |
-| --- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------- |
-| R1  | Real Entra tokens, guest claims and Conditional Access never tested                                        | No tenant (B1, B2)                             | Real-tenant tests of T1, T2 and T15–T16                                         |
-| R2  | Teams adapter (Bot Framework request validation, SSO token exchange) not built                             | No bot registration (B4)                       | Adapter with the Teams SDK, plus a real Teams test of T32–T35                   |
-| R3  | The audit log can be altered by a DB owner using DDL                                                       | No external immutable store                    | Ship audit events to WORM or SIEM storage; separate DBA duties                  |
-| R4  | Rate limiting is per instance                                                                              | In-memory store                                | Shared store, or a gateway-level limit (ADR-003)                                |
-| R5  | No retention or deletion of workflow data, keys and audit                                                  | Periods undecided (B9)                         | DPIA, retention jobs, deletion runbook                                          |
-| R6  | A real HRIS adapter brings new failure modes (latency while a row lock is held, pagination, vendor errors) | Mock only (B5)                                 | Contract suite green on the adapter; timeouts on HRIS calls inside transactions |
-| R7  | A real AI provider may behave differently from the mock (paraphrase, injection resistance)                 | No vendor (B8)                                 | Run the same injection and grounding suites; prompt regression tests            |
-| R8  | GitHub Actions are pinned by major tag, not by commit SHA                                                  | The session could not read action repositories | Pin each action to a reviewed commit SHA                                        |
+| #   | Risk                                                                                                      | Why it remains                                 | Needed before production                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| R1  | Real Entra tokens, guest claims and Conditional Access never tested                                       | No tenant (B1, B2)                             | Real-tenant tests of T1, T2 and T15–T16                                                                                 |
+| R2  | Teams adapter (Bot Framework request validation, SSO token exchange) not built                            | No bot registration (B4)                       | Adapter with the Teams SDK, plus a real Teams test of T32–T35                                                           |
+| R3  | The audit log can be altered by a DB owner using DDL                                                      | No external immutable store                    | Ship audit events to WORM or SIEM storage; separate DBA duties                                                          |
+| R4  | Rate limiting is per instance                                                                             | In-memory store                                | Shared store, or a gateway-level limit (ADR-003)                                                                        |
+| R5  | No retention or deletion of workflow data, keys and audit                                                 | Periods undecided (B9)                         | DPIA, retention jobs, deletion runbook                                                                                  |
+| R6  | A real HRIS adapter brings new failure modes (pagination, vendor errors and limits, behaviour under load) | Mock only (B5); vendor is Talexio              | Contract suite green on the adapter (it already runs behind the resilience layer); load test against the vendor sandbox |
+| R7  | A real AI provider may behave differently from the mock (paraphrase, injection resistance)                | No vendor (B8)                                 | Run the same injection and grounding suites; prompt regression tests                                                    |
+| R8  | GitHub Actions are pinned by major tag, not by commit SHA                                                 | The session could not read action repositories | Pin each action to a reviewed commit SHA                                                                                |

@@ -50,7 +50,7 @@ Totals at M8: 560 unit/contract/emulation tests and 49 PostgreSQL integration te
 
 ## 5. Before production (in addition to §4)
 
-1. Close residual risks R1–R8 in the [threat model](../architecture/threat-model.md#residual-risks-accepted-for-the-mvp-open-before-production): real-tenant and real-Teams tests, external immutable audit, a shared rate-limit store, retention jobs, HRIS timeouts inside transactions, AI suites on the chosen provider, and SHA-pinned CI actions.
+1. Close residual risks R1–R8 in the [threat model](../architecture/threat-model.md#residual-risks-accepted-for-the-mvp-open-before-production): real-tenant and real-Teams tests, external immutable audit, a shared rate-limit store, retention jobs, the remaining HRIS adapter work (R6: timeouts, retries, breaker and transaction guards are in place), AI suites on the chosen provider, and SHA-pinned CI actions.
 2. Decide the HR scope source (M2-4); today HR has no record access outside demo configuration.
 3. Run a penetration test and a load test on the target hosting, with real latency to the HRIS.
 4. Add monitoring and alerting (readiness, outbox backlog, denial spikes) and on-call ownership, following the [operations runbook](../runbooks/operations.md).

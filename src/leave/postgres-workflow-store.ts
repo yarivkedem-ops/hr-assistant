@@ -1,3 +1,4 @@
+import { inTransaction, type TransactionGuards } from '@hr/database';
 import type pg from 'pg';
 import type { EmployeeId } from '@hr/hris';
 import type {
@@ -157,22 +158,14 @@ class PgTx implements LeaveWorkflowTx {
 export class PostgresLeaveWorkflowStore implements LeaveWorkflowStore {
   readonly #pool: pg.Pool;
 
-  constructor(pool: pg.Pool) {
+  readonly #guards: TransactionGuards;
+
+  constructor(pool: pg.Pool, guards: TransactionGuards = {}) {
     this.#pool = pool;
+    this.#guards = guards;
   }
 
   async transaction<T>(work: (tx: LeaveWorkflowTx) => Promise<T>): Promise<T> {
-    const client = await this.#pool.connect();
-    try {
-      await client.query('BEGIN');
-      const result = await work(new PgTx(client));
-      await client.query('COMMIT');
-      return result;
-    } catch (err) {
-      await client.query('ROLLBACK').catch(() => undefined);
-      throw err;
-    } finally {
-      client.release();
-    }
+    return inTransaction(this.#pool, (client) => work(new PgTx(client)), this.#guards);
   }
 }

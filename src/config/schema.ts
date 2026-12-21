@@ -59,6 +59,18 @@ export const envSchema = z.object({
    */
   AUTH_JWKS_FILE: z.string().min(1).optional(),
 
+  // --- HRIS call resilience (threat model R6) -----------------------------------------
+  /** Time limit for one attempt of one HRIS call. */
+  HRIS_TIMEOUT_MS: z.coerce.number().int().min(100).max(60_000).default(5_000),
+  /** Total attempts for an HRIS read (1 = no retry). Writes are never retried automatically. */
+  HRIS_READ_ATTEMPTS: z.coerce.number().int().min(1).max(5).default(2),
+  /** First retry delay for a read; doubles each retry, with full jitter. */
+  HRIS_RETRY_BASE_DELAY_MS: z.coerce.number().int().min(0).max(5_000).default(200),
+  /** Consecutive failed HRIS calls that open the circuit breaker. */
+  HRIS_BREAKER_THRESHOLD: z.coerce.number().int().min(1).max(100).default(5),
+  /** How long the breaker stays open before one probe call is let through. */
+  HRIS_BREAKER_COOLDOWN_MS: z.coerce.number().int().min(1_000).max(600_000).default(30_000),
+
   // --- Leave workflow (M4) -----------------------------------------------------------
   /** Time zone that defines "today" for notice and retroactive-date rules. */
   BUSINESS_TIME_ZONE: z

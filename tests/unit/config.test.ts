@@ -235,3 +235,27 @@ describe('leave workflow configuration (M4)', () => {
     ).toBe(true);
   });
 });
+
+describe('HRIS resilience configuration (R6)', () => {
+  it('has bounded defaults', () => {
+    expect(loadConfig(baseEnv()).hrisResilience).toEqual({
+      timeoutMs: 5_000,
+      readAttempts: 2,
+      retryBaseDelayMs: 200,
+      breakerThreshold: 5,
+      breakerCooldownMs: 30_000,
+    });
+  });
+
+  it.each([
+    ['HRIS_TIMEOUT_MS', '50'],
+    ['HRIS_TIMEOUT_MS', '120000'],
+    ['HRIS_READ_ATTEMPTS', '0'],
+    ['HRIS_READ_ATTEMPTS', '6'],
+    ['HRIS_RETRY_BASE_DELAY_MS', '-1'],
+    ['HRIS_BREAKER_THRESHOLD', '0'],
+    ['HRIS_BREAKER_COOLDOWN_MS', '500'],
+  ])('rejects %s=%s', (name, value) => {
+    expect(problemsOf(baseEnv({ [name]: value })).some((p) => p.startsWith(`${name}:`))).toBe(true);
+  });
+});
