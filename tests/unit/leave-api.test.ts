@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { demoHrScopes, type HrScopeResolver } from '@hr/authorization';
 import { createHRISProvider, type HRISProvider } from '@hr/hris';
 import { SYNTHETIC_OIDS } from '@hr/identity/testing';
-import { LeaveService } from '@hr/leave';
+import { LeaveService, LeaveStatusSync } from '@hr/leave';
 import { OutboxDispatcher, RecordingNotificationSink } from '@hr/notifications';
 import { buildApp } from '../../apps/api/src/app';
 import { hrisAuthFixture, MOCK_NOW } from '../helpers/auth';
@@ -785,6 +785,74 @@ describe('lifecycle and HRIS capability branches', () => {
     expect(res.statusCode).toBe(501);
     expect(res.json()).toMatchObject({ reason: 'not_supported' });
     expect(env.workflow.events).toEqual([]);
+  });
+
+  describe('status sync with the HRIS (ADR-012 case 2)', () => {
+    const syncFor = (env: Env) =>
+      new LeaveStatusSync({
+        hris: env.hris,
+        store: env.workflow,
+        now: () => env.clock.now,
+        intervalMs: 60_000,
+      });
+
+    async function submit(env: Env): Promise<string> {
+      const noa = await env.as('noa');
+      const d = (await noa.post('/leave-requests', vacation('2027-01-03', '2027-01-05'))).json<{
+        draft: { draftId: string };
+      }>();
+      const c = await noa.post(`/leave-requests/drafts/${d.draft.draftId}/confirm`);
+      return c.json<{ leaveRequest: { leaveRequestId: string } }>().leaveRequest.leaveRequestId;
+    }
+
+    const approvedFor = (env: Env, id: string) =>
+      env.workflow.events.filter(
+        (e) => e.eventType === 'leave.approved' && e.leaveRequestId === id,
+      );
+
+    it('approval in the app notifies once; the sync does not repeat it', async () => {
+      const env = await make();
+      const id = await submit(env);
+      expect(
+        (await (await env.as('eitan')).post(`/approvals/${id}/decision`, { decision: 'approve' }))
+          .statusCode,
+      ).toBe(200);
+      expect(approvedFor(env, id)).toHaveLength(1);
+      env.workflow.makeWatchesDue();
+      await syncFor(env).run();
+      expect(approvedFor(env, id)).toHaveLength(1);
+    });
+
+    it('approval in the HRIS itself reaches the employee through the sync', async () => {
+      const env = await make({ approvalUrl: 'https://talexio.example.test/leave/approvals' });
+      const id = await submit(env);
+      expect(
+        (await (await env.as('eitan')).post(`/approvals/${id}/decision`, { decision: 'approve' }))
+          .statusCode,
+      ).toBe(501);
+      // The manager decides in the HRIS's own UI.
+      await env.hris.decideLeaveRequest(
+        id,
+        { decision: 'approve', deciderId: 'E-1002' },
+        { correlationId: 'corr-hris-ui-0001', idempotencyKey: 'hris-ui-approve-0001' },
+      );
+      expect(approvedFor(env, id)).toHaveLength(0);
+      await syncFor(env).run();
+      expect(approvedFor(env, id)).toEqual([
+        expect.objectContaining({ recipient: { kind: 'employee', employeeId: 'E-1011' } }),
+      ]);
+    });
+
+    it('a request the employee cancels in the app is not reported as cancelled in the HRIS', async () => {
+      const env = await make();
+      const id = await submit(env);
+      expect((await (await env.as('noa')).post(`/leave-requests/${id}/cancel`)).statusCode).toBe(
+        200,
+      );
+      env.workflow.makeWatchesDue();
+      await syncFor(env).run();
+      expect(env.workflow.events.map((e) => e.eventType)).not.toContain('leave.cancelled_in_hris');
+    });
   });
 
   it('balances, leave types and filters', async () => {

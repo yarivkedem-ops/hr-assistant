@@ -5,7 +5,7 @@ import { checkDatabaseReadiness, createPool } from '@hr/database';
 import { buildHRISProvider, hrisCallBudgetMs } from '@hr/hris';
 import { PostgresIdempotencyStore } from '@hr/idempotency';
 import { KnowledgeService, LocalFixtureKnowledgeSource } from '@hr/knowledge';
-import { LeaveService, PostgresLeaveWorkflowStore } from '@hr/leave';
+import { LeaveService, LeaveStatusSync, PostgresLeaveWorkflowStore } from '@hr/leave';
 import { OnboardingService, PostgresOnboardingStore } from '@hr/onboarding';
 import { createAIProvider } from '@hr/ai-providers';
 import { LoggingNotificationSink, OutboxDispatcher, PostgresOutboxStore } from '@hr/notifications';
@@ -129,6 +129,7 @@ async function main(): Promise<void> {
     const timer = setTimeout(() => process.exit(1), 10_000);
     timer.unref();
     clearInterval(reminders);
+    clearInterval(statusSyncTimer);
     void dispatcher
       .stop()
       .then(() => app.close())
@@ -160,6 +161,25 @@ async function main(): Promise<void> {
       });
   }, config.onboarding.reminderIntervalMs);
   reminders.unref();
+
+  // Leave status sync (ADR-012 case 2): tells employees about decisions made in the HRIS.
+  const statusSync = new LeaveStatusSync({
+    hris,
+    store: new PostgresLeaveWorkflowStore(pool, txGuards),
+    now: () => new Date(),
+    intervalMs: config.leave.statusSyncIntervalMs,
+  });
+  const statusSyncTimer = setInterval(() => {
+    statusSync
+      .run()
+      .then((r) => {
+        if (r.changed + r.failed > 0) app.log.info(r, 'leave status sync');
+      })
+      .catch((err: unknown) => {
+        app.log.error({ err }, 'leave status sync failed');
+      });
+  }, config.leave.statusSyncIntervalMs);
+  statusSyncTimer.unref();
 }
 
 main().catch((err: unknown) => {

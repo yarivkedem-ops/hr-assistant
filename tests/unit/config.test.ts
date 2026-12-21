@@ -212,6 +212,7 @@ describe('leave workflow configuration (M4)', () => {
       draftTtlMinutes: 30,
       outboxPollMs: 5_000,
       hrScopesDemo: [],
+      statusSyncIntervalMs: 300_000,
     });
   });
 
@@ -219,6 +220,7 @@ describe('leave workflow configuration (M4)', () => {
     ['BUSINESS_TIME_ZONE', 'Mars/Olympus'],
     ['LEAVE_DRAFT_TTL_MINUTES', '0'],
     ['OUTBOX_POLL_MS', '10'],
+    ['LEAVE_STATUS_SYNC_INTERVAL_MS', '1000'],
     ['HR_SCOPES_DEMO', 'Dept Ops'],
     ['HRIS_APPROVAL_URL', 'http://talexio.example.test/approvals'],
     ['HRIS_APPROVAL_URL', 'javascript:alert(1)'],

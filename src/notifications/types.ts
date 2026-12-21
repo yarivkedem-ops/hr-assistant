@@ -10,6 +10,8 @@ export const outboxEventTypes = [
   'leave.cancelled',
   'leave.exception_raised',
   'leave.exception_rejected',
+  /** The HRIS cancelled a request (not the employee); sent to the employee. */
+  'leave.cancelled_in_hris',
   'onboarding.case_opened',
   'onboarding.task_due_soon',
   'onboarding.task_overdue',

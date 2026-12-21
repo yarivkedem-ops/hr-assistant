@@ -7,6 +7,8 @@ import type {
   LeaveWorkflowStore,
   LeaveWorkflowTx,
   NewLeaveDraft,
+  StatusWatch,
+  WatchStatus,
 } from './workflow-store';
 import { enqueueOutboxEvents, type OutboxEventInput } from '@hr/notifications';
 
@@ -151,6 +153,69 @@ class PgTx implements LeaveWorkflowTx {
 
   async enqueue(events: readonly OutboxEventInput[]): Promise<void> {
     await enqueueOutboxEvents(this.#c, events);
+  }
+
+  async watchStatus(w: {
+    readonly leaveRequestId: string;
+    readonly employeeId: EmployeeId;
+    readonly status: WatchStatus;
+  }): Promise<void> {
+    await this.#c.query(
+      `INSERT INTO hr.leave_status_watch (leave_request_id, employee_id, last_status, closed_at)
+       VALUES ($1, $2, $3, CASE WHEN $3 IN ('pending_approval', 'needs_information') THEN NULL ELSE now() END)
+       ON CONFLICT (leave_request_id) DO NOTHING`,
+      [w.leaveRequestId, w.employeeId, w.status],
+    );
+  }
+
+  async recordStatus(
+    leaveRequestId: string,
+    to: WatchStatus,
+    from?: WatchStatus,
+  ): Promise<boolean> {
+    const { rowCount } = await this.#c.query(
+      `UPDATE hr.leave_status_watch
+          SET last_status = $2, updated_at = now(),
+              closed_at = CASE WHEN $2 IN ('pending_approval', 'needs_information') THEN NULL
+                               ELSE coalesce(closed_at, now()) END
+        WHERE leave_request_id = $1 AND ($3::text IS NULL OR last_status = $3)
+          AND last_status IS DISTINCT FROM $2`,
+      [leaveRequestId, to, from ?? null],
+    );
+    return (rowCount ?? 0) > 0;
+  }
+
+  async claimStatusChecks(limit: number, leaseMs: number): Promise<StatusWatch[]> {
+    const { rows } = await this.#c.query<{
+      leave_request_id: string;
+      employee_id: string;
+      last_status: WatchStatus;
+      created_at: Date;
+    }>(
+      `UPDATE hr.leave_status_watch w
+          SET next_check_at = now() + make_interval(secs => $2::double precision / 1000)
+         FROM (SELECT leave_request_id FROM hr.leave_status_watch
+                WHERE closed_at IS NULL AND next_check_at <= now()
+                ORDER BY next_check_at, leave_request_id
+                LIMIT $1 FOR UPDATE SKIP LOCKED) due
+        WHERE w.leave_request_id = due.leave_request_id
+        RETURNING w.leave_request_id, w.employee_id, w.last_status, w.created_at`,
+      [limit, leaseMs],
+    );
+    return rows.map((r) => ({
+      leaveRequestId: r.leave_request_id,
+      employeeId: r.employee_id as EmployeeId,
+      lastStatus: r.last_status,
+      createdAt: r.created_at.toISOString(),
+    }));
+  }
+
+  async closeWatch(leaveRequestId: string): Promise<void> {
+    await this.#c.query(
+      `UPDATE hr.leave_status_watch SET closed_at = now(), updated_at = now()
+        WHERE leave_request_id = $1 AND closed_at IS NULL`,
+      [leaveRequestId],
+    );
   }
 }
 

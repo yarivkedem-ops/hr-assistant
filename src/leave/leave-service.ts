@@ -19,7 +19,14 @@ import { AppError, parseOrThrow } from '@hr/shared';
 import { z } from 'zod';
 import { businessDate, daysBetween } from './calendar';
 import { evaluateLeaveRequest, type LeaveEvaluation, type LeaveRuleParams } from './rules';
-import type { LeaveDraft, LeaveWorkflowStore, LeaveWorkflowTx } from './workflow-store';
+import {
+  isOpenStatus,
+  watchStatuses,
+  type LeaveDraft,
+  type LeaveWorkflowStore,
+  type LeaveWorkflowTx,
+  type WatchStatus,
+} from './workflow-store';
 
 /**
  * Authorizes one action on one record and audits the outcome (the API passes
@@ -51,6 +58,9 @@ export type ApprovalMode =
   /** Case 2: in the HRIS's own UI. `deepLink` is null when the HRIS gave no usable address. */
   | { readonly mode: 'in_hris'; readonly deepLink: string | null }
   | { readonly mode: 'not_supported' };
+
+const isWatchStatus = (s: string): s is WatchStatus =>
+  (watchStatuses as readonly string[]).includes(s);
 
 /** Only plain https addresses are ever shown as a link. */
 const safeLink = (url: string | undefined): string | null =>
@@ -505,6 +515,14 @@ export class LeaveService {
       );
     }
     await tx.enqueue(events);
+    // Follow the request until it is decided, so a decision made in the HRIS's own UI
+    // (ADR-012 case 2) still reaches the employee (LeaveStatusSync).
+    if (isWatchStatus(created.status) && isOpenStatus(created.status))
+      await tx.watchStatus({
+        leaveRequestId: created.leaveRequestId,
+        employeeId: draft.employeeId,
+        status: created.status,
+      });
     return created;
   }
 
@@ -524,17 +542,18 @@ export class LeaveService {
         this.#ctx(hrisKey('cancel', actor.oid, idempotencyKey)),
       ),
     );
-    if (r.status !== 'cancelled' && r.approverId !== null) {
-      await this.#d.store.transaction((tx) =>
-        tx.enqueue([
+    await this.#d.store.transaction(async (tx) => {
+      if (r.status !== 'cancelled' && r.approverId !== null)
+        await tx.enqueue([
           this.#event(
             'leave.cancelled',
-            { kind: 'employee', employeeId: r.approverId as EmployeeId },
+            { kind: 'employee', employeeId: r.approverId },
             { leaveRequestId },
           ),
-        ]),
-      );
-    }
+        ]);
+      // The employee cancelled it themselves: no "cancelled in the HR system" notice.
+      await tx.recordStatus(leaveRequestId, 'cancelled');
+    });
     return requestView(cancelled);
   }
 
@@ -626,15 +645,17 @@ export class LeaveService {
         request_information: 'leave.information_requested',
       } as const
     )[body.decision];
-    await this.#d.store.transaction((tx) =>
-      tx.enqueue([
+    await this.#d.store.transaction(async (tx) => {
+      await tx.enqueue([
         this.#event(
           eventType,
           { kind: 'employee', employeeId: decided.employeeId },
           { leaveRequestId },
         ),
-      ]),
-    );
+      ]);
+      // The employee is told here; the status sync must not tell them again.
+      if (isWatchStatus(decided.status)) await tx.recordStatus(leaveRequestId, decided.status);
+    });
     return requestView(decided);
   }
 

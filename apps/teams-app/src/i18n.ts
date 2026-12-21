@@ -154,6 +154,8 @@ const en = {
   'notify.leave.cancelled': 'Leave request {id} was cancelled by the employee.',
   'notify.leave.exception_raised': 'A leave request needs HR review.',
   'notify.leave.exception_rejected': 'HR did not release your leave request.',
+  'notify.leave.cancelled_in_hris':
+    'Your leave request {id} ({dates}) was cancelled in the HR system.',
 } as const;
 
 export type StringKey = keyof typeof en;
@@ -295,6 +297,7 @@ const he: Record<StringKey, string> = {
   'notify.leave.information_requested': 'המנהל/ת ביקש/ה מידע נוסף לגבי {id}.',
   'notify.leave.cancelled': 'בקשת החופשה {id} בוטלה על ידי העובד/ת.',
   'notify.leave.exception_raised': 'בקשת חופשה דורשת בדיקה של משאבי אנוש.',
+  'notify.leave.cancelled_in_hris': 'בקשת החופשה שלך {id} ({dates}) בוטלה במערכת משאבי האנוש.',
   'notify.leave.exception_rejected': 'משאבי אנוש לא העבירו את בקשת החופשה שלך.',
 };
 

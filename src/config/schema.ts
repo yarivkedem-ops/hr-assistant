@@ -95,6 +95,16 @@ export const envSchema = z.object({
     .string()
     .regex(/^https:\/\/[^\s"<>]{1,2040}$/, 'must be an https:// address')
     .optional(),
+  /**
+   * How often requests waiting for a decision in the HRIS are re-checked, so the employee
+   * hears about a decision made in the HRIS's own UI (ADR-012 case 2).
+   */
+  LEAVE_STATUS_SYNC_INTERVAL_MS: z.coerce
+    .number()
+    .int()
+    .min(10_000)
+    .max(86_400_000)
+    .default(300_000),
   /** Outbox dispatcher poll interval. */
   OUTBOX_POLL_MS: z.coerce.number().int().min(200).max(60_000).default(5_000),
   /** How often the onboarding reminder / overdue scan runs (M7). */

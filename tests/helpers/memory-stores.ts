@@ -12,6 +12,8 @@ import type {
   LeaveWorkflowStore,
   LeaveWorkflowTx,
   NewLeaveDraft,
+  StatusWatch,
+  WatchStatus,
 } from '@hr/leave';
 import type { OutboxEventInput, OutboxStore, PendingNotification } from '@hr/notifications';
 import type { EmployeeId } from '@hr/hris';
@@ -30,13 +32,22 @@ interface StoredEvent extends OutboxEventInput {
 export class MemoryWorkflowStore implements LeaveWorkflowStore, OutboxStore {
   drafts = new Map<string, LeaveDraft>();
   events: StoredEvent[] = [];
+  /** Status watches (leave status sync). `nextCheckAt` in ms; 0 = due now. */
+  watches = new Map<string, StatusWatch & { nextCheckAt: number; closed: boolean }>();
+
+  /** Makes every open watch due now (a later run in a test). */
+  makeWatchesDue(): void {
+    for (const w of this.watches.values()) w.nextCheckAt = 0;
+  }
   #queue: Promise<unknown> = Promise.resolve();
 
   transaction<T>(work: (tx: LeaveWorkflowTx) => Promise<T>): Promise<T> {
     // Serialize transactions (row locks in PostgreSQL).
     const run = this.#queue.then(async () => {
       const drafts = new Map(this.drafts);
+      const watches = new Map([...this.watches].map(([k, v]) => [k, { ...v }]));
       const events: StoredEvent[] = [];
+      const open = (st: WatchStatus) => st === 'pending_approval' || st === 'needs_information';
       const now = () => new Date().toISOString();
       const tx: LeaveWorkflowTx = {
         insertDraft: (d: NewLeaveDraft) => {
@@ -90,9 +101,52 @@ export class MemoryWorkflowStore implements LeaveWorkflowStore, OutboxStore {
             });
           return Promise.resolve();
         },
+        watchStatus: (w) => {
+          if (!watches.has(w.leaveRequestId))
+            watches.set(w.leaveRequestId, {
+              leaveRequestId: w.leaveRequestId,
+              employeeId: w.employeeId,
+              lastStatus: w.status,
+              createdAt: now(),
+              nextCheckAt: 0,
+              closed: !open(w.status),
+            });
+          return Promise.resolve();
+        },
+        recordStatus: (id, to, from) => {
+          const w = watches.get(id);
+          if (
+            w === undefined ||
+            w.lastStatus === to ||
+            (from !== undefined && w.lastStatus !== from)
+          )
+            return Promise.resolve(false);
+          watches.set(id, { ...w, lastStatus: to, closed: !open(to) ? true : false });
+          return Promise.resolve(true);
+        },
+        claimStatusChecks: (limit, leaseMs) => {
+          const due = [...watches.values()]
+            .filter((w) => !w.closed && w.nextCheckAt <= Date.now())
+            .slice(0, limit);
+          for (const w of due) w.nextCheckAt = Date.now() + leaseMs;
+          return Promise.resolve(
+            due.map(({ leaveRequestId, employeeId, lastStatus, createdAt }) => ({
+              leaveRequestId,
+              employeeId,
+              lastStatus,
+              createdAt,
+            })),
+          );
+        },
+        closeWatch: (id) => {
+          const w = watches.get(id);
+          if (w !== undefined) w.closed = true;
+          return Promise.resolve();
+        },
       };
       const result = await work(tx);
       this.drafts = drafts;
+      this.watches = watches;
       this.events.push(...events);
       return result;
     });

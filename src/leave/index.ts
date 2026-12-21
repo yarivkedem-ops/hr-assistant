@@ -25,10 +25,15 @@ export {
 export { PostgresLeaveWorkflowStore } from './postgres-workflow-store';
 export {
   draftStatuses,
+  isOpenStatus,
+  watchStatuses,
   type DraftPatch,
   type DraftStatus,
   type LeaveDraft,
   type LeaveWorkflowStore,
   type LeaveWorkflowTx,
   type NewLeaveDraft,
+  type StatusWatch,
+  type WatchStatus,
 } from './workflow-store';
+export { LeaveStatusSync, type LeaveStatusSyncDeps, type StatusSyncResult } from './status-sync';
