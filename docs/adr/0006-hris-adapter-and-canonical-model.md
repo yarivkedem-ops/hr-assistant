@@ -34,3 +34,7 @@ Implemented in `src/hris`. The model, capability matrix and mock dataset are doc
 - **Identity Mapper** (`src/identity/identity-mapper.ts`) maps oid → employee on every request, with no cache. An HRIS outage leaves the actor unlinked (`unavailable`), so record access is denied rather than guessed. A terminated person is refused (decision M3-1).
 - **Derived Manager:** `hrisRelationships()` answers `directReport` from `getManager` and `listDirectReports`. `unavailable` or `timeout` makes `authorize()` deny; `not_found` or `not_supported` means "no relation".
 - **Contract suite** (`tests/contract/hris-contract.ts`) is provider-agnostic. A real adapter supplies a fixture and must pass the same suite. Mutation checks confirmed that it catches broken idempotency and self-approval.
+
+## Resilience layer (2026-12-21)
+
+`buildHRISProvider` wraps the configured adapter in `ResilientHRISProvider` (`src/hris/resilience`): a per-attempt time limit, retries with backoff for reads only, a circuit breaker, and thrown errors reported as `unavailable`. Adapters do not implement these themselves and cannot opt out. `createHRISProvider` still returns the raw adapter, for tests of adapter behaviour. The contract suite runs on both the raw mock and the wrapped mock. Details and defaults: [threat model, HRIS call resilience](../architecture/threat-model.md#hris-call-resilience-r6-partly-closed-2026-12-21).

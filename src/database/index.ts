@@ -6,3 +6,4 @@ export {
   type DatabaseConfig,
   type ReadinessResult,
 } from './pool';
+export { inTransaction, type TransactionGuards } from './transaction';

@@ -15,4 +15,13 @@ export {
   type OnboardingCapabilities,
 } from './interfaces/hris-provider';
 export * from './model/canonical';
-export { createHRISProvider, type HrisProviderOptions } from './factory';
+export { buildHRISProvider, createHRISProvider, type HrisProviderOptions } from './factory';
+export {
+  defaultHrisResilience,
+  hrisCallBudgetMs,
+  ResilientHRISProvider,
+  type BreakerState,
+  type HrisCallEvent,
+  type HrisResilienceHooks,
+  type HrisResilienceOptions,
+} from './resilience/resilient-hris-provider';

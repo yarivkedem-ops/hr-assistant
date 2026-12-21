@@ -19,6 +19,14 @@ export interface AppConfig {
     readonly userMax: number;
   };
   readonly providers: { readonly hris: 'mock'; readonly ai: 'mock' };
+  /** Applied to every HRIS provider (threat model R6). */
+  readonly hrisResilience: {
+    readonly timeoutMs: number;
+    readonly readAttempts: number;
+    readonly retryBaseDelayMs: number;
+    readonly breakerThreshold: number;
+    readonly breakerCooldownMs: number;
+  };
   /** Always true in M1–M8: every HR record is synthetic and must be visibly marked. */
   readonly dataMode: 'MOCK';
   readonly database: {
@@ -132,6 +140,13 @@ export function loadConfig(
       userMax: e.RATE_LIMIT_USER_MAX,
     }),
     providers: Object.freeze({ hris: e.HRIS_PROVIDER, ai: e.AI_PROVIDER }),
+    hrisResilience: Object.freeze({
+      timeoutMs: e.HRIS_TIMEOUT_MS,
+      readAttempts: e.HRIS_READ_ATTEMPTS,
+      retryBaseDelayMs: e.HRIS_RETRY_BASE_DELAY_MS,
+      breakerThreshold: e.HRIS_BREAKER_THRESHOLD,
+      breakerCooldownMs: e.HRIS_BREAKER_COOLDOWN_MS,
+    }),
     dataMode: 'MOCK',
     database: Object.freeze({
       url: dbUrl,
