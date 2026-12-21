@@ -110,6 +110,16 @@ jobs:
     name: Container image (build and smoke run)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Synthetic, CI-only values: the dev key script, compose interpolation and every step
+    # (including Stop) need the same ones.
+    env:
+      APP_ENV: test
+      AUTH_TENANT_ID: 00000000-0000-4000-8000-00000000d001
+      AUTH_AUDIENCE: api://hr-assistant-dev
+      POSTGRES_PASSWORD: CHANGE_ME_CI_OWNER
+      HR_APP_DB_PASSWORD: CHANGE_ME_CI_APP
+      POSTGRES_PORT: '55432'
+      API_PORT: '3000'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -132,13 +142,6 @@ jobs:
             ! ls /app/node_modules/tsx /app/node_modules/vitest /app/node_modules/esbuild 2>/dev/null
             test -z "$(find /app -name "*.ts" -not -path "*/node_modules/*")"'
       - name: Start PostgreSQL, run migrations, start the API (compose profile "app")
-        env:
-          POSTGRES_PASSWORD: CHANGE_ME_CI_OWNER
-          HR_APP_DB_PASSWORD: CHANGE_ME_CI_APP
-          AUTH_TENANT_ID: 00000000-0000-4000-8000-00000000d001
-          AUTH_AUDIENCE: api://hr-assistant-dev
-          POSTGRES_PORT: '55432'
-          API_PORT: '3000'
         run: docker compose -p ci -f infra/dev/docker-compose.yml --profile app up -d --no-build
       - name: Smoke checks
         run: |
