@@ -1,7 +1,7 @@
 import type { LeaveBalance, LeaveType } from '@hr/hris';
 import type { KnowledgeAnswer } from '@hr/knowledge';
 import type { ApprovalMode, DraftView, LeaveRequestView } from '@hr/leave';
-import type { CaseView, TaskView } from '@hr/onboarding';
+import type { CaseView, DashboardRow, TaskView } from '@hr/onboarding';
 import type { LeavePrefill } from '@hr/orchestrator';
 import { formatDate, formatRange, STRINGS, t, type Locale, type StringKey } from './i18n';
 
@@ -88,6 +88,8 @@ export function menuCard(
   c: CardContext,
   options: {
     readonly isManager: boolean;
+    /** HR role holders get the HR onboarding view. */
+    readonly isHr?: boolean;
     readonly reason?: 'unknown' | 'low_confidence' | 'ai_unavailable' | 'empty';
   },
 ): AdaptiveCard {
@@ -103,6 +105,9 @@ export function menuCard(
     execute(t(c.locale, 'menu.myhr'), 'menu.myhr', { actionId: c.actionId }),
     ...(options.isManager
       ? [execute(t(c.locale, 'menu.approvals'), 'menu.approvals', { actionId: c.actionId })]
+      : []),
+    ...(options.isHr === true
+      ? [execute(t(c.locale, 'menu.hrOnboarding'), 'menu.hrOnboarding', { actionId: c.actionId })]
       : []),
   ];
   return card(
@@ -660,6 +665,75 @@ export function onboardingDoneCard(c: CardContext, task: TaskView): AdaptiveCard
       }),
     ],
     [execute(t(c.locale, 'onboarding.title'), 'menu.onboarding', { actionId: c.actionId })],
+  );
+}
+
+/** HR view (ON-01): open cases in the HR scope, and a form to open a new case. */
+export function hrOnboardingCard(
+  c: CardContext,
+  v: { readonly items: readonly DashboardRow[] },
+): AdaptiveCard {
+  const rows: CardElement[] =
+    v.items.length === 0
+      ? [text(t(c.locale, 'hrOnboarding.none'))]
+      : v.items.slice(0, 20).map((r) =>
+          text(
+            [
+              t(c.locale, 'hrOnboarding.row', {
+                name: r.employeeDisplayName,
+                date: formatDate(r.startDate, c.locale),
+                progress: t(c.locale, 'onboarding.progress', {
+                  done: r.progress.done,
+                  total: r.progress.total,
+                }),
+              }),
+              ...(r.progress.overdue > 0
+                ? [t(c.locale, 'hrOnboarding.overdueCount', { count: r.progress.overdue })]
+                : []),
+            ].join(' · '),
+            r.progress.overdue > 0 ? { color: 'Attention' } : {},
+          ),
+        );
+  return card(
+    c.locale,
+    [
+      text(t(c.locale, 'hrOnboarding.title'), { size: 'Large', weight: 'Bolder' }),
+      text(t(c.locale, 'onboarding.sample'), { isSubtle: true, size: 'Small' }),
+      text(t(c.locale, 'hrOnboarding.open'), { weight: 'Bolder' }),
+      ...rows,
+      text(t(c.locale, 'hrOnboarding.new'), { weight: 'Bolder', separator: true }),
+      {
+        type: 'Input.Text',
+        id: 'employeeId',
+        label: t(c.locale, 'hrOnboarding.employeeId'),
+        isRequired: true,
+        maxLength: 64,
+        regex: '^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$',
+      },
+      { type: 'Input.Date', id: 'startDate', label: t(c.locale, 'hrOnboarding.startDate') },
+    ],
+    [
+      execute(t(c.locale, 'hrOnboarding.submit'), 'onboarding.open', { actionId: c.actionId }),
+      execute(t(c.locale, 'menu.title'), 'menu.show', { actionId: c.actionId }),
+    ],
+  );
+}
+
+export function caseOpenedCard(c: CardContext, v: CaseView): AdaptiveCard {
+  return card(
+    c.locale,
+    [
+      text(
+        t(c.locale, 'hrOnboarding.opened', {
+          id: v.employeeId,
+          date: formatDate(v.startDate, c.locale),
+          total: v.progress.total,
+        }),
+        { weight: 'Bolder' },
+      ),
+      text(t(c.locale, 'onboarding.sample'), { isSubtle: true, size: 'Small' }),
+    ],
+    [execute(t(c.locale, 'menu.hrOnboarding'), 'menu.hrOnboarding', { actionId: c.actionId })],
   );
 }
 

@@ -6,10 +6,18 @@ Code: [`src/onboarding`](../../src/onboarding). Decisions: M7-1 to M7-7 in [deci
 
 ## Flow
 
-1. **HR opens a case** (`POST /api/v1/onboarding/cases`, with an Idempotency-Key) for a pre-hire or active employee in HR's scope. The template is the most specific match by department and job title, and the start date defaults to the HRIS hire date.
+1. **HR opens a case** (`POST /api/v1/onboarding/cases`, with an Idempotency-Key, or in Teams: menu → "Onboarding (HR)") for a pre-hire or active employee in HR's scope. The template is the most specific match by department and job title, and the start date defaults to the HRIS hire date.
 2. **Tasks are created** from the template. Each has an owner kind (`new_hire`, `manager`, `hr`, `it`), an owner resolved from the HRIS (the new hire, the current manager, or none for HR/IT queue tasks), a due date (start date + offset), and a visibility.
 3. **Owners complete tasks** (`POST /onboarding/tasks/{id}/complete`). Completion uses a different action per owner kind: `complete_own` (the new hire or HR), `complete_as_manager` (the direct manager from the HRIS, or HR), and `complete_hr` (HR only, also for IT checklist steps). The last task closes the case.
 4. **Reminders and overdue notices** come from a scan every hour: one "due soon" reminder (within 2 days) and one overdue notice per task, through the outbox. The HR dashboard (`GET /onboarding/cases`) lists open cases in scope, with progress and overdue tasks.
+
+## In Teams (HR)
+
+HR role holders see "Onboarding (HR)" in the menu (Hebrew: "קליטה (משאבי אנוש)"). The card lists the open cases in their scope, with progress and the number of overdue tasks, and has a form with the employee's HRIS ID and an optional start date (empty = the HRIS hire date).
+
+- The form calls the same `openCase` as the API, so the same rules and authorization apply: HR outside the employee's scope, and anyone without the HR role, get "You do not have access to this", even with forged card data.
+- Each click carries its own action ID, which is the idempotency key: a repeated delivery of the same click opens one case. A second submission for the same employee is refused because a case is already open.
+- Rule violations (start date out of range, employee not eligible) come back as plain-language messages in the user's language.
 
 ## Visibility (ON-03)
 

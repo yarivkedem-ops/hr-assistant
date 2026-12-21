@@ -389,3 +389,75 @@ describe('Teams emulation — refusals, fallback and access (negative cases)', (
     }
   });
 });
+
+describe('Teams emulation — HR opens an onboarding case (ON-01)', () => {
+  it('HR in scope: the menu offers it, the form opens a case, the list shows it, a double click opens one case', async () => {
+    const h = await teamsHarness({ hrScopes: ['dept-ops'] });
+    const maya = h.emulator('maya');
+    expect(verbs(await maya.say('menu'))).toContain('menu.hrOnboarding');
+    const view = await maya.click('menu.hrOnboarding');
+    expect(maya.text(view)).toContain('No open onboarding cases in your scope.');
+    expect(maya.text(view)).toContain('SAMPLE onboarding template');
+
+    const opened = await maya.click('onboarding.open', { employeeId: 'E-1051', startDate: '' });
+    expect(maya.text(opened)).toMatch(
+      /Onboarding case opened for E-1051: starts 17 Jan 2027, 9 tasks\./,
+    );
+    expect(h.onboardingStore.cases.size).toBe(1);
+
+    const list = await maya.click('menu.hrOnboarding');
+    expect(maya.text(list)).toContain('Keren Dagan (demo)');
+
+    // Same form submitted again with a new click → refused, still one case.
+    const again = await maya.click('onboarding.open', { employeeId: 'E-1051' });
+    expect(maya.text(again)).toContain('This employee already has an open onboarding case.');
+    expect(h.onboardingStore.cases.size).toBe(1);
+  });
+
+  it('rule violations come back in the user language (Hebrew)', async () => {
+    const h = await teamsHarness({ hrScopes: ['dept-ops'] });
+    const maya = h.emulator('maya', 'he-IL');
+    await maya.say('תפריט');
+    await maya.click('menu.hrOnboarding');
+    const res = await maya.click('onboarding.open', {
+      employeeId: 'E-1051',
+      startDate: '2028-01-01',
+    });
+    expect(maya.text(res)).toContain(
+      'תאריך תחילת העבודה חייב להיות בין 30 יום אחורה ל-180 יום קדימה.',
+    );
+    expect(h.onboardingStore.cases.size).toBe(0);
+  });
+
+  it('HR outside the employee scope, and non-HR people, cannot open a case', async () => {
+    const outOfScope = await teamsHarness({ hrScopes: ['dept-fin'] });
+    const maya = outOfScope.emulator('maya');
+    await maya.say('menu');
+    await maya.click('menu.hrOnboarding');
+    const res = await maya.click('onboarding.open', { employeeId: 'E-1051' });
+    expect(maya.text(res)).toContain('You do not have access to this.');
+    expect(outOfScope.onboardingStore.cases.size).toBe(0);
+
+    const h = await teamsHarness({ hrScopes: ['dept-ops'] });
+    for (const p of ['noa', 'eitan', 'ben', 'hila']) {
+      expect(verbs(await h.emulator(p).say('menu')), p).not.toContain('menu.hrOnboarding');
+      const forged = await h.bot.handle({
+        activity: {
+          type: 'invoke',
+          name: 'adaptiveCard/action',
+          conversationType: 'personal',
+          action: {
+            verb: 'onboarding.open',
+            data: { actionId: `forged-open-${p}-0001`, employeeId: 'E-1051' },
+          },
+        },
+        userToken: await h.tokenFor(p),
+        correlationId: `corr-forged-${p}`,
+      });
+      expect(cardToText(forged.cards[0] as AdaptiveCard).lines, p).toContain(
+        'You do not have access to this.',
+      );
+    }
+    expect(h.onboardingStore.cases.size).toBe(0);
+  });
+});
