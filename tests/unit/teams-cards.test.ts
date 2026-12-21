@@ -5,6 +5,8 @@ import type { DraftView, LeaveRequestView } from '@hr/leave';
 import { RecordingNotificationSink } from '@hr/notifications';
 import {
   approvalsCard,
+  caseOpenedCard,
+  hrOnboardingCard,
   balancesCard,
   CARD_VERSION,
   decidedCard,
@@ -84,6 +86,41 @@ const all = (locale: Locale): Record<string, AdaptiveCard> => {
       types,
     }),
     approvalsEmpty: approvalsCard(c, { items: [], types }),
+    hrOnboarding: hrOnboardingCard(c, {
+      items: [
+        {
+          caseId: '00000000-0000-4000-8000-0000000000c1',
+          employeeId: 'E-1051' as EmployeeId,
+          employeeDisplayName: 'Keren Dagan (demo)',
+          startDate: '2027-01-17',
+          templateId: 'operations',
+          progress: { done: 2, total: 9, overdue: 1 },
+          overdueTasks: [],
+        },
+      ],
+    }),
+    hrOnboardingEmpty: hrOnboardingCard(c, { items: [] }),
+    caseOpened: caseOpenedCard(c, {
+      caseId: '00000000-0000-4000-8000-0000000000c1',
+      employeeId: 'E-1051' as EmployeeId,
+      startDate: '2027-01-17',
+      status: 'open',
+      templateId: 'operations',
+      templateVersion: 1,
+      progress: { done: 0, total: 9, overdue: 0 },
+      tasks: [],
+      isSample: true,
+    }),
+    approvalsInHris: approvalsCard(c, {
+      items: [{ ...lr, employeeDisplayName: 'Daniel Mor (demo)' }],
+      types,
+      decision: { mode: 'in_hris', deepLink: 'https://hris.example.test/approvals' },
+    }),
+    approvalsNotSupported: approvalsCard(c, {
+      items: [{ ...lr, employeeDisplayName: 'Daniel Mor (demo)' }],
+      types,
+      decision: { mode: 'not_supported' },
+    }),
     decided: decidedCard(c, { ...lr, status: 'approved' }),
     refusal: refusalCard(c, 'out_of_scope'),
     groupChat: refusalCard(c, 'groupChat'),

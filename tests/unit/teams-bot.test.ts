@@ -336,7 +336,7 @@ describe('Teams emulation — refusals, fallback and access (negative cases)', (
     );
   });
 
-  it('HRIS requiring a human → card with a link to the HR system, nothing changed (ADR-012 case 2)', async () => {
+  it('HRIS requiring a human → the queue shows the requests and a link, with no decision buttons (ADR-012 case 2)', async () => {
     const hris = createHRISProvider('mock', {
       now: () => MOCK_NOW,
       capabilities: {
@@ -349,15 +349,35 @@ describe('Teams emulation — refusals, fallback and access (negative cases)', (
     const h = await teamsHarness({ hris });
     const eitan = h.emulator('eitan');
     await eitan.say('menu');
-    await eitan.click('menu.approvals');
-    const res = await eitan.click(
-      (a) =>
-        a.verb === 'approval.decide' &&
-        a.data?.['leaveRequestId'] === 'LR-0003' &&
-        a.data['decision'] === 'approve',
+    const queue = await eitan.click('menu.approvals');
+    expect(eitan.text(queue)).toContain(
+      'Decisions on these requests are made in the HR system itself.',
     );
-    expect(eitan.text(res)).toContain('This must be done in the HR system itself.');
-    expect(verbs(res)).toContain('url:https://hris.example.test/approvals');
+    expect(eitan.text(queue)).toContain('LR-0003');
+    expect(verbs(queue)).toContain('url:https://hris.example.test/approvals');
+    expect(verbs(queue)).not.toContain('approval.decide');
+
+    // A forged decision is refused with the same link, and the HRIS record is unchanged.
+    const res = await h.bot.handle({
+      activity: {
+        type: 'invoke',
+        name: 'adaptiveCard/action',
+        conversationType: 'personal',
+        action: {
+          verb: 'approval.decide',
+          data: { actionId: 'forged-decide-0001', leaveRequestId: 'LR-0003', decision: 'approve' },
+        },
+      },
+      userToken: await h.tokenFor('eitan'),
+      correlationId: 'corr-t-000099',
+    });
+    const card = res.cards[0] as AdaptiveCard;
+    expect(cardToText(card).lines.join('\n')).toContain(
+      'This must be done in the HR system itself.',
+    );
+    expect(verbs(card)).toContain('url:https://hris.example.test/approvals');
+    const after = await hris.getLeaveRequest('LR-0003', { correlationId: 'test' });
+    expect(after.ok && after.data.status).toBe('pending_approval');
   });
 
   it('ITAdmin and Auditor see only their own self-service and an empty approvals list', async () => {
@@ -367,5 +387,127 @@ describe('Teams emulation — refusals, fallback and access (negative cases)', (
       const menu = await em.say('menu');
       expect(verbs(menu), p).not.toContain('menu.approvals');
     }
+  });
+});
+
+describe('Teams emulation — HR opens an onboarding case (ON-01)', () => {
+  it('HR in scope: the menu offers it, the form opens a case, the list shows it, a double click opens one case', async () => {
+    const h = await teamsHarness({ hrScopes: ['dept-ops'] });
+    const maya = h.emulator('maya');
+    expect(verbs(await maya.say('menu'))).toContain('menu.hrOnboarding');
+    const view = await maya.click('menu.hrOnboarding');
+    expect(maya.text(view)).toContain('No open onboarding cases in your scope.');
+    expect(maya.text(view)).toContain('SAMPLE onboarding template');
+
+    const opened = await maya.click('onboarding.open', { employeeId: 'E-1051', startDate: '' });
+    expect(maya.text(opened)).toMatch(
+      /Onboarding case opened for E-1051: starts 17 Jan 2027, 9 tasks\./,
+    );
+    expect(h.onboardingStore.cases.size).toBe(1);
+
+    const list = await maya.click('menu.hrOnboarding');
+    expect(maya.text(list)).toContain('Keren Dagan (demo)');
+
+    // Same form submitted again with a new click → refused, still one case.
+    const again = await maya.click('onboarding.open', { employeeId: 'E-1051' });
+    expect(maya.text(again)).toContain('This employee already has an open onboarding case.');
+    expect(h.onboardingStore.cases.size).toBe(1);
+  });
+
+  it('rule violations come back in the user language (Hebrew)', async () => {
+    const h = await teamsHarness({ hrScopes: ['dept-ops'] });
+    const maya = h.emulator('maya', 'he-IL');
+    await maya.say('תפריט');
+    await maya.click('menu.hrOnboarding');
+    const res = await maya.click('onboarding.open', {
+      employeeId: 'E-1051',
+      startDate: '2028-01-01',
+    });
+    expect(maya.text(res)).toContain(
+      'תאריך תחילת העבודה חייב להיות בין 30 יום אחורה ל-180 יום קדימה.',
+    );
+    expect(h.onboardingStore.cases.size).toBe(0);
+  });
+
+  it('HR outside the employee scope, and non-HR people, cannot open a case', async () => {
+    const outOfScope = await teamsHarness({ hrScopes: ['dept-fin'] });
+    const maya = outOfScope.emulator('maya');
+    await maya.say('menu');
+    await maya.click('menu.hrOnboarding');
+    const res = await maya.click('onboarding.open', { employeeId: 'E-1051' });
+    expect(maya.text(res)).toContain('You do not have access to this.');
+    expect(outOfScope.onboardingStore.cases.size).toBe(0);
+
+    const h = await teamsHarness({ hrScopes: ['dept-ops'] });
+    for (const p of ['noa', 'eitan', 'ben', 'hila']) {
+      expect(verbs(await h.emulator(p).say('menu')), p).not.toContain('menu.hrOnboarding');
+      const forged = await h.bot.handle({
+        activity: {
+          type: 'invoke',
+          name: 'adaptiveCard/action',
+          conversationType: 'personal',
+          action: {
+            verb: 'onboarding.open',
+            data: { actionId: `forged-open-${p}-0001`, employeeId: 'E-1051' },
+          },
+        },
+        userToken: await h.tokenFor(p),
+        correlationId: `corr-forged-${p}`,
+      });
+      expect(cardToText(forged.cards[0] as AdaptiveCard).lines, p).toContain(
+        'You do not have access to this.',
+      );
+    }
+    expect(h.onboardingStore.cases.size).toBe(0);
+  });
+});
+
+describe('Teams emulation — HR cancels an onboarding case', () => {
+  it('HR picks a reason in Hebrew and cancels; the case leaves the list', async () => {
+    const h = await teamsHarness({ hrScopes: ['dept-ops'] });
+    const maya = h.emulator('maya', 'he-IL');
+    await maya.say('תפריט');
+    await maya.click('menu.hrOnboarding');
+    await maya.click('onboarding.open', { employeeId: 'E-1051' });
+    const list = await maya.click('menu.hrOnboarding');
+    const caseId = [...h.onboardingStore.cases.keys()][0] ?? '';
+    expect(verbs(list)).toContain('onboarding.cancel');
+    const res = await maya.click('onboarding.cancel', {
+      [`reason_${caseId}`]: 'opened_by_mistake',
+    });
+    expect(maya.text(res)).toContain('תיק הקליטה של E-1051 בוטל.');
+    expect(h.onboardingStore.cases.get(caseId)).toMatchObject({
+      status: 'cancelled',
+      cancelReason: 'opened_by_mistake',
+    });
+    expect(maya.text(await maya.click('menu.hrOnboarding'))).toContain(
+      'אין תיקי קליטה פתוחים בתחום שלך.',
+    );
+  });
+
+  it('a forged cancel from a non-HR user is refused and changes nothing', async () => {
+    const h = await teamsHarness({ hrScopes: ['dept-ops'] });
+    const maya = h.emulator('maya');
+    await maya.say('menu');
+    await maya.click('menu.hrOnboarding');
+    await maya.click('onboarding.open', { employeeId: 'E-1051' });
+    const caseId = [...h.onboardingStore.cases.keys()][0] ?? '';
+    const forged = await h.bot.handle({
+      activity: {
+        type: 'invoke',
+        name: 'adaptiveCard/action',
+        conversationType: 'personal',
+        action: {
+          verb: 'onboarding.cancel',
+          data: { actionId: 'forged-cancel-0001', caseId, [`reason_${caseId}`]: 'other' },
+        },
+      },
+      userToken: await h.tokenFor('eitan'),
+      correlationId: 'corr-forged-cancel',
+    });
+    expect(cardToText(forged.cards[0] as AdaptiveCard).lines.join('\n')).toContain(
+      'This item was not found or is not available to you.',
+    );
+    expect(h.onboardingStore.cases.get(caseId)?.status).toBe('open');
   });
 });

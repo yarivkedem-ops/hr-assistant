@@ -1,4 +1,4 @@
-import type { EmployeeId } from '@hr/hris';
+import type { EmployeeId, LeaveRequestStatus } from '@hr/hris';
 import type { OutboxEventInput } from '@hr/notifications';
 import type { ExceptionReason } from './rules';
 
@@ -60,6 +60,26 @@ export type DraftPatch = Partial<
   Pick<LeaveDraft, 'status' | 'hrScope' | 'comment' | 'hrisRequestId' | 'decidedByOid'>
 >;
 
+/** HRIS statuses a watch can hold; the first two are still waiting for a decision. */
+export const watchStatuses = [
+  'pending_approval',
+  'needs_information',
+  'approved',
+  'rejected',
+  'cancelled',
+] as const satisfies readonly LeaveRequestStatus[];
+export type WatchStatus = (typeof watchStatuses)[number];
+export const isOpenStatus = (s: WatchStatus): boolean =>
+  s === 'pending_approval' || s === 'needs_information';
+
+/** A request this app sent to the HRIS and still follows (status sync, ADR-012 case 2). */
+export interface StatusWatch {
+  readonly leaveRequestId: string;
+  readonly employeeId: EmployeeId;
+  readonly lastStatus: WatchStatus;
+  readonly createdAt: string;
+}
+
 /** Operations inside one database transaction. */
 export interface LeaveWorkflowTx {
   insertDraft(draft: NewLeaveDraft): Promise<LeaveDraft>;
@@ -74,6 +94,25 @@ export interface LeaveWorkflowTx {
     limit: number,
   ): Promise<LeaveDraft[]>;
   enqueue(events: readonly OutboxEventInput[]): Promise<void>;
+
+  /** Starts following a request (no-op if already followed). A final status closes it. */
+  watchStatus(w: {
+    readonly leaveRequestId: string;
+    readonly employeeId: EmployeeId;
+    readonly status: WatchStatus;
+  }): Promise<void>;
+  /**
+   * Records a status this app now knows. With `from`, only if the stored status is still
+   * `from` (compare-and-set). Returns false when nothing was updated. A final status closes it.
+   */
+  recordStatus(leaveRequestId: string, to: WatchStatus, from?: WatchStatus): Promise<boolean>;
+  /**
+   * Open watches due for a check, skipping rows other workers hold. Each is pushed back by
+   * `leaseMs`, so a crash mid-check only delays it.
+   */
+  claimStatusChecks(limit: number, leaseMs: number): Promise<StatusWatch[]>;
+  /** Stops following a request (gone from the HRIS, or too old). */
+  closeWatch(leaveRequestId: string): Promise<void>;
 }
 
 export interface LeaveWorkflowStore {

@@ -4,6 +4,7 @@ import type { EmployeeId } from '@hr/hris';
 import { enqueueOutboxEvents, type OutboxEventInput } from '@hr/notifications';
 import {
   OpenCaseExistsError,
+  type CancelReason,
   type NewOnboardingTask,
   type OnboardingCase,
   type OnboardingStore,
@@ -12,7 +13,8 @@ import {
 } from './store';
 
 const CASE_COLS = `case_id, employee_id, hr_scope, template_id, template_version,
-  to_char(start_date, 'YYYY-MM-DD') AS start_date, status, created_by_oid, created_at, completed_at`;
+  to_char(start_date, 'YYYY-MM-DD') AS start_date, status, created_by_oid, created_at, completed_at,
+  cancelled_at, cancel_reason`;
 const TASK_COLS = `task_id, case_id, task_key, owner_kind, owner_employee_id, visibility,
   to_char(due_date, 'YYYY-MM-DD') AS due_date, status, completed_by_oid, completed_at,
   reminder_sent_at, overdue_notified_at`;
@@ -28,6 +30,8 @@ interface CaseRow {
   created_by_oid: string;
   created_at: Date;
   completed_at: Date | null;
+  cancelled_at: Date | null;
+  cancel_reason: CancelReason | null;
 }
 interface TaskRow {
   task_id: string;
@@ -56,6 +60,8 @@ const toCase = (r: CaseRow): OnboardingCase => ({
   createdByOid: r.created_by_oid,
   createdAt: r.created_at.toISOString(),
   completedAt: iso(r.completed_at),
+  cancelledAt: iso(r.cancelled_at),
+  cancelReason: r.cancel_reason,
 });
 const toTask = (r: TaskRow): OnboardingTask => ({
   taskId: r.task_id,
@@ -176,6 +182,18 @@ class PgOnboardingTx implements OnboardingTx {
     return toCase(rows[0] as CaseRow);
   }
 
+  async cancelCase(caseId: string, byOid: string, reason: CancelReason): Promise<OnboardingCase> {
+    const { rows } = await this.#c.query<CaseRow>(
+      `UPDATE hr.onboarding_case
+          SET status = 'cancelled', cancelled_at = now(), cancelled_by_oid = $2,
+              cancel_reason = $3, updated_at = now()
+        WHERE case_id = $1 AND status = 'open' RETURNING ${CASE_COLS}`,
+      [caseId, byOid, reason],
+    );
+    if (rows[0] === undefined) throw new Error('case not open');
+    return toCase(rows[0]);
+  }
+
   async tasksNeedingNotice(
     today: string,
     until: string,
@@ -205,6 +223,13 @@ class PgOnboardingTx implements OnboardingTx {
       'UPDATE hr.onboarding_task SET reminder_sent_at = now() WHERE task_id = $1',
       [taskId],
     );
+  }
+
+  async setTaskOwner(taskId: string, ownerEmployeeId: EmployeeId | null): Promise<void> {
+    await this.#c.query('UPDATE hr.onboarding_task SET owner_employee_id = $2 WHERE task_id = $1', [
+      taskId,
+      ownerEmployeeId,
+    ]);
   }
 
   async markOverdueNotified(taskId: string): Promise<void> {

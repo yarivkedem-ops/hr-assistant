@@ -22,6 +22,9 @@ import {
   decidedCard,
   errorCard,
   knowledgeCard,
+  caseCancelledCard,
+  caseOpenedCard,
+  hrOnboardingCard,
   onboardingCard,
   onboardingDoneCard,
   leaveFormCard,
@@ -88,7 +91,17 @@ const verbs = {
   'menu.myhr': z.object({ actionId: actionIdSchema }),
   'menu.approvals': z.object({ actionId: actionIdSchema }),
   'menu.onboarding': z.object({ actionId: actionIdSchema }),
+  'menu.hrOnboarding': z.object({ actionId: actionIdSchema }),
+  'onboarding.open': z.object({
+    actionId: actionIdSchema,
+    employeeId: z.string().max(64),
+    startDate: z.string().max(10).optional(),
+  }),
   'onboarding.complete': z.object({ actionId: actionIdSchema, taskId: z.uuid() }),
+  // The reason arrives as the card input `reason_<caseId>`.
+  'onboarding.cancel': z
+    .object({ actionId: actionIdSchema, caseId: z.uuid() })
+    .catchall(z.unknown()),
   'leave.draft': z.object({
     actionId: actionIdSchema,
     leaveTypeId: z.string().max(32),
@@ -224,11 +237,18 @@ export class TeamsBot {
     // Fixed commands (manifest command list) open views directly, without the AI.
     const command = textIn.trim().toLowerCase();
     if (/^(menu|help|תפריט|עזרה)$/.test(command))
-      return menuCard(c(), { isManager: await this.#isManager(actor) });
+      return menuCard(c(), {
+        isManager: await this.#isManager(actor),
+        isHr: actor.roles.includes('HR'),
+      });
     const p = await this.#d.orchestrator.route(textIn, { locale, correlationId });
     if (p.kind === 'refusal') return refusalCard(c(), p.reason);
     if (p.kind === 'menu')
-      return menuCard(c(), { isManager: await this.#isManager(actor), reason: p.reason });
+      return menuCard(c(), {
+        isManager: await this.#isManager(actor),
+        isHr: actor.roles.includes('HR'),
+        reason: p.reason,
+      });
     switch (p.tool) {
       case 'leave.form':
         return leaveFormCard(c(), {
@@ -262,7 +282,10 @@ export class TeamsBot {
 
     switch (verb) {
       case 'menu.show':
-        return menuCard(c(), { isManager: await this.#isManager(actor) });
+        return menuCard(c(), {
+          isManager: await this.#isManager(actor),
+          isHr: actor.roles.includes('HR'),
+        });
       case 'menu.leave':
         return leaveFormCard(c(), { types: await this.#d.leave.leaveTypes(gate) });
       case 'menu.balances':
@@ -273,6 +296,32 @@ export class TeamsBot {
         return this.#approvals(actor, gate, c);
       case 'menu.onboarding':
         return this.#onboarding(actor, gate, c);
+      case 'menu.hrOnboarding':
+        // Authorized server-side: only HR with a scope sees cases (403 for anyone else).
+        return hrOnboardingCard(c(), await this.#d.onboarding.dashboard(actor, gate));
+      case 'onboarding.open': {
+        const startDate = data['startDate'];
+        const input = {
+          employeeId: data['employeeId'],
+          ...(typeof startDate === 'string' && startDate !== '' ? { startDate } : {}),
+        };
+        const opened = await this.#once(actor, data.actionId, 'teams.onboarding.open', input, () =>
+          this.#d.onboarding.openCase(actor, input, gate),
+        );
+        return caseOpenedCard(c(), opened);
+      }
+      case 'onboarding.cancel': {
+        const caseId = data['caseId'] as string;
+        const input = { reason: data[`reason_${caseId}`] };
+        const cancelled = await this.#once(
+          actor,
+          data.actionId,
+          'teams.onboarding.cancel',
+          { caseId, ...input },
+          () => this.#d.onboarding.cancelCase(actor, caseId, input, gate),
+        );
+        return caseCancelledCard(c(), cancelled);
+      }
       case 'onboarding.complete': {
         const taskId = data['taskId'] as string;
         // Idempotent by state (done stays done); every click is re-authorized server-side.
@@ -437,6 +486,6 @@ export class TeamsBot {
       this.#d.leave.approvalQueue(actor, gate),
       this.#d.leave.leaveTypes(gate),
     ]);
-    return approvalsCard(c(), { items: queue.items, types });
+    return approvalsCard(c(), { items: queue.items, types, decision: queue.decision });
   }
 }

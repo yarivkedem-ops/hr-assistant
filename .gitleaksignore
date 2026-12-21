@@ -1,0 +1,5 @@
+# Reviewed false positives, one fingerprint each (commit:file:rule:line). Never add a real
+# secret here: rotate it and remove it from history instead.
+#
+# A test idempotency key ('hris-ui-approve-0001', since renamed), not a credential.
+a37190e61c52d923d8625ae6afc991840ff48347:tests/unit/leave-api.test.ts:generic-api-key:837

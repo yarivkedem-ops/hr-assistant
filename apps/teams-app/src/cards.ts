@@ -1,7 +1,7 @@
 import type { LeaveBalance, LeaveType } from '@hr/hris';
 import type { KnowledgeAnswer } from '@hr/knowledge';
-import type { DraftView, LeaveRequestView } from '@hr/leave';
-import type { CaseView, TaskView } from '@hr/onboarding';
+import type { ApprovalMode, DraftView, LeaveRequestView } from '@hr/leave';
+import type { CaseView, DashboardRow, TaskView } from '@hr/onboarding';
 import type { LeavePrefill } from '@hr/orchestrator';
 import { formatDate, formatRange, STRINGS, t, type Locale, type StringKey } from './i18n';
 
@@ -88,6 +88,8 @@ export function menuCard(
   c: CardContext,
   options: {
     readonly isManager: boolean;
+    /** HR role holders get the HR onboarding view. */
+    readonly isHr?: boolean;
     readonly reason?: 'unknown' | 'low_confidence' | 'ai_unavailable' | 'empty';
   },
 ): AdaptiveCard {
@@ -103,6 +105,9 @@ export function menuCard(
     execute(t(c.locale, 'menu.myhr'), 'menu.myhr', { actionId: c.actionId }),
     ...(options.isManager
       ? [execute(t(c.locale, 'menu.approvals'), 'menu.approvals', { actionId: c.actionId })]
+      : []),
+    ...(options.isHr === true
+      ? [execute(t(c.locale, 'menu.hrOnboarding'), 'menu.hrOnboarding', { actionId: c.actionId })]
       : []),
   ];
   return card(
@@ -425,8 +430,11 @@ export function approvalsCard(
   v: {
     readonly items: readonly (LeaveRequestView & { readonly employeeDisplayName: string })[];
     readonly types: readonly LeaveType[];
+    /** ADR-012. Omitted = decisions in this app (case 1). */
+    readonly decision?: ApprovalMode;
   },
 ): AdaptiveCard {
+  const decision = v.decision ?? { mode: 'in_app' };
   if (v.items.length === 0) {
     return card(c.locale, [
       text(t(c.locale, 'approvals.title'), { size: 'Large', weight: 'Bolder' }),
@@ -464,41 +472,61 @@ export function approvalsCard(
           : [
               text(`${t(c.locale, 'approvals.employeeComment')}: ${r.comment}`, { isSubtle: true }),
             ]),
-        {
-          type: 'Input.Text',
-          id: `note_${r.leaveRequestId}`,
-          label: t(c.locale, 'approvals.note'),
-          maxLength: 500,
-        },
-        {
-          type: 'ActionSet',
-          actions: [
-            execute(
-              t(c.locale, 'approvals.approve'),
-              'approval.decide',
-              data('approve'),
-              'positive',
-            ),
-            execute(
-              t(c.locale, 'approvals.reject'),
-              'approval.decide',
-              data('reject'),
-              'destructive',
-            ),
-            execute(
-              t(c.locale, 'approvals.requestInfo'),
-              'approval.decide',
-              data('request_information'),
-            ),
-          ],
-        },
+        // Case 2 or no decision support: the request is shown, but no decision is taken here.
+        ...(decision.mode !== 'in_app' ? [] : decisionControls(c, r.leaveRequestId, data)),
       ],
     };
   });
-  return card(c.locale, [
-    text(t(c.locale, 'approvals.title'), { size: 'Large', weight: 'Bolder' }),
-    ...blocks,
-  ]);
+  if (decision.mode === 'in_app') {
+    return card(c.locale, [
+      text(t(c.locale, 'approvals.title'), { size: 'Large', weight: 'Bolder' }),
+      ...blocks,
+    ]);
+  }
+  // Only an https address is ever offered as a link (the service has already checked it).
+  const link =
+    decision.mode === 'in_hris' && decision.deepLink !== null ? decision.deepLink : undefined;
+  return card(
+    c.locale,
+    [
+      text(t(c.locale, 'approvals.title'), { size: 'Large', weight: 'Bolder' }),
+      text(
+        t(c.locale, decision.mode === 'in_hris' ? 'approvals.inHris' : 'approvals.notSupported'),
+      ),
+      ...blocks,
+    ],
+    link === undefined
+      ? []
+      : [{ type: 'Action.OpenUrl', title: t(c.locale, 'approvals.openHris'), url: link }],
+  );
+}
+
+/** Note field and the three decision buttons for one request (ADR-012 case 1). */
+function decisionControls(
+  c: CardContext,
+  leaveRequestId: string,
+  data: (decision: string) => Record<string, string>,
+): CardElement[] {
+  return [
+    {
+      type: 'Input.Text',
+      id: `note_${leaveRequestId}`,
+      label: t(c.locale, 'approvals.note'),
+      maxLength: 500,
+    },
+    {
+      type: 'ActionSet',
+      actions: [
+        execute(t(c.locale, 'approvals.approve'), 'approval.decide', data('approve'), 'positive'),
+        execute(t(c.locale, 'approvals.reject'), 'approval.decide', data('reject'), 'destructive'),
+        execute(
+          t(c.locale, 'approvals.requestInfo'),
+          'approval.decide',
+          data('request_information'),
+        ),
+      ],
+    },
+  ];
 }
 
 export function decidedCard(c: CardContext, r: LeaveRequestView): AdaptiveCard {
@@ -637,6 +665,110 @@ export function onboardingDoneCard(c: CardContext, task: TaskView): AdaptiveCard
       }),
     ],
     [execute(t(c.locale, 'onboarding.title'), 'menu.onboarding', { actionId: c.actionId })],
+  );
+}
+
+/** HR view (ON-01): open cases in the HR scope, and a form to open a new case. */
+export function hrOnboardingCard(
+  c: CardContext,
+  v: { readonly items: readonly DashboardRow[] },
+): AdaptiveCard {
+  const reasons = ['opened_by_mistake', 'hire_withdrawn', 'duplicate', 'other'] as const;
+  const rows: CardElement[] =
+    v.items.length === 0
+      ? [text(t(c.locale, 'hrOnboarding.none'))]
+      : v.items.slice(0, 20).map((r) => ({
+          type: 'Container',
+          separator: true,
+          items: [
+            text(
+              [
+                t(c.locale, 'hrOnboarding.row', {
+                  name: r.employeeDisplayName,
+                  date: formatDate(r.startDate, c.locale),
+                  progress: t(c.locale, 'onboarding.progress', {
+                    done: r.progress.done,
+                    total: r.progress.total,
+                  }),
+                }),
+                ...(r.progress.overdue > 0
+                  ? [t(c.locale, 'hrOnboarding.overdueCount', { count: r.progress.overdue })]
+                  : []),
+              ].join(' · '),
+              r.progress.overdue > 0 ? { color: 'Attention' } : {},
+            ),
+            {
+              type: 'Input.ChoiceSet',
+              id: `reason_${r.caseId}`,
+              label: t(c.locale, 'hrOnboarding.reason'),
+              style: 'compact',
+              value: 'opened_by_mistake',
+              choices: reasons.map((value) => ({
+                title: t(c.locale, `hrOnboarding.reason.${value}`),
+                value,
+              })),
+            },
+            {
+              type: 'ActionSet',
+              actions: [
+                execute(
+                  t(c.locale, 'hrOnboarding.cancel'),
+                  'onboarding.cancel',
+                  { actionId: `${c.actionId}:${r.caseId}:cancel`, caseId: r.caseId },
+                  'destructive',
+                ),
+              ],
+            },
+          ],
+        }));
+  return card(
+    c.locale,
+    [
+      text(t(c.locale, 'hrOnboarding.title'), { size: 'Large', weight: 'Bolder' }),
+      text(t(c.locale, 'onboarding.sample'), { isSubtle: true, size: 'Small' }),
+      text(t(c.locale, 'hrOnboarding.open'), { weight: 'Bolder' }),
+      ...rows,
+      text(t(c.locale, 'hrOnboarding.new'), { weight: 'Bolder', separator: true }),
+      {
+        type: 'Input.Text',
+        id: 'employeeId',
+        label: t(c.locale, 'hrOnboarding.employeeId'),
+        isRequired: true,
+        maxLength: 64,
+        regex: '^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$',
+      },
+      { type: 'Input.Date', id: 'startDate', label: t(c.locale, 'hrOnboarding.startDate') },
+    ],
+    [
+      execute(t(c.locale, 'hrOnboarding.submit'), 'onboarding.open', { actionId: c.actionId }),
+      execute(t(c.locale, 'menu.title'), 'menu.show', { actionId: c.actionId }),
+    ],
+  );
+}
+
+export function caseCancelledCard(c: CardContext, v: CaseView): AdaptiveCard {
+  return card(
+    c.locale,
+    [text(t(c.locale, 'hrOnboarding.cancelled', { id: v.employeeId }), { weight: 'Bolder' })],
+    [execute(t(c.locale, 'menu.hrOnboarding'), 'menu.hrOnboarding', { actionId: c.actionId })],
+  );
+}
+
+export function caseOpenedCard(c: CardContext, v: CaseView): AdaptiveCard {
+  return card(
+    c.locale,
+    [
+      text(
+        t(c.locale, 'hrOnboarding.opened', {
+          id: v.employeeId,
+          date: formatDate(v.startDate, c.locale),
+          total: v.progress.total,
+        }),
+        { weight: 'Bolder' },
+      ),
+      text(t(c.locale, 'onboarding.sample'), { isSubtle: true, size: 'Small' }),
+    ],
+    [execute(t(c.locale, 'menu.hrOnboarding'), 'menu.hrOnboarding', { actionId: c.actionId })],
   );
 }
 

@@ -48,6 +48,30 @@ export function registerOnboardingRoutes(
     },
   );
 
+  // HR cancels an open case (reason code only). Same scope rule as opening one.
+  app.post<{ Params: { caseId: string } }>(
+    '/onboarding/cases/:caseId/cancel',
+    { schema: { params: caseParams }, config: { access: { perRecord: 'onboarding.case.manage' } } },
+    async (request, reply) => {
+      const actor = actorOf(request);
+      const gate = gateOf(request);
+      const { caseId } = request.params;
+      return idempotent(
+        request,
+        reply,
+        idempotency,
+        'onboarding.case.cancel',
+        { caseId, body: request.body },
+        async () => ({
+          status: 200,
+          body: { case: await onboarding.cancelCase(actor, caseId, request.body, gate) },
+          ref: { type: 'onboarding_case', id: caseId },
+        }),
+        async (ref) => ({ case: await onboarding.getCase(actor, ref.id, gate) }),
+      );
+    },
+  );
+
   // HR dashboard: open cases in scope with progress and overdue tasks (ON-04).
   app.get(
     '/onboarding/cases',

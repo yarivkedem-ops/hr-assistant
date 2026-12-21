@@ -157,6 +157,171 @@ exports[`Adaptive Card snapshots (EN + HE) > en: approvalsEmpty 1`] = `
 }
 `;
 
+exports[`Adaptive Card snapshots (EN + HE) > en: approvalsInHris 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "title": "Decide in the HR system",
+      "type": "Action.OpenUrl",
+      "url": "https://hris.example.test/approvals",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Waiting for your approval",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "Decisions on these requests are made in the HR system itself.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "Daniel Mor (demo)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "facts": [
+            {
+              "title": "Type",
+              "value": "Vacation (sample)",
+            },
+            {
+              "title": "Dates",
+              "value": "27 Dec 2026 – 29 Dec 2026",
+            },
+            {
+              "title": "Working days",
+              "value": "3",
+            },
+            {
+              "title": "ID",
+              "value": "LR-0003 · Pending approval",
+            },
+          ],
+          "type": "FactSet",
+        },
+        {
+          "isSubtle": true,
+          "text": "Employee comment: Family event (demo)",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: approvalsNotSupported 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Waiting for your approval",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "Leave decisions cannot be made here. Please contact HR.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "Daniel Mor (demo)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "facts": [
+            {
+              "title": "Type",
+              "value": "Vacation (sample)",
+            },
+            {
+              "title": "Dates",
+              "value": "27 Dec 2026 – 29 Dec 2026",
+            },
+            {
+              "title": "Working days",
+              "value": "3",
+            },
+            {
+              "title": "ID",
+              "value": "LR-0003 · Pending approval",
+            },
+          ],
+          "type": "FactSet",
+        },
+        {
+          "isSubtle": true,
+          "text": "Employee comment: Family event (demo)",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
 exports[`Adaptive Card snapshots (EN + HE) > en: balances 1`] = `
 {
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
@@ -204,6 +369,57 @@ exports[`Adaptive Card snapshots (EN + HE) > en: balances 1`] = `
         },
       ],
       "type": "FactSet",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: caseOpened 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "Onboarding (HR)",
+      "type": "Action.Execute",
+      "verb": "menu.hrOnboarding",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "Onboarding case opened for E-1051: starts 17 Jan 2027, 9 tasks.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "SAMPLE onboarding template — not company process.",
+      "type": "TextBlock",
+      "wrap": true,
     },
   ],
   "msteams": {
@@ -531,6 +747,235 @@ exports[`Adaptive Card snapshots (EN + HE) > en: groupChat 1`] = `
       "text": "You are talking to an automated HR assistant. It does not make HR decisions — people do.",
       "type": "TextBlock",
       "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: hrOnboarding 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "Open case",
+      "type": "Action.Execute",
+      "verb": "onboarding.open",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "HR Assistant",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Onboarding — HR",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "SAMPLE onboarding template — not company process.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "Open cases in your scope",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "color": "Attention",
+          "text": "Keren Dagan (demo) · starts 17 Jan 2027 · 2 of 9 done · 1 overdue",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "choices": [
+            {
+              "title": "Opened by mistake",
+              "value": "opened_by_mistake",
+            },
+            {
+              "title": "Hire did not go ahead",
+              "value": "hire_withdrawn",
+            },
+            {
+              "title": "Duplicate case",
+              "value": "duplicate",
+            },
+            {
+              "title": "Other",
+              "value": "other",
+            },
+          ],
+          "id": "reason_00000000-0000-4000-8000-0000000000c1",
+          "label": "Reason for cancelling",
+          "style": "compact",
+          "type": "Input.ChoiceSet",
+          "value": "opened_by_mistake",
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:00000000-0000-4000-8000-0000000000c1:cancel",
+                "caseId": "00000000-0000-4000-8000-0000000000c1",
+              },
+              "style": "destructive",
+              "title": "Cancel case",
+              "type": "Action.Execute",
+              "verb": "onboarding.cancel",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "separator": true,
+      "text": "Open a new onboarding case",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "id": "employeeId",
+      "isRequired": true,
+      "label": "Employee ID in the HR system",
+      "maxLength": 64,
+      "regex": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+      "type": "Input.Text",
+    },
+    {
+      "id": "startDate",
+      "label": "Start date (leave empty to use the hire date)",
+      "type": "Input.Date",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: hrOnboardingEmpty 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "Open case",
+      "type": "Action.Execute",
+      "verb": "onboarding.open",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "HR Assistant",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Onboarding — HR",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "SAMPLE onboarding template — not company process.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "Open cases in your scope",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "No open onboarding cases in your scope.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "separator": true,
+      "text": "Open a new onboarding case",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "id": "employeeId",
+      "isRequired": true,
+      "label": "Employee ID in the HR system",
+      "maxLength": 64,
+      "regex": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+      "type": "Input.Text",
+    },
+    {
+      "id": "startDate",
+      "label": "Start date (leave empty to use the hire date)",
+      "type": "Input.Date",
     },
   ],
   "msteams": {
@@ -1505,6 +1950,171 @@ exports[`Adaptive Card snapshots (EN + HE) > he: approvalsEmpty 1`] = `
 }
 `;
 
+exports[`Adaptive Card snapshots (EN + HE) > he: approvalsInHris 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "title": "להחלטה במערכת משאבי האנוש",
+      "type": "Action.OpenUrl",
+      "url": "https://hris.example.test/approvals",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "ממתין לאישורך",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "ההחלטה על הבקשות האלה מתקבלת במערכת משאבי האנוש עצמה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "Daniel Mor (demo)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "facts": [
+            {
+              "title": "סוג",
+              "value": "חופשה (דוגמה)",
+            },
+            {
+              "title": "תאריכים",
+              "value": "27/12/2026 – 29/12/2026",
+            },
+            {
+              "title": "ימי עבודה",
+              "value": "3",
+            },
+            {
+              "title": "ID",
+              "value": "LR-0003 · ממתינה לאישור",
+            },
+          ],
+          "type": "FactSet",
+        },
+        {
+          "isSubtle": true,
+          "text": "הערת העובד/ת: Family event (demo)",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: approvalsNotSupported 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "ממתין לאישורך",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "אי אפשר להחליט כאן על בקשות חופשה. יש לפנות ל-HR.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "Daniel Mor (demo)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "facts": [
+            {
+              "title": "סוג",
+              "value": "חופשה (דוגמה)",
+            },
+            {
+              "title": "תאריכים",
+              "value": "27/12/2026 – 29/12/2026",
+            },
+            {
+              "title": "ימי עבודה",
+              "value": "3",
+            },
+            {
+              "title": "ID",
+              "value": "LR-0003 · ממתינה לאישור",
+            },
+          ],
+          "type": "FactSet",
+        },
+        {
+          "isSubtle": true,
+          "text": "הערת העובד/ת: Family event (demo)",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
 exports[`Adaptive Card snapshots (EN + HE) > he: balances 1`] = `
 {
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
@@ -1552,6 +2162,57 @@ exports[`Adaptive Card snapshots (EN + HE) > he: balances 1`] = `
         },
       ],
       "type": "FactSet",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: caseOpened 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "קליטה (משאבי אנוש)",
+      "type": "Action.Execute",
+      "verb": "menu.hrOnboarding",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "text": "נפתח תיק קליטה עבור E-1051: תחילת עבודה 17/01/2027, 9 משימות.",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "תבנית קליטה לדוגמה — לא תהליך החברה.",
+      "type": "TextBlock",
+      "wrap": true,
     },
   ],
   "msteams": {
@@ -1879,6 +2540,235 @@ exports[`Adaptive Card snapshots (EN + HE) > he: groupChat 1`] = `
       "text": "את/ה משוחח/ת עם עוזר משאבי אנוש אוטומטי. הוא אינו מקבל החלטות — אנשים מקבלים אותן.",
       "type": "TextBlock",
       "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: hrOnboarding 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "פתיחת תיק",
+      "type": "Action.Execute",
+      "verb": "onboarding.open",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "עוזר משאבי אנוש",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "קליטה — משאבי אנוש",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "תבנית קליטה לדוגמה — לא תהליך החברה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "תיקים פתוחים בתחום שלך",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "color": "Attention",
+          "text": "Keren Dagan (demo) · מתחיל/ה 17/01/2027 · 2 מתוך 9 הושלמו · 1 באיחור",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+        {
+          "choices": [
+            {
+              "title": "נפתח בטעות",
+              "value": "opened_by_mistake",
+            },
+            {
+              "title": "הגיוס לא יצא לפועל",
+              "value": "hire_withdrawn",
+            },
+            {
+              "title": "תיק כפול",
+              "value": "duplicate",
+            },
+            {
+              "title": "אחר",
+              "value": "other",
+            },
+          ],
+          "id": "reason_00000000-0000-4000-8000-0000000000c1",
+          "label": "סיבת הביטול",
+          "style": "compact",
+          "type": "Input.ChoiceSet",
+          "value": "opened_by_mistake",
+        },
+        {
+          "actions": [
+            {
+              "data": {
+                "actionId": "snapshot-action-0001:00000000-0000-4000-8000-0000000000c1:cancel",
+                "caseId": "00000000-0000-4000-8000-0000000000c1",
+              },
+              "style": "destructive",
+              "title": "ביטול התיק",
+              "type": "Action.Execute",
+              "verb": "onboarding.cancel",
+            },
+          ],
+          "type": "ActionSet",
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+    {
+      "separator": true,
+      "text": "פתיחת תיק קליטה חדש",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "id": "employeeId",
+      "isRequired": true,
+      "label": "מספר עובד במערכת משאבי האנוש",
+      "maxLength": 64,
+      "regex": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+      "type": "Input.Text",
+    },
+    {
+      "id": "startDate",
+      "label": "תאריך תחילת עבודה (ריק = תאריך הקבלה לעבודה)",
+      "type": "Input.Date",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: hrOnboardingEmpty 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "פתיחת תיק",
+      "type": "Action.Execute",
+      "verb": "onboarding.open",
+    },
+    {
+      "data": {
+        "actionId": "snapshot-action-0001",
+      },
+      "title": "עוזר משאבי אנוש",
+      "type": "Action.Execute",
+      "verb": "menu.show",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "קליטה — משאבי אנוש",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "isSubtle": true,
+      "size": "Small",
+      "text": "תבנית קליטה לדוגמה — לא תהליך החברה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "text": "תיקים פתוחים בתחום שלך",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "אין תיקי קליטה פתוחים בתחום שלך.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "separator": true,
+      "text": "פתיחת תיק קליטה חדש",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "id": "employeeId",
+      "isRequired": true,
+      "label": "מספר עובד במערכת משאבי האנוש",
+      "maxLength": 64,
+      "regex": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+      "type": "Input.Text",
+    },
+    {
+      "id": "startDate",
+      "label": "תאריך תחילת עבודה (ריק = תאריך הקבלה לעבודה)",
+      "type": "Input.Date",
     },
   ],
   "msteams": {

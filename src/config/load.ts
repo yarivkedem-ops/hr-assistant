@@ -47,6 +47,10 @@ export interface AppConfig {
     readonly businessTimeZone: string;
     readonly draftTtlMinutes: number;
     readonly outboxPollMs: number;
+    /** How often requests awaiting an HRIS decision are re-checked. */
+    readonly statusSyncIntervalMs: number;
+    /** ADR-012 case 2: managers decide in the HRIS at this address. */
+    readonly approvalUrl: string | undefined;
     /** Demo-only HR scopes (dev/test); empty means HR has no record access (M2-4). */
     readonly hrScopesDemo: readonly string[];
   };
@@ -165,6 +169,8 @@ export function loadConfig(
       businessTimeZone: e.BUSINESS_TIME_ZONE,
       draftTtlMinutes: e.LEAVE_DRAFT_TTL_MINUTES,
       outboxPollMs: e.OUTBOX_POLL_MS,
+      approvalUrl: e.HRIS_APPROVAL_URL,
+      statusSyncIntervalMs: e.LEAVE_STATUS_SYNC_INTERVAL_MS,
       hrScopesDemo: Object.freeze(
         e.HR_SCOPES_DEMO === undefined ? [] : e.HR_SCOPES_DEMO.split(','),
       ),

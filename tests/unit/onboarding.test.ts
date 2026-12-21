@@ -315,6 +315,89 @@ describe('visibility (ON-03) and completion by owner', () => {
   });
 });
 
+describe('cancelling a case', () => {
+  async function opened() {
+    const env = await make();
+    const res = await env.hr.post('/onboarding/cases', {
+      employeeId: 'E-1015',
+      startDate: '2026-12-20',
+    });
+    const c = res.json<{ case: CaseJson }>().case;
+    env.fx.onboardingStore.events.length = 0;
+    return { ...env, c };
+  }
+
+  it('HR in scope cancels with a reason: the new hire and the manager are told, reminders stop, tasks are frozen', async () => {
+    const { fx, hr, as, c } = await opened();
+    const res = await hr.post(`/onboarding/cases/${c.caseId}/cancel`, { reason: 'hire_withdrawn' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json<{ case: { status: string } }>().case.status).toBe('cancelled');
+    expect(fx.onboardingStore.cases.get(c.caseId)).toMatchObject({
+      status: 'cancelled',
+      cancelReason: 'hire_withdrawn',
+    });
+    expect(
+      fx.onboardingStore.events.map(
+        (e) => `${e.eventType}→${e.recipient.kind === 'employee' ? e.recipient.employeeId : ''}`,
+      ),
+    ).toEqual(['onboarding.case_cancelled→E-1015', 'onboarding.case_cancelled→E-1002']);
+
+    // No reminders for a cancelled case, and its tasks can no longer be completed.
+    expect(await fx.onboarding.runReminders()).toEqual({ reminded: 0, overdue: 0 });
+    const task = c.tasks.find((t) => t.ownerKind === 'new_hire');
+    const lior = await as(LIOR);
+    const done = await lior.post(`/onboarding/tasks/${task?.taskId ?? ''}/complete`);
+    expect(done.statusCode).toBe(409);
+    expect(done.json()).toMatchObject({ reason: 'case_closed' });
+
+    // It no longer shows on the dashboard or in "my onboarding"; a new case can be opened.
+    expect((await hr.get('/onboarding/cases')).json<{ items: unknown[] }>().items).toEqual([]);
+    expect((await lior.get('/me/onboarding')).json()).toMatchObject({ asNewHire: null });
+    expect(
+      (await hr.post('/onboarding/cases', { employeeId: 'E-1015', startDate: '2026-12-27' }))
+        .statusCode,
+    ).toBe(201);
+  });
+
+  it('a closed case cannot be cancelled again (409), and only a known reason code is accepted', async () => {
+    const { hr, c } = await opened();
+    expect(
+      (await hr.post(`/onboarding/cases/${c.caseId}/cancel`, { reason: 'because' })).statusCode,
+    ).toBe(400);
+    expect(
+      (await hr.post(`/onboarding/cases/${c.caseId}/cancel`, { reason: 'other', note: 'x' }))
+        .statusCode,
+    ).toBe(400);
+    expect(
+      (await hr.post(`/onboarding/cases/${c.caseId}/cancel`, { reason: 'duplicate' })).statusCode,
+    ).toBe(200);
+    const again = await hr.post(`/onboarding/cases/${c.caseId}/cancel`, { reason: 'duplicate' });
+    expect(again.statusCode).toBe(409);
+    expect(again.json()).toMatchObject({ reason: 'case_closed' });
+  });
+
+  it('nobody else can cancel: HR outside the scope, the manager, the new hire, a peer, ITAdmin (404, nothing changed)', async () => {
+    const { fx, as, c } = await opened();
+    const callers = [
+      await as(SYNTHETIC_OIDS.manager),
+      await as(LIOR),
+      await as(DANIEL),
+      await as(SYNTHETIC_OIDS.itAdmin, ['ITAdmin']),
+    ];
+    for (const who of callers) {
+      const r = await who.post(`/onboarding/cases/${c.caseId}/cancel`, { reason: 'other' });
+      expect([403, 404]).toContain(r.statusCode);
+    }
+    // HR whose scope is another department.
+    const outOfScope = await make(demoHrScopes(['dept-fin']));
+    const res = await outOfScope.hr.post(`/onboarding/cases/${c.caseId}/cancel`, {
+      reason: 'other',
+    });
+    expect(res.statusCode).toBe(404);
+    expect(fx.onboardingStore.cases.get(c.caseId)?.status).toBe('open');
+  });
+});
+
 describe('reminders, overdue detection and dashboard (ON-04)', () => {
   it('queues one due-soon reminder and one overdue notice per task, to the owner and HR', async () => {
     const { fx, hr } = await make();

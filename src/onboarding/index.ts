@@ -1,4 +1,5 @@
 export {
+  cancelCaseInputSchema,
   OnboardingService,
   openCaseInputSchema,
   type CaseView,
@@ -9,7 +10,9 @@ export {
 } from './onboarding-service';
 export { PostgresOnboardingStore } from './postgres-onboarding-store';
 export {
+  cancelReasons,
   OpenCaseExistsError,
+  type CancelReason,
   type NewOnboardingTask,
   type OnboardingCase,
   type OnboardingStore,

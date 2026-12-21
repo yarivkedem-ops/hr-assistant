@@ -212,6 +212,7 @@ describe('leave workflow configuration (M4)', () => {
       draftTtlMinutes: 30,
       outboxPollMs: 5_000,
       hrScopesDemo: [],
+      statusSyncIntervalMs: 300_000,
     });
   });
 
@@ -219,9 +220,19 @@ describe('leave workflow configuration (M4)', () => {
     ['BUSINESS_TIME_ZONE', 'Mars/Olympus'],
     ['LEAVE_DRAFT_TTL_MINUTES', '0'],
     ['OUTBOX_POLL_MS', '10'],
+    ['LEAVE_STATUS_SYNC_INTERVAL_MS', '1000'],
     ['HR_SCOPES_DEMO', 'Dept Ops'],
+    ['HRIS_APPROVAL_URL', 'http://talexio.example.test/approvals'],
+    ['HRIS_APPROVAL_URL', 'javascript:alert(1)'],
   ])('rejects %s=%s', (name, value) => {
     expect(problemsOf(baseEnv({ [name]: value })).some((p) => p.startsWith(`${name}:`))).toBe(true);
+  });
+
+  it('accepts an https approval address for ADR-012 case 2', () => {
+    expect(
+      loadConfig(baseEnv({ HRIS_APPROVAL_URL: 'https://talexio.example.test/approvals' })).leave
+        .approvalUrl,
+    ).toBe('https://talexio.example.test/approvals');
   });
 
   it('accepts demo HR scopes only in dev and test', () => {

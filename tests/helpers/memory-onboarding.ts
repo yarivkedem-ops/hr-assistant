@@ -35,6 +35,8 @@ export class MemoryOnboardingStore implements OnboardingStore {
             status: 'open',
             createdAt: now(),
             completedAt: null,
+            cancelledAt: null,
+            cancelReason: null,
           };
           cases.set(row.caseId, row);
           return Promise.resolve(row);
@@ -90,6 +92,18 @@ export class MemoryOnboardingStore implements OnboardingStore {
           cases.set(id, c);
           return Promise.resolve(c);
         },
+        cancelCase: (id, _byOid, reason) => {
+          const cur = cases.get(id);
+          if (cur?.status !== 'open') return Promise.reject(new Error('case not open'));
+          const c = {
+            ...cur,
+            status: 'cancelled' as const,
+            cancelledAt: now(),
+            cancelReason: reason,
+          };
+          cases.set(id, c);
+          return Promise.resolve(c);
+        },
         tasksNeedingNotice: (today, until) =>
           Promise.resolve(
             [...tasks.values()]
@@ -107,6 +121,10 @@ export class MemoryOnboardingStore implements OnboardingStore {
           ),
         markReminded: (id) => {
           tasks.set(id, { ...(tasks.get(id) as OnboardingTask), reminderSentAt: now() });
+          return Promise.resolve();
+        },
+        setTaskOwner: (id, ownerEmployeeId) => {
+          tasks.set(id, { ...(tasks.get(id) as OnboardingTask), ownerEmployeeId });
           return Promise.resolve();
         },
         markOverdueNotified: (id) => {
