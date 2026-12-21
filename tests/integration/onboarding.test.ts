@@ -98,6 +98,24 @@ describe('onboarding persistence (PostgreSQL)', () => {
     ).resolves.toMatchObject({ status: 'open' });
   });
 
+  it('a manager task can be pointed at the current manager, or at nobody (runtime role)', async () => {
+    const c = await service.openCase(hrActor, { employeeId: 'E-1051' }, allow);
+    const task = c.tasks.find((t) => t.ownerKind === 'manager');
+    expect(task).toBeDefined();
+    const store = new PostgresOnboardingStore(pool);
+    for (const owner of ['E-1003', null] as const) {
+      await store.transaction((tx) =>
+        tx.setTaskOwner(task?.taskId ?? '', owner as Parameters<typeof tx.setTaskOwner>[1]),
+      );
+      const row: unknown = (
+        await asOwner(
+          `SELECT owner_employee_id FROM hr.onboarding_task WHERE task_id = '${task?.taskId ?? ''}'`,
+        )
+      ).rows[0];
+      expect(row).toEqual({ owner_employee_id: owner });
+    }
+  });
+
   it('the database refuses a cancelled case without a reason', async () => {
     const c = await service.openCase(hrActor, { employeeId: 'E-1051' }, allow);
     await expect(

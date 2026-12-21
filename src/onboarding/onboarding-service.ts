@@ -283,6 +283,12 @@ export class OnboardingService {
     gate: Gate,
   ): Promise<CaseView> {
     const { reason } = parseOrThrow(cancelCaseInputSchema, input);
+    // The manager to tell is the current one (HRIS, before the transaction: R6).
+    const known = await this.#d.store.transaction((tx) => tx.getCase(caseId));
+    const current =
+      known === null
+        ? new Map<EmployeeId, EmployeeId | null>()
+        : await this.#currentManagers([known.employeeId]);
     return this.#d.store.transaction(async (tx) => {
       const c = await tx.getCase(caseId, { lock: true });
       await gate(
@@ -294,10 +300,15 @@ export class OnboardingService {
       if (c.status !== 'open') throw new AppError('CONFLICT', { reason: 'case_closed' });
       const cancelled = await tx.cancelCase(caseId, actor.oid, reason);
       const tasks = await tx.listTasks(caseId);
+      // Current manager from the HRIS; if it was unavailable, the one on the manager tasks.
       const managers = new Set(
-        tasks
-          .filter((t) => t.ownerKind === 'manager' && t.ownerEmployeeId !== null)
-          .map((t) => t.ownerEmployeeId as EmployeeId),
+        current.has(c.employeeId)
+          ? [current.get(c.employeeId)].filter(
+              (m): m is EmployeeId => m !== null && m !== undefined,
+            )
+          : tasks
+              .filter((t) => t.ownerKind === 'manager' && t.ownerEmployeeId !== null)
+              .map((t) => t.ownerEmployeeId as EmployeeId),
       );
       await tx.enqueue(
         [c.employeeId, ...managers].map((employeeId) =>
@@ -456,14 +467,34 @@ export class OnboardingService {
   ): Promise<{ reminded: number; overdue: number }> {
     const today = this.#today();
     const until = addDays(today, options.dueSoonDays ?? 2);
+    // Manager tasks go to the employee's manager as the HRIS says now, not the one at
+    // opening. Looked up before the transaction, so no HRIS call holds a lock (R6).
+    const pending = await this.#d.store.transaction((tx) => tx.tasksNeedingNotice(today, until));
+    const managers = await this.#currentManagers(
+      pending.filter((p) => p.task.ownerKind === 'manager').map((p) => p.case.employeeId),
+    );
     return this.#d.store.transaction(async (tx) => {
       let reminded = 0;
       let overdue = 0;
+      const reassigned = new Set<string>();
       for (const { task, case: c } of await tx.tasksNeedingNotice(today, until)) {
+        let ownerId = task.ownerEmployeeId;
+        if (task.ownerKind === 'manager') {
+          // HRIS unavailable for this person: no notice now, the next scan tries again.
+          if (!managers.has(c.employeeId)) continue;
+          ownerId = managers.get(c.employeeId) ?? null;
+          // A manager change moves every open manager task of the case, not just this one.
+          if (ownerId !== task.ownerEmployeeId && !reassigned.has(c.caseId)) {
+            reassigned.add(c.caseId);
+            for (const t of await tx.listTasks(c.caseId))
+              if (t.ownerKind === 'manager' && t.status === 'open' && t.ownerEmployeeId !== ownerId)
+                await tx.setTaskOwner(t.taskId, ownerId);
+          }
+        }
         const ownerRecipient: Recipient =
-          task.ownerEmployeeId === null
+          ownerId === null
             ? { kind: 'hr_queue', scope: c.hrScope }
-            : { kind: 'employee', employeeId: task.ownerEmployeeId };
+            : { kind: 'employee', employeeId: ownerId };
         const ids = { caseId: c.caseId, taskId: task.taskId };
         if (task.dueDate < today) {
           if (task.overdueNotifiedAt !== null) continue;
@@ -483,5 +514,20 @@ export class OnboardingService {
       }
       return { reminded, overdue };
     });
+  }
+
+  /**
+   * Each employee's current direct manager from the HRIS (null = none). An employee whose
+   * lookup failed is left out of the map, so callers can tell "no manager" from "unknown".
+   */
+  async #currentManagers(
+    employeeIds: readonly EmployeeId[],
+  ): Promise<Map<EmployeeId, EmployeeId | null>> {
+    const managers = new Map<EmployeeId, EmployeeId | null>();
+    for (const employeeId of new Set(employeeIds)) {
+      const res = await this.#d.hris.getManager(employeeId, this.#ctx());
+      if (res.ok) managers.set(employeeId, res.data?.managerId ?? null);
+    }
+    return managers;
   }
 }

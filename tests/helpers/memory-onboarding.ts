@@ -123,6 +123,10 @@ export class MemoryOnboardingStore implements OnboardingStore {
           tasks.set(id, { ...(tasks.get(id) as OnboardingTask), reminderSentAt: now() });
           return Promise.resolve();
         },
+        setTaskOwner: (id, ownerEmployeeId) => {
+          tasks.set(id, { ...(tasks.get(id) as OnboardingTask), ownerEmployeeId });
+          return Promise.resolve();
+        },
         markOverdueNotified: (id) => {
           tasks.set(id, { ...(tasks.get(id) as OnboardingTask), overdueNotifiedAt: now() });
           return Promise.resolve();

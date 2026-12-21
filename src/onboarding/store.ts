@@ -78,6 +78,8 @@ export interface OnboardingTx {
     until: string,
   ): Promise<{ task: OnboardingTask; case: OnboardingCase }[]>;
   markReminded(taskId: string): Promise<void>;
+  /** Points a manager task at the employee's current manager (null = none). */
+  setTaskOwner(taskId: string, ownerEmployeeId: EmployeeId | null): Promise<void>;
   markOverdueNotified(taskId: string): Promise<void>;
   enqueue(events: readonly OutboxEventInput[]): Promise<void>;
 }

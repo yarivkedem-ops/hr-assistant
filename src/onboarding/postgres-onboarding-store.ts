@@ -225,6 +225,13 @@ class PgOnboardingTx implements OnboardingTx {
     );
   }
 
+  async setTaskOwner(taskId: string, ownerEmployeeId: EmployeeId | null): Promise<void> {
+    await this.#c.query('UPDATE hr.onboarding_task SET owner_employee_id = $2 WHERE task_id = $1', [
+      taskId,
+      ownerEmployeeId,
+    ]);
+  }
+
   async markOverdueNotified(taskId: string): Promise<void> {
     await this.#c.query(
       'UPDATE hr.onboarding_task SET overdue_notified_at = now() WHERE task_id = $1',
