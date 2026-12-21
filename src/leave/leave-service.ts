@@ -38,7 +38,23 @@ export interface LeaveServiceDeps {
   readonly timeZone: string;
   readonly draftTtlMinutes: number;
   readonly ruleParams?: LeaveRuleParams;
+  /**
+   * When set, managers decide in the HRIS itself (ADR-012 case 2) at this https address,
+   * whatever the adapter supports. Unset: the HRIS capability decides.
+   */
+  readonly approvalUrl?: string;
 }
+
+/** Where a manager records a decision (ADR-012). */
+export type ApprovalMode =
+  | { readonly mode: 'in_app' }
+  /** Case 2: in the HRIS's own UI. `deepLink` is null when the HRIS gave no usable address. */
+  | { readonly mode: 'in_hris'; readonly deepLink: string | null }
+  | { readonly mode: 'not_supported' };
+
+/** Only plain https addresses are ever shown as a link. */
+const safeLink = (url: string | undefined): string | null =>
+  url !== undefined && /^https:\/\/[^\s"<>]{1,2040}$/.test(url) ? url : null;
 
 /** What callers see of an HRIS leave request. */
 export type LeaveRequestView = Omit<LeaveRequest, 'externalSystemId' | 'externalRecordId'>;
@@ -528,12 +544,16 @@ export class LeaveService {
   async approvalQueue(
     actor: AuthenticatedActor,
     gate: Gate,
-  ): Promise<{ items: (LeaveRequestView & { employeeDisplayName: string })[] }> {
+  ): Promise<{
+    items: (LeaveRequestView & { employeeDisplayName: string })[];
+    decision: ApprovalMode;
+  }> {
     await gate('leave.request.read', { type: 'leave_request', ...ownerOf(actor) });
-    if (actor.employeeId === null) return { items: [] };
+    const decision = await this.approvalMode();
+    if (actor.employeeId === null) return { items: [], decision };
     const me = actor.employeeId;
     const reports = unwrap(await this.#d.hris.listDirectReports(me, this.#ctx()));
-    if (reports.length === 0) return { items: [] };
+    if (reports.length === 0) return { items: [], decision };
     const pending = unwrap(
       await this.#d.hris.listLeaveRequests(
         { employeeIds: reports.slice(0, 100), statuses: PENDING },
@@ -550,7 +570,22 @@ export class LeaveService {
       const owner = unwrap(await this.#d.hris.getEmployee(r.employeeId, this.#ctx()));
       items.push({ ...requestView(r), employeeDisplayName: owner.displayName });
     }
-    return { items };
+    return { items, decision };
+  }
+
+  /** ADR-012: configuration first, then what the HRIS says it supports. */
+  async approvalMode(): Promise<ApprovalMode> {
+    if (this.#d.approvalUrl !== undefined)
+      return { mode: 'in_hris', deepLink: safeLink(this.#d.approvalUrl) };
+    const support = (await this.#d.hris.getCapabilities())['leave.request.decide'];
+    switch (support.status) {
+      case 'supported':
+        return { mode: 'in_app' };
+      case 'requires_human_in_hris':
+        return { mode: 'in_hris', deepLink: safeLink(support.deepLink) };
+      case 'not_supported':
+        return { mode: 'not_supported' };
+    }
   }
 
   async decide(
@@ -563,6 +598,15 @@ export class LeaveService {
     const body = parseOrThrow(decisionInputSchema, input);
     const r = await this.#load(actor, leaveRequestId, gate);
     await gate('leave.request.decide', await this.#resource(actor, r));
+    // Case 2: the decision belongs in the HRIS. Refuse before any write and point there.
+    const mode = await this.approvalMode();
+    if (mode.mode === 'in_hris')
+      throw new AppError('NOT_SUPPORTED', {
+        reason: 'requires_human_in_hris',
+        ...(mode.deepLink === null ? {} : { deepLink: mode.deepLink }),
+      });
+    if (mode.mode === 'not_supported')
+      throw new AppError('NOT_SUPPORTED', { reason: 'not_supported' });
     const deciderId = LeaveService.#employee(actor);
     const decided = unwrap(
       await this.#d.hris.decideLeaveRequest(

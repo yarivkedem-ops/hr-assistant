@@ -336,7 +336,7 @@ describe('Teams emulation — refusals, fallback and access (negative cases)', (
     );
   });
 
-  it('HRIS requiring a human → card with a link to the HR system, nothing changed (ADR-012 case 2)', async () => {
+  it('HRIS requiring a human → the queue shows the requests and a link, with no decision buttons (ADR-012 case 2)', async () => {
     const hris = createHRISProvider('mock', {
       now: () => MOCK_NOW,
       capabilities: {
@@ -349,15 +349,35 @@ describe('Teams emulation — refusals, fallback and access (negative cases)', (
     const h = await teamsHarness({ hris });
     const eitan = h.emulator('eitan');
     await eitan.say('menu');
-    await eitan.click('menu.approvals');
-    const res = await eitan.click(
-      (a) =>
-        a.verb === 'approval.decide' &&
-        a.data?.['leaveRequestId'] === 'LR-0003' &&
-        a.data['decision'] === 'approve',
+    const queue = await eitan.click('menu.approvals');
+    expect(eitan.text(queue)).toContain(
+      'Decisions on these requests are made in the HR system itself.',
     );
-    expect(eitan.text(res)).toContain('This must be done in the HR system itself.');
-    expect(verbs(res)).toContain('url:https://hris.example.test/approvals');
+    expect(eitan.text(queue)).toContain('LR-0003');
+    expect(verbs(queue)).toContain('url:https://hris.example.test/approvals');
+    expect(verbs(queue)).not.toContain('approval.decide');
+
+    // A forged decision is refused with the same link, and the HRIS record is unchanged.
+    const res = await h.bot.handle({
+      activity: {
+        type: 'invoke',
+        name: 'adaptiveCard/action',
+        conversationType: 'personal',
+        action: {
+          verb: 'approval.decide',
+          data: { actionId: 'forged-decide-0001', leaveRequestId: 'LR-0003', decision: 'approve' },
+        },
+      },
+      userToken: await h.tokenFor('eitan'),
+      correlationId: 'corr-t-000099',
+    });
+    const card = res.cards[0] as AdaptiveCard;
+    expect(cardToText(card).lines.join('\n')).toContain(
+      'This must be done in the HR system itself.',
+    );
+    expect(verbs(card)).toContain('url:https://hris.example.test/approvals');
+    const after = await hris.getLeaveRequest('LR-0003', { correlationId: 'test' });
+    expect(after.ok && after.data.status).toBe('pending_approval');
   });
 
   it('ITAdmin and Auditor see only their own self-service and an empty approvals list', async () => {

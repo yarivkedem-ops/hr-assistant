@@ -76,6 +76,9 @@ async function main(): Promise<void> {
         now: () => new Date(),
         timeZone: config.leave.businessTimeZone,
         draftTtlMinutes: config.leave.draftTtlMinutes,
+        ...(config.leave.approvalUrl === undefined
+          ? {}
+          : { approvalUrl: config.leave.approvalUrl }),
       }),
       idempotency: new PostgresIdempotencyStore(pool),
     },

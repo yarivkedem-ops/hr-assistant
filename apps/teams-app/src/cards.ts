@@ -1,6 +1,6 @@
 import type { LeaveBalance, LeaveType } from '@hr/hris';
 import type { KnowledgeAnswer } from '@hr/knowledge';
-import type { DraftView, LeaveRequestView } from '@hr/leave';
+import type { ApprovalMode, DraftView, LeaveRequestView } from '@hr/leave';
 import type { CaseView, TaskView } from '@hr/onboarding';
 import type { LeavePrefill } from '@hr/orchestrator';
 import { formatDate, formatRange, STRINGS, t, type Locale, type StringKey } from './i18n';
@@ -425,8 +425,11 @@ export function approvalsCard(
   v: {
     readonly items: readonly (LeaveRequestView & { readonly employeeDisplayName: string })[];
     readonly types: readonly LeaveType[];
+    /** ADR-012. Omitted = decisions in this app (case 1). */
+    readonly decision?: ApprovalMode;
   },
 ): AdaptiveCard {
+  const decision = v.decision ?? { mode: 'in_app' };
   if (v.items.length === 0) {
     return card(c.locale, [
       text(t(c.locale, 'approvals.title'), { size: 'Large', weight: 'Bolder' }),
@@ -464,41 +467,61 @@ export function approvalsCard(
           : [
               text(`${t(c.locale, 'approvals.employeeComment')}: ${r.comment}`, { isSubtle: true }),
             ]),
-        {
-          type: 'Input.Text',
-          id: `note_${r.leaveRequestId}`,
-          label: t(c.locale, 'approvals.note'),
-          maxLength: 500,
-        },
-        {
-          type: 'ActionSet',
-          actions: [
-            execute(
-              t(c.locale, 'approvals.approve'),
-              'approval.decide',
-              data('approve'),
-              'positive',
-            ),
-            execute(
-              t(c.locale, 'approvals.reject'),
-              'approval.decide',
-              data('reject'),
-              'destructive',
-            ),
-            execute(
-              t(c.locale, 'approvals.requestInfo'),
-              'approval.decide',
-              data('request_information'),
-            ),
-          ],
-        },
+        // Case 2 or no decision support: the request is shown, but no decision is taken here.
+        ...(decision.mode !== 'in_app' ? [] : decisionControls(c, r.leaveRequestId, data)),
       ],
     };
   });
-  return card(c.locale, [
-    text(t(c.locale, 'approvals.title'), { size: 'Large', weight: 'Bolder' }),
-    ...blocks,
-  ]);
+  if (decision.mode === 'in_app') {
+    return card(c.locale, [
+      text(t(c.locale, 'approvals.title'), { size: 'Large', weight: 'Bolder' }),
+      ...blocks,
+    ]);
+  }
+  // Only an https address is ever offered as a link (the service has already checked it).
+  const link =
+    decision.mode === 'in_hris' && decision.deepLink !== null ? decision.deepLink : undefined;
+  return card(
+    c.locale,
+    [
+      text(t(c.locale, 'approvals.title'), { size: 'Large', weight: 'Bolder' }),
+      text(
+        t(c.locale, decision.mode === 'in_hris' ? 'approvals.inHris' : 'approvals.notSupported'),
+      ),
+      ...blocks,
+    ],
+    link === undefined
+      ? []
+      : [{ type: 'Action.OpenUrl', title: t(c.locale, 'approvals.openHris'), url: link }],
+  );
+}
+
+/** Note field and the three decision buttons for one request (ADR-012 case 1). */
+function decisionControls(
+  c: CardContext,
+  leaveRequestId: string,
+  data: (decision: string) => Record<string, string>,
+): CardElement[] {
+  return [
+    {
+      type: 'Input.Text',
+      id: `note_${leaveRequestId}`,
+      label: t(c.locale, 'approvals.note'),
+      maxLength: 500,
+    },
+    {
+      type: 'ActionSet',
+      actions: [
+        execute(t(c.locale, 'approvals.approve'), 'approval.decide', data('approve'), 'positive'),
+        execute(t(c.locale, 'approvals.reject'), 'approval.decide', data('reject'), 'destructive'),
+        execute(
+          t(c.locale, 'approvals.requestInfo'),
+          'approval.decide',
+          data('request_information'),
+        ),
+      ],
+    },
+  ];
 }
 
 export function decidedCard(c: CardContext, r: LeaveRequestView): AdaptiveCard {

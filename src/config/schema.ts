@@ -86,6 +86,15 @@ export const envSchema = z.object({
     .default('Asia/Jerusalem'),
   /** How long an unconfirmed leave draft stays confirmable. */
   LEAVE_DRAFT_TTL_MINUTES: z.coerce.number().int().min(1).max(1_440).default(30),
+  /**
+   * ADR-012 case 2: when set, managers decide leave in the HRIS itself, at this https
+   * address (for example the Talexio approvals page). Unset: the HRIS adapter's capability
+   * decides where approval happens.
+   */
+  HRIS_APPROVAL_URL: z
+    .string()
+    .regex(/^https:\/\/[^\s"<>]{1,2040}$/, 'must be an https:// address')
+    .optional(),
   /** Outbox dispatcher poll interval. */
   OUTBOX_POLL_MS: z.coerce.number().int().min(200).max(60_000).default(5_000),
   /** How often the onboarding reminder / overdue scan runs (M7). */

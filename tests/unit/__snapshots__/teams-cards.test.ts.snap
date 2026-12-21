@@ -157,6 +157,171 @@ exports[`Adaptive Card snapshots (EN + HE) > en: approvalsEmpty 1`] = `
 }
 `;
 
+exports[`Adaptive Card snapshots (EN + HE) > en: approvalsInHris 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "title": "Decide in the HR system",
+      "type": "Action.OpenUrl",
+      "url": "https://hris.example.test/approvals",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Waiting for your approval",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "Decisions on these requests are made in the HR system itself.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "Daniel Mor (demo)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "facts": [
+            {
+              "title": "Type",
+              "value": "Vacation (sample)",
+            },
+            {
+              "title": "Dates",
+              "value": "27 Dec 2026 – 29 Dec 2026",
+            },
+            {
+              "title": "Working days",
+              "value": "3",
+            },
+            {
+              "title": "ID",
+              "value": "LR-0003 · Pending approval",
+            },
+          ],
+          "type": "FactSet",
+        },
+        {
+          "isSubtle": true,
+          "text": "Employee comment: Family event (demo)",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > en: approvalsNotSupported 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "DEMO DATA — NOT CONNECTED TO COMPANY HR SYSTEM",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "Waiting for your approval",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "Leave decisions cannot be made here. Please contact HR.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "Daniel Mor (demo)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "facts": [
+            {
+              "title": "Type",
+              "value": "Vacation (sample)",
+            },
+            {
+              "title": "Dates",
+              "value": "27 Dec 2026 – 29 Dec 2026",
+            },
+            {
+              "title": "Working days",
+              "value": "3",
+            },
+            {
+              "title": "ID",
+              "value": "LR-0003 · Pending approval",
+            },
+          ],
+          "type": "FactSet",
+        },
+        {
+          "isSubtle": true,
+          "text": "Employee comment: Family event (demo)",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": false,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
 exports[`Adaptive Card snapshots (EN + HE) > en: balances 1`] = `
 {
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
@@ -1494,6 +1659,171 @@ exports[`Adaptive Card snapshots (EN + HE) > he: approvalsEmpty 1`] = `
       "text": "אין בקשות שממתינות לאישורך.",
       "type": "TextBlock",
       "wrap": true,
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: approvalsInHris 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "actions": [
+    {
+      "title": "להחלטה במערכת משאבי האנוש",
+      "type": "Action.OpenUrl",
+      "url": "https://hris.example.test/approvals",
+    },
+  ],
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "ממתין לאישורך",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "ההחלטה על הבקשות האלה מתקבלת במערכת משאבי האנוש עצמה.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "Daniel Mor (demo)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "facts": [
+            {
+              "title": "סוג",
+              "value": "חופשה (דוגמה)",
+            },
+            {
+              "title": "תאריכים",
+              "value": "27/12/2026 – 29/12/2026",
+            },
+            {
+              "title": "ימי עבודה",
+              "value": "3",
+            },
+            {
+              "title": "ID",
+              "value": "LR-0003 · ממתינה לאישור",
+            },
+          ],
+          "type": "FactSet",
+        },
+        {
+          "isSubtle": true,
+          "text": "הערת העובד/ת: Family event (demo)",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
+    },
+  ],
+  "msteams": {
+    "width": "Full",
+  },
+  "rtl": true,
+  "type": "AdaptiveCard",
+  "version": "1.5",
+}
+`;
+
+exports[`Adaptive Card snapshots (EN + HE) > he: approvalsNotSupported 1`] = `
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "bleed": true,
+      "items": [
+        {
+          "size": "Small",
+          "text": "נתוני הדגמה — לא מחובר למערכת משאבי האנוש של החברה",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+      ],
+      "style": "attention",
+      "type": "Container",
+    },
+    {
+      "size": "Large",
+      "text": "ממתין לאישורך",
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "wrap": true,
+    },
+    {
+      "text": "אי אפשר להחליט כאן על בקשות חופשה. יש לפנות ל-HR.",
+      "type": "TextBlock",
+      "wrap": true,
+    },
+    {
+      "items": [
+        {
+          "text": "Daniel Mor (demo)",
+          "type": "TextBlock",
+          "weight": "Bolder",
+          "wrap": true,
+        },
+        {
+          "facts": [
+            {
+              "title": "סוג",
+              "value": "חופשה (דוגמה)",
+            },
+            {
+              "title": "תאריכים",
+              "value": "27/12/2026 – 29/12/2026",
+            },
+            {
+              "title": "ימי עבודה",
+              "value": "3",
+            },
+            {
+              "title": "ID",
+              "value": "LR-0003 · ממתינה לאישור",
+            },
+          ],
+          "type": "FactSet",
+        },
+        {
+          "isSubtle": true,
+          "text": "הערת העובד/ת: Family event (demo)",
+          "type": "TextBlock",
+          "wrap": true,
+        },
+      ],
+      "separator": true,
+      "type": "Container",
     },
   ],
   "msteams": {

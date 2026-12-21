@@ -84,6 +84,16 @@ const all = (locale: Locale): Record<string, AdaptiveCard> => {
       types,
     }),
     approvalsEmpty: approvalsCard(c, { items: [], types }),
+    approvalsInHris: approvalsCard(c, {
+      items: [{ ...lr, employeeDisplayName: 'Daniel Mor (demo)' }],
+      types,
+      decision: { mode: 'in_hris', deepLink: 'https://hris.example.test/approvals' },
+    }),
+    approvalsNotSupported: approvalsCard(c, {
+      items: [{ ...lr, employeeDisplayName: 'Daniel Mor (demo)' }],
+      types,
+      decision: { mode: 'not_supported' },
+    }),
     decided: decidedCard(c, { ...lr, status: 'approved' }),
     refusal: refusalCard(c, 'out_of_scope'),
     groupChat: refusalCard(c, 'groupChat'),

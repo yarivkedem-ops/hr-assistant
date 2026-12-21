@@ -18,6 +18,7 @@ export {
   type DraftView,
   type Gate,
   type HrExceptionView,
+  type ApprovalMode,
   type LeaveRequestView,
   type LeaveServiceDeps,
 } from './leave-service';

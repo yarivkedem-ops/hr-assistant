@@ -48,10 +48,17 @@ interface Caller {
   post(url: string, body?: unknown, key?: string | null): Promise<LightMyRequestResponse>;
 }
 
+interface QueueBody {
+  decision: unknown;
+  items: { leaveRequestId: string }[];
+}
+
 let keySeq = 0;
 const newKey = (): string => `test-key-${String(++keySeq).padStart(6, '0')}`;
 
-async function make(opts: { hris?: HRISProvider; hrScopes?: HrScopeResolver } = {}): Promise<Env> {
+async function make(
+  opts: { hris?: HRISProvider; hrScopes?: HrScopeResolver; approvalUrl?: string } = {},
+): Promise<Env> {
   const clock = { now: new Date(MOCK_NOW) };
   const hris = opts.hris ?? createHRISProvider('mock', { now: () => clock.now });
   const fx = await hrisAuthFixture(hris);
@@ -68,6 +75,7 @@ async function make(opts: { hris?: HRISProvider; hrScopes?: HrScopeResolver } = 
         now: () => clock.now,
         timeZone: 'Asia/Jerusalem',
         draftTtlMinutes: 30,
+        ...(opts.approvalUrl === undefined ? {} : { approvalUrl: opts.approvalUrl }),
       }),
       idempotency,
     },
@@ -613,7 +621,10 @@ describe('authorization on every record (negative cases)', () => {
         (await c.post('/approvals/LR-0003/decision', { decision: 'reject' })).statusCode,
         who,
       ).toBe(404);
-      expect((await c.get('/manager/approvals')).json(), who).toEqual({ items: [] });
+      expect((await c.get('/manager/approvals')).json(), who).toEqual({
+        items: [],
+        decision: { mode: 'in_app' },
+      });
     }
   });
 
@@ -699,6 +710,80 @@ describe('lifecycle and HRIS capability branches', () => {
       reason: 'requires_human_in_hris',
       deepLink: 'https://hris.example.test/approvals',
     });
+    expect(env.workflow.events).toEqual([]);
+  });
+
+  it('the approval queue says where decisions are made (ADR-012)', async () => {
+    const env = await make();
+    const body = (await (await env.as('eitan')).get('/manager/approvals')).json<QueueBody>();
+    expect(body.decision).toEqual({ mode: 'in_app' });
+    expect(body.items.map((i) => i.leaveRequestId)).toContain('LR-0003');
+  });
+
+  it('HRIS_APPROVAL_URL sends every decision to the HRIS: the queue links there, a decision is refused before any write', async () => {
+    const env = await make({ approvalUrl: 'https://talexio.example.test/leave/approvals' });
+    const eitan = await env.as('eitan');
+    const queue = (await eitan.get('/manager/approvals')).json<QueueBody>();
+    expect(queue.decision).toEqual({
+      mode: 'in_hris',
+      deepLink: 'https://talexio.example.test/leave/approvals',
+    });
+    expect(queue.items.map((i) => i.leaveRequestId)).toContain('LR-0003');
+    const res = await eitan.post('/approvals/LR-0003/decision', { decision: 'approve' });
+    expect(res.statusCode).toBe(501);
+    expect(res.json()).toMatchObject({
+      reason: 'requires_human_in_hris',
+      deepLink: 'https://talexio.example.test/leave/approvals',
+    });
+    expect(env.workflow.events).toEqual([]);
+    const after = await env.hris.getLeaveRequest('LR-0003', { correlationId: 'test' });
+    expect(after.ok && after.data.status).toBe('pending_approval');
+  });
+
+  it('the authorization checks still come first in HRIS mode (non-report → 404, not a link)', async () => {
+    const env = await make({ approvalUrl: 'https://talexio.example.test/leave/approvals' });
+    const res = await (
+      await env.as('noa')
+    ).post('/approvals/LR-0003/decision', {
+      decision: 'approve',
+    });
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).not.toHaveProperty('deepLink');
+  });
+
+  it('an adapter link that is not https is never passed on', async () => {
+    const hris = createHRISProvider('mock', {
+      now: () => MOCK_NOW,
+      capabilities: {
+        'leave.request.decide': {
+          status: 'requires_human_in_hris',
+          deepLink: 'javascript:alert(1)',
+        },
+      },
+    });
+    const env = await make({ hris });
+    const eitan = await env.as('eitan');
+    expect((await eitan.get('/manager/approvals')).json()).toMatchObject({
+      decision: { mode: 'in_hris', deepLink: null },
+    });
+    const res = await eitan.post('/approvals/LR-0003/decision', { decision: 'approve' });
+    expect(res.statusCode).toBe(501);
+    expect(res.json()).not.toHaveProperty('deepLink');
+  });
+
+  it('an HRIS with no decision support: the queue says so and a decision is refused', async () => {
+    const hris = createHRISProvider('mock', {
+      now: () => MOCK_NOW,
+      capabilities: { 'leave.request.decide': { status: 'not_supported' } },
+    });
+    const env = await make({ hris });
+    const eitan = await env.as('eitan');
+    expect((await eitan.get('/manager/approvals')).json()).toMatchObject({
+      decision: { mode: 'not_supported' },
+    });
+    const res = await eitan.post('/approvals/LR-0003/decision', { decision: 'approve' });
+    expect(res.statusCode).toBe(501);
+    expect(res.json()).toMatchObject({ reason: 'not_supported' });
     expect(env.workflow.events).toEqual([]);
   });
 

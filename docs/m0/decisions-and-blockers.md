@@ -129,7 +129,7 @@ The session that recorded this could not open Talexio's or Roubler's sites (bloc
 
 ### How it fits the design
 
-A Talexio adapter is one more implementation of `HRISProvider` (ADR-006). It must pass the same provider contract suite as the mock, and its capability matrix decides where leave approval lives (ADR-012: in the app if the API can approve, otherwise a deep link into Talexio). Nothing else in the code changes.
+A Talexio adapter is one more implementation of `HRISProvider` (ADR-006). It must pass the same provider contract suite as the mock, and its capability matrix decides where leave approval lives (ADR-012: in the app if the API can approve, otherwise a deep link into Talexio). Case 2 already works without the adapter: setting `HRIS_APPROVAL_URL` to the Talexio approvals page sends every decision there (ADR-012, "Case 2 in full"). Nothing else in the code changes.
 
 ### Questions for Talexio (owner: HRIS owner)
 

@@ -437,6 +437,6 @@ export class TeamsBot {
       this.#d.leave.approvalQueue(actor, gate),
       this.#d.leave.leaveTypes(gate),
     ]);
-    return approvalsCard(c(), { items: queue.items, types });
+    return approvalsCard(c(), { items: queue.items, types, decision: queue.decision });
   }
 }

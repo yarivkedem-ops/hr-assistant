@@ -55,7 +55,7 @@ The API equivalent is `GET /api/v1/audit/events` (Auditor only; each read is its
 
 ## 6. Configuration changes
 
-Everything is in environment variables, validated at startup ([`.env.example`](../../.env.example)). Secrets (`DATABASE_URL`, `MIGRATION_DATABASE_URL`) can be given as `*_FILE` paths. A restart is needed for any change. Only `mock` providers are accepted; enabling a real HRIS or AI provider is a code change behind an approved ADR.
+Everything is in environment variables, validated at startup ([`.env.example`](../../.env.example)). Secrets (`DATABASE_URL`, `MIGRATION_DATABASE_URL`) can be given as `*_FILE` paths. A restart is needed for any change. Only `mock` providers are accepted; enabling a real HRIS or AI provider is a code change behind an approved ADR. `HRIS_APPROVAL_URL` moves every leave decision to the HRIS's own UI (ADR-012 case 2); managers then see their queue in Teams with a link instead of decision buttons.
 
 ## 7. Known operational limits (see the readiness report)
 
