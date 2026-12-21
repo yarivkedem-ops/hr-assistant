@@ -21,6 +21,7 @@ import { registerLeaveRoutes } from './routes/leave';
 import { registerMeRoutes } from './routes/me';
 import { registerOnboardingRoutes } from './routes/onboarding';
 import { registerSystemRoutes } from './routes/system';
+import { registerHttpMetrics, type AppMetrics } from './metrics';
 
 export interface AppDependencies {
   readonly config: AppConfig;
@@ -41,6 +42,8 @@ export interface AppDependencies {
   readonly knowledge: KnowledgeService;
   /** Onboarding workflow (M7). */
   readonly onboarding: OnboardingService;
+  /** Metrics (request counts and durations by route template). Omit to record none. */
+  readonly metrics?: AppMetrics;
   /** Test hook: capture log output. Defaults to stdout. */
   readonly logStream?: DestinationStream;
 }
@@ -71,6 +74,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   });
 
   registerCorrelation(app);
+  if (deps.metrics !== undefined) registerHttpMetrics(app, deps.metrics);
   registerErrorHandling(app);
   await registerSecurity(app, config);
 

@@ -16,6 +16,15 @@ import {
   localKeySourceFromFile,
 } from '@hr/identity';
 import { buildApp } from './app';
+import {
+  auditWithMetrics,
+  createAppMetrics,
+  hrisCallMetrics,
+  startMetricsServer,
+  timedJob,
+  trackBreaker,
+  trackDatabase,
+} from './metrics';
 
 async function main(): Promise<void> {
   let config;
@@ -35,12 +44,17 @@ async function main(): Promise<void> {
   // Every call goes through the resilience layer (time limit, read retries, breaker).
   // The app's logger exists only after buildApp; the provider is built before it.
   const hrisLog: { current?: { warn: (obj: object, msg: string) => void } } = {};
+  const metrics = createAppMetrics();
+  const recordHrisCall = hrisCallMetrics(metrics);
   const hris = buildHRISProvider(config, {
     onCall: (event) => {
+      recordHrisCall(event);
       const outage = event.error === 'unavailable' || event.error === 'timeout';
       if (outage || event.attempts > 1) hrisLog.current?.warn(event, 'HRIS call degraded');
     },
   });
+  trackBreaker(metrics, () => hris.breakerState);
+  trackDatabase(metrics, pool);
   // Backstop for R6: a transaction left idle longer than one HRIS call can take (plus a
   // margin) is ended by PostgreSQL, which releases its row locks.
   const txGuards = { idleInTransactionTimeoutMs: hrisCallBudgetMs(config.hrisResilience) + 5_000 };
@@ -65,7 +79,8 @@ async function main(): Promise<void> {
     readiness: () => checkDatabaseReadiness(pool, config.dataMode),
     verifier,
     identity: createHrisIdentityMapper(hris),
-    audit: new PostgresAuditStore(pool),
+    audit: auditWithMetrics(new PostgresAuditStore(pool), metrics),
+    metrics,
     relationships: hrisRelationships(hris),
     hrScopes:
       config.leave.hrScopesDemo.length > 0 ? demoHrScopes(config.leave.hrScopesDemo) : noHrScopes,
@@ -130,6 +145,7 @@ async function main(): Promise<void> {
     timer.unref();
     clearInterval(reminders);
     clearInterval(statusSyncTimer);
+    metricsServer?.close();
     void dispatcher
       .stop()
       .then(() => app.close())
@@ -149,10 +165,23 @@ async function main(): Promise<void> {
 
   await app.listen({ host: config.server.host, port: config.server.port });
   dispatcher.start();
+  // Metrics on their own port (off unless METRICS_PORT is set); keep it internal.
+  const metricsServer =
+    config.server.metricsPort === undefined
+      ? undefined
+      : await startMetricsServer(
+          metrics.registry,
+          config.server.host,
+          config.server.metricsPort,
+          (err) => {
+            app.log.error({ err }, 'metrics scrape failed');
+          },
+        );
+  if (metricsServer !== undefined)
+    app.log.info({ port: config.server.metricsPort }, 'metrics listening on GET /metrics');
   // Onboarding reminders and overdue notices (idempotent; delivered through the outbox).
   const reminders = setInterval(() => {
-    onboarding
-      .runReminders()
+    timedJob(metrics, 'onboarding_reminders', () => onboarding.runReminders())
       .then((r) => {
         if (r.reminded + r.overdue > 0) app.log.info(r, 'onboarding reminders queued');
       })
@@ -170,8 +199,7 @@ async function main(): Promise<void> {
     intervalMs: config.leave.statusSyncIntervalMs,
   });
   const statusSyncTimer = setInterval(() => {
-    statusSync
-      .run()
+    timedJob(metrics, 'leave_status_sync', () => statusSync.run())
       .then((r) => {
         if (r.changed + r.failed > 0) app.log.info(r, 'leave status sync');
       })

@@ -10,6 +10,8 @@ export interface AppConfig {
     readonly port: number;
     readonly trustProxy: boolean;
     readonly bodyLimitBytes: number;
+    /** Port for GET /metrics, apart from the API; undefined = metrics off. */
+    readonly metricsPort: number | undefined;
   };
   readonly logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
   readonly rateLimit: {
@@ -117,6 +119,10 @@ export function loadConfig(
     }
   }
 
+  if (parsed.success && parsed.data.METRICS_PORT === parsed.data.PORT) {
+    problems.push('METRICS_PORT: must differ from PORT (metrics stay off the API port)');
+  }
+
   if (parsed.success && parsed.data.HR_SCOPES_DEMO !== undefined) {
     if (parsed.data.APP_ENV !== 'dev' && parsed.data.APP_ENV !== 'test') {
       problems.push('HR_SCOPES_DEMO: demo HR scopes are permitted only in dev and test');
@@ -136,6 +142,7 @@ export function loadConfig(
       port: e.PORT,
       trustProxy: e.TRUST_PROXY,
       bodyLimitBytes: e.BODY_LIMIT_BYTES,
+      metricsPort: e.METRICS_PORT,
     }),
     logLevel: e.LOG_LEVEL,
     rateLimit: Object.freeze({

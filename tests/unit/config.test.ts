@@ -270,3 +270,15 @@ describe('HRIS resilience configuration (R6)', () => {
     expect(problemsOf(baseEnv({ [name]: value })).some((p) => p.startsWith(`${name}:`))).toBe(true);
   });
 });
+
+describe('metrics configuration', () => {
+  it('is off by default, and its port must differ from the API port', () => {
+    expect(loadConfig(baseEnv()).server.metricsPort).toBeUndefined();
+    expect(loadConfig(baseEnv({ METRICS_PORT: '9464' })).server.metricsPort).toBe(9464);
+    expect(
+      problemsOf(baseEnv({ PORT: '3000', METRICS_PORT: '3000' })).some((p) =>
+        p.startsWith('METRICS_PORT:'),
+      ),
+    ).toBe(true);
+  });
+});

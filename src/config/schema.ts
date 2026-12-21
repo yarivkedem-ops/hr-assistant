@@ -36,6 +36,11 @@ export const envSchema = z.object({
   DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(5_000),
   DB_SSL: z.enum(['disable', 'verify-full']).default('disable'),
   RATE_LIMIT_USER_MAX: z.coerce.number().int().min(1).default(60),
+  /**
+   * Prometheus metrics on their own port (GET /metrics), apart from the API. Unset: off.
+   * Keep this port internal (not behind the public load balancer).
+   */
+  METRICS_PORT: z.coerce.number().int().min(1).max(65_535).optional(),
 
   // --- Identity (ADR-007). Non-secret: identifiers, not credentials. ---------------
   /** Entra tenant (directory) ID. Only tokens issued by this tenant are accepted. */
