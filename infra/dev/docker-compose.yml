@@ -1,5 +1,7 @@
-# Local development PostgreSQL. Synthetic data only. Not for any shared or production use.
-# Usage: docker compose --env-file .env -f infra/dev/docker-compose.yml up -d
+# Local development stack. Synthetic data only. Not for any shared or production use.
+# PostgreSQL only:      docker compose --env-file .env -f infra/dev/docker-compose.yml up -d
+# With the API image:   docker compose --env-file .env -f infra/dev/docker-compose.yml --profile app up -d --build
+#   (migrations run once as the owner role, then the API starts as the runtime role)
 name: hr-assistant-dev
 
 services:
@@ -21,6 +23,46 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  # One-shot: applies pending migrations with the schema-owner role, then exits.
+  migrate:
+    profiles: [app]
+    image: hr-assistant:local
+    build: { context: ../.., dockerfile: Dockerfile }
+    command: ['node', 'dist/scripts/db-migrate.js', 'up']
+    environment:
+      MIGRATION_DATABASE_URL: postgres://hr_migrator:${POSTGRES_PASSWORD}@postgres:5432/hr_assistant_dev
+    depends_on:
+      postgres: { condition: service_healthy }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+
+  # The API, as the least-privilege runtime role, with mock providers and DEMO data only.
+  api:
+    profiles: [app]
+    image: hr-assistant:local
+    build: { context: ../.., dockerfile: Dockerfile }
+    environment:
+      APP_ENV: dev
+      HRIS_PROVIDER: mock
+      AI_PROVIDER: mock
+      DATABASE_URL: postgres://hr_app:${HR_APP_DB_PASSWORD}@postgres:5432/hr_assistant_dev
+      AUTH_TENANT_ID: ${AUTH_TENANT_ID:?Set AUTH_TENANT_ID in .env}
+      AUTH_AUDIENCE: ${AUTH_AUDIENCE:?Set AUTH_AUDIENCE in .env}
+      # Local signing keys from `npm run dev:token -- init` (dev and test only).
+      AUTH_JWKS_FILE: /keys/dev-jwks.json
+    volumes:
+      - ../../.local/dev-jwks.json:/keys/dev-jwks.json:ro
+    ports:
+      - '127.0.0.1:${API_PORT:-3000}:3000' # loopback only
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    restart: unless-stopped
 
 volumes:
   hr-assistant-pgdata:

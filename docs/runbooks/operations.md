@@ -56,6 +56,8 @@ The API equivalent is `GET /api/v1/audit/events` (Auditor only; each read is its
 
 ## 6. Configuration changes
 
+Deployment uses the container image: build, migrations and run flags are in [container.md](container.md).
+
 Everything is in environment variables, validated at startup ([`.env.example`](../../.env.example)). Secrets (`DATABASE_URL`, `MIGRATION_DATABASE_URL`) can be given as `*_FILE` paths. A restart is needed for any change. Only `mock` providers are accepted; enabling a real HRIS or AI provider is a code change behind an approved ADR. `HRIS_APPROVAL_URL` moves every leave decision to the HRIS's own UI (ADR-012 case 2); managers then see their queue in Teams with a link instead of decision buttons.
 
 ## 7. Known operational limits (see the readiness report)
@@ -73,3 +75,37 @@ LOAD_BASE_URL=http://127.0.0.1:3000 LOAD_CONCURRENCY=20 LOAD_SECONDS=20 npm run 
 ```
 
 It prints p50, p95 and p99 per operation, writes `load-smoke-result.json`, and exits 1 on any 5xx or network failure. The M8 result is in the [readiness report](../m8/readiness-report.md#6-load-smoke-result-m8).
+
+## 9. Metrics and alerts
+
+Set `METRICS_PORT` (for example `9464`) to serve Prometheus metrics at `GET /metrics` on that port. It is off by default and must differ from `PORT`. Keep the port internal: scrape it from inside the network, never through the public load balancer. Labels are route templates and fixed codes only, so a scrape holds no IDs, names or tokens (tested).
+
+| Metric                                                                     | Type      | What it shows                                                     |
+| -------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------- |
+| `hr_http_requests_total{method,route,status}`                              | counter   | Requests by route template and status class (`2xx`…`5xx`)         |
+| `hr_http_request_duration_seconds{method,route}`                           | histogram | Latency by route template                                         |
+| `hr_hris_calls_total{operation,outcome}`                                   | counter   | HRIS calls: `ok`, `error`, `timeout`, `threw`, `short_circuited`  |
+| `hr_hris_call_duration_seconds{operation}`                                 | histogram | HRIS latency, all attempts of a call                              |
+| `hr_hris_breaker_state`                                                    | gauge     | 0 closed, 1 half-open, 2 open                                     |
+| `hr_audit_events_total{result}`                                            | counter   | Audit events; `denied` counts access refusals                     |
+| `hr_job_runs_total{job,outcome}`                                           | counter   | `onboarding_reminders`, `leave_status_sync` runs, `ok` / `failed` |
+| `hr_job_last_success_timestamp_seconds{job}`                               | gauge     | Last successful run of each job                                   |
+| `hr_outbox_pending`, `hr_outbox_oldest_pending_seconds`, `hr_outbox_stuck` | gauge     | Notification backlog, its age, and rows that stopped retrying     |
+| `hr_leave_awaiting_hris_decision`                                          | gauge     | Requests the status sync still follows                            |
+| `hr_onboarding_overdue_tasks`                                              | gauge     | Overdue open tasks in open onboarding cases                       |
+| `hr_metrics_collector_errors_total{collector}`                             | counter   | A scrape-time database read that failed                           |
+
+Suggested alerts (thresholds are starting points for the pilot; tune them on real traffic):
+
+| Alert                | Condition                                                                     | First step                                                                             |
+| -------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| API not ready        | `/readyz` not 200 for 2 min                                                   | §1; the log line `not ready` names the reason                                          |
+| Server errors        | `rate(hr_http_requests_total{status="5xx"}[5m]) > 0.1`                        | Find the correlation IDs in the logs (§2)                                              |
+| HRIS down            | `hr_hris_breaker_state == 2` for 5 min                                        | §5; check the HRIS status page and the `HRIS call degraded` log lines                  |
+| HRIS slow            | p95 of `hr_hris_call_duration_seconds` > 3 s for 10 min                       | Compare with `HRIS_TIMEOUT_MS`; contact the vendor                                     |
+| Notifications stuck  | `hr_outbox_oldest_pending_seconds > 900` or `hr_outbox_stuck > 0`             | §4, outbox dispatcher                                                                  |
+| Denial spike         | `rate(hr_audit_events_total{result="denied"}[5m])` well above its usual level | [Security incident runbook](security-incident.md): look for probing or a broken client |
+| Job not running      | `time() - hr_job_last_success_timestamp_seconds > 3 × interval`               | §4; the job's `failed` log line names the error                                        |
+| Metrics read failing | `increase(hr_metrics_collector_errors_total[15m]) > 0`                        | Database reachability and the runtime role's grants                                    |
+
+Each alert needs an owner (on-call) before production.

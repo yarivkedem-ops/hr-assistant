@@ -105,3 +105,59 @@ jobs:
         run: ~/go/bin/gitleaks git . --config .gitleaks.toml --redact --no-banner
       - name: Scan working tree
         run: ~/go/bin/gitleaks dir . --config .gitleaks.toml --redact --no-banner
+
+  container:
+    name: Container image (build and smoke run)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Synthetic, CI-only values: the dev key script, compose interpolation and every step
+    # (including Stop) need the same ones.
+    env:
+      APP_ENV: test
+      AUTH_TENANT_ID: 00000000-0000-4000-8000-00000000d001
+      AUTH_AUDIENCE: api://hr-assistant-dev
+      POSTGRES_PASSWORD: CHANGE_ME_CI_OWNER
+      HR_APP_DB_PASSWORD: CHANGE_ME_CI_APP
+      POSTGRES_PORT: '55432'
+      API_PORT: '3000'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install (for the local dev signing keys only)
+        run: npm ci --ignore-scripts
+      - name: Create local dev signing keys (synthetic tokens; dev and test only)
+        run: npm run dev:token -- init
+      - name: Build the image
+        run: docker build -t hr-assistant:local .
+      - name: Check the image is hardened (non-root, read-only app, no dev tools or sources)
+        run: |
+          docker run --rm --entrypoint sh hr-assistant:local -ec '
+            test "$(id -u)" != 0
+            ! test -w /app/dist
+            ! ls /app/node_modules/tsx /app/node_modules/vitest /app/node_modules/esbuild 2>/dev/null
+            test -z "$(find /app -name "*.ts" -not -path "*/node_modules/*")"'
+      - name: Start PostgreSQL, run migrations, start the API (compose profile "app")
+        run: docker compose -p ci -f infra/dev/docker-compose.yml --profile app up -d --no-build
+      - name: Smoke checks
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:3000/readyz && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3000/healthz
+          test "$(docker inspect ci-migrate-1 --format '{{.State.ExitCode}}')" = 0
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/v1/me)" = 401
+          for i in $(seq 1 20); do
+            [ "$(docker inspect ci-api-1 --format '{{.State.Health.Status}}')" = healthy ] && exit 0
+            sleep 3
+          done
+          docker compose -p ci -f infra/dev/docker-compose.yml --profile app logs api
+          exit 1
+      - name: Stop
+        if: always()
+        run: docker compose -p ci -f infra/dev/docker-compose.yml --profile app down -v

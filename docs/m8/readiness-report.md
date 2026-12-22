@@ -53,7 +53,7 @@ Totals at M8: 560 unit/contract/emulation tests and 49 PostgreSQL integration te
 1. Close residual risks R1–R8 in the [threat model](../architecture/threat-model.md#residual-risks-accepted-for-the-mvp-open-before-production): real-tenant and real-Teams tests, external immutable audit, a shared rate-limit store, retention jobs, the remaining HRIS adapter work (R6: timeouts, retries, breaker and transaction guards are in place), AI suites on the chosen provider, and SHA-pinned CI actions.
 2. Decide the HR scope source (M2-4); today HR has no record access outside demo configuration.
 3. Run a penetration test and a load test on the target hosting, with real latency to the HRIS.
-4. Add monitoring and alerting (readiness, outbox backlog, denial spikes) and on-call ownership, following the [operations runbook](../runbooks/operations.md).
+4. Wire the metrics (`METRICS_PORT`, [operations runbook §9](../runbooks/operations.md#9-metrics-and-alerts)) to the chosen monitoring system, create the suggested alerts and assign on-call ownership.
 5. Replace every sample (leave types, calendar, templates, knowledge) with HR-approved content, and remove the DEMO markers only once real systems are connected.
 6. Collect formal approvals from HR, IT/Security and the DPO (Guide §13).
 

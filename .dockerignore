@@ -1,0 +1,14 @@
+# Build context: only what the image needs. Secrets, local state and history never enter it.
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!apps/**
+!src/**
+!scripts/**
+!database/**
+**/*.test.ts
+**/__snapshots__
+.env
+.env.*
+.local
